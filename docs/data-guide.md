@@ -182,7 +182,7 @@ The weights change each September, and a copy you have pasted keeps the old ones
 ## Reusing the data
 
 <!-- terms -->
-**Our own work is free to use, including commercially, if you credit us.** The figures we calculate and this guide are under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The code, and the TradingView script, are under the [MIT licence](../LICENSE). This covers what we made. It does not change the terms of the sources below.
+**Our own work is free to use, including commercially, if you credit us.** The figures we calculate and this guide are under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The code, and the TradingView script, are under the [MIT licence](../LICENSE). This covers what we made. It does not change the terms of the sources below. The [terms of use and disclaimer](https://opendollarindex.com/terms.html) apply too: the figures come without any promise that they are right or on time.
 <!-- /terms -->
 
 Suggested credit:

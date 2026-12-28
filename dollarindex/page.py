@@ -33,6 +33,8 @@ BROAD, HALF = 67, 50
 REPO = "https://github.com/craigbennett1981/DollarIndex"
 ADDRESS = "https://opendollarindex.com/"  # the page itself
 EMBED = "embed.html"  # the small chart other websites show; sites rely on this address and its options, so keep both working
+TERMS = "terms.html"  # the terms of use; the page and the small chart link to it, so keep its address
+TERMS_CHANGED = "2026-12-28"  # change this whenever the wording of terms.html changes
 PICTURE = "share.png"  # shown with shared links; 1200 by 630, drawn from docs/share-picture.html
 DXY_CHART = "https://www.tradingview.com/symbols/TVC-DXY/"
 DXY = {"EUR": 57.6, "JPY": 13.6, "GBP": 11.9, "CAD": 9.1, "SEK": 4.2, "CHF": 3.6}  # ICE's fixed weights, in %
@@ -42,6 +44,8 @@ LINKS = {  # where each source is published: key: (name, address)
     "ecb": ("European Central Bank", "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"),
     "taiwan": ("Central Bank of the Republic of China (Taiwan)", "https://data.gov.tw/en/datasets/7232"),
     "norway": ("Norges Bank (Norway's central bank)", "https://www.norges-bank.no/en/topics/statistics/exchange_rates/?id=VND"),
+    "taiwan_licence": ("Open Government Data License, version 1.0", "https://data.gov.tw/license"),
+    "norway_licence": ("Norwegian Licence for Open Government Data 2.0", "https://data.norge.no/nlod/en/2.0"),
     "fed": ("Federal Reserve Board, via FRED", "https://fred.stlouisfed.org/series/DTWEXBGS"),
     "fed_advanced": ("Fed's advanced index", "https://fred.stlouisfed.org/series/DTWEXAFEGS"),
     "fed_emerging": ("emerging index", "https://fred.stlouisfed.org/series/DTWEXEMEGS"),
@@ -366,8 +370,8 @@ def sources(summary, fed_to):
         ("Exchange rates, for most currencies", link("bank") + " (converted by us to rates against the US dollar)", f"Daily, from May 2017 to {to}"),
         ("Exchange rates before May 2017, on Canadian holidays, and for currencies the Bank of Canada does not quote or rounds too heavily",
          link("ecb"), f"Daily, from January 2011 to {to}"),
-        ("Taiwan dollar rate", link("taiwan"), f"Daily, from January 2011 to {to}. Since May 2017, used only when the Bank of Canada has no rate"),
-        ("Vietnamese dong rate", link("norway"), f"Daily, from January 2021 to {to}, or the last one before it"),
+        ("Taiwan dollar rate", link("taiwan") + ", under the " + link("taiwan_licence"), f"Daily, from January 2011 to {to}. Since May 2017, used only when the Bank of Canada has no rate"),
+        ("Vietnamese dong rate", link("norway") + ", under the " + link("norway_licence"), f"Daily, from January 2021 to {to}, or the last one before it"),
         ("Fed's broad index, and our test results against it", link("fed"),
          f"Daily, to {fed_to}" if fed_to else "Not available today"),
         ("Fed's indexes for advanced and emerging economies, and which currencies count as advanced",
@@ -528,7 +532,7 @@ def build(files):
         "size": shown["size"], "date": day(summary["data_date"], True),
         "day": day(summary["data_date"]), "source": escape(summary["source"]), "version": escape(summary["version"]), "name": escape(summary["name"]),
         "title": escape(f"{summary['name']} (beta): daily trade-weighted US dollar index"), "about": escape(about),
-        "address": ADDRESS, "picture": ADDRESS + PICTURE, "count": str(count),
+        "address": ADDRESS, "terms": ADDRESS + TERMS, "picture": ADDRESS + PICTURE, "count": str(count),
         "described": json.dumps(described(summary, about), separators=(",", ":")).replace("<", "\\u003c"),
         "sources": "".join(f"<tr><td>{escape(what)}</td><td>{where}</td><td>{escape(covers)}</td></tr>"
                            for what, where, covers in sources(summary, content["fed_to"])),
@@ -557,8 +561,17 @@ def embed(files):
              "files": hashlib.sha256("".join(embed_dates(files).values()).encode()).hexdigest()[:10]}
     return render(read_beside("embed.html"), {
         "own_dates": scripts("date-rules.js", "embed-dates.js"), "name": escape(NAME), "address": ADDRESS, "head": escape(shown[DEFAULT]["head"]), "below": shown[DEFAULT]["below"],
-        "day": day(content["date"]), "licences": REPO + "/blob/main/docs/data-guide.md#reusing-the-data",
+        "day": day(content["date"]), "licences": REPO + "/blob/main/docs/data-guide.md#reusing-the-data", "terms": ADDRESS + TERMS,
         "data": json.dumps(drawn, separators=(",", ":")).replace("<", "\\u003c")})
+
+
+def terms():
+    """The terms of use and disclaimer. They hold no figures, so they change only when terms.html does."""
+    changed = datetime.date.fromisoformat(TERMS_CHANGED)
+    return render(read_beside("terms.html"), {
+        "name": escape(NAME), "address": ADDRESS, "terms": TERMS, "changed": f"{changed.day} {changed:%B %Y}", "repo": REPO,
+        "revisions": SHOWN_AT + "data/revisions.csv", "guide": REPO + "/blob/main/docs/data-guide.md",
+        "history": REPO + "/commits/main/dollarindex/terms.html"})
 
 
 def embed_dates(files):
@@ -585,7 +598,8 @@ def for_crawlers(files):
     changed = json.loads(files["data/summary.json"])["data_date"]
     return {
         "sitemap.xml": '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                       f"  <url><loc>{ADDRESS}</loc><lastmod>{changed}</lastmod></url>\n</urlset>\n",
+                       f"  <url><loc>{ADDRESS}</loc><lastmod>{changed}</lastmod></url>\n"
+                       f"  <url><loc>{ADDRESS}{TERMS}</loc><lastmod>{TERMS_CHANGED}</lastmod></url>\n</urlset>\n",
         "robots.txt": f"User-agent: *\nAllow: /\n\nSitemap: {ADDRESS}sitemap.xml\n"}
 
 

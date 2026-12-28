@@ -1,6 +1,6 @@
 # Open Dollar Index specification
 
-Status: draft v1.19, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
+Status: draft v1.20, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
 
 ## Purpose
 
@@ -921,7 +921,7 @@ TradingView cannot read our files. Its own route for outside data, Pine Seeds, h
 `build` writes `site/embed.html`, a small chart that other sites can show in a frame. The page gives the code to paste, under "Put this chart on your website".
 
 - **It is drawn from the same figures and words as the page,** and updates with it. It shows our line only; the Fed's is left to the page, to keep it small.
-- **It carries its own labels,** because we don't control the page around it: the name, "Beta", the headline, the date of the data, "Experimental, not official and not for decisions", its sources, and a link to their licences in the [data guide](data-guide.md#reusing-the-data). After more than five days without data it says so.
+- **It carries its own labels,** because we don't control the page around it: the name, "Beta", the headline, the date of the data, "Experimental, not official and not for decisions", its sources, and links to their licences in the [data guide](data-guide.md#reusing-the-data) and to the [terms](#terms-of-use-and-disclaimer). After more than five days without data it says so.
 - **The site's owner chooses the period and the colours** (light, dark, or the reader's device). They go after the `#` in the address, so every site shares one copy of the file. Anything unknown gives a month and light.
 - **Or their own dates** (Craig, 2026-12-28), with `from` and `to` as in the [page's own addresses](#a-visitors-own-dates), and the same rules and words. Without `to` it runs to the latest day and keeps updating, which is what the form offers first; with it, the range is fixed. If both dates and a period are given, the dates win. Dates it cannot use are explained on the chart, which then shows the past month.
 - **Its own dates need little data.** The page reads about 470 KB for this, too much for a small chart. So `build` also writes `site/embed/`: `days.json` has the index and its weights, and a file for each year has the currencies' levels. The chart reads the first, and one or two years: under 80 KB as sent. These files are for the chart only and may change shape; the [published files](#published-files) are the ones to build on. The rules both share are in `dollarindex/date-rules.js`.
@@ -929,6 +929,17 @@ TradingView cannot read our files. Its own route for outside data, Pine Seeds, h
 - **It sets no cookie and stores nothing.** Readers' browsers do ask GitHub, our host, for the file, and the page tells site owners so.
 - **Its links are marked `nofollow`.** Google counts some links in widgets spread across sites as spam [47]. The chart is there to be useful and to bring readers, not to raise our search ranking. The chart's own file asks not to be listed in search results.
 - It is checked by [these rules](#does-the-small-chart-work-on-other-peoples-sites).
+
+### Terms of use and disclaimer
+
+`build` writes `site/terms.html` from `dollarindex/terms.html` (Craig, 2026-12-28). It has a page of its own, so it can be linked from anywhere the figures are used. The foot of the page, "Data and method", the small chart, the data guide and the README link to it. Its address must keep working.
+
+- **It says how far to rely on the figures:** information only, not advice, not official, not made for contracts or trading; best effort, but possibly late, incomplete or wrong, and open to revision; no responsibility for losses, as far as the law allows.
+- **It says what may be copied.** Creative Commons Attribution 4.0 for our figures and the site's text and charts, MIT for the code, and the sources' own terms for their data. It adds no conditions to the two licences, and says that they win where they differ. Requests beyond them, such as keeping "beta" with the figures, are worded as requests.
+- **It describes what the site really does** with visitors' data. If the site ever gains analytics, cookies, forms or another host, change it first.
+- **It names no person, address or governing law** until Craig decides on them.
+- **Its date is set by hand,** as `TERMS_CHANGED` in `dollarindex/page.py`. Change it with the wording. Old versions stay in git.
+- It was not written or checked by a lawyer.
 
 ### Publishing checks
 
@@ -982,6 +993,7 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 | Data and method | How is it made? | Links to the method, test results, code, data files, their guide and revisions |
 | Folded: chart for other websites | Can I use this on my site? | A choice of period or own dates, and colours, the code to copy, and the chart as it will look. See [Chart for other websites](#chart-for-other-websites) |
 | Folded: sources | Where do the figures come from? | One table: what each source is used for, a link to it, and the dates it covers |
+| Foot of the page | What are the terms? | One line of disclaimer, and a link to the [terms of use](#terms-of-use-and-disclaimer) |
 
 **The daily figures come first, and studies and method notes are folded (Craig, 2026-12-28).** Each folded part shows its question and a one-line answer, and opens on the same page. They are folded rather than moved to a second page so that links already shared, such as `#dxy`, `#value` and `#sooner`, keep working: a link to a folded part opens it. Folded text needs no JavaScript to open. New studies go here, not among the daily figures. The one-line answers follow the same rules on claims as the rest of the page.
 
@@ -1063,7 +1075,7 @@ Rules:
 - The names OpenDollar and Open USD belong to stablecoins. The page and the structured data say that the index has no connection to any stablecoin or other crypto token.
 - The rules on claims apply here too: always beta, never better than the Fed's, never official.
 - **Picture:** shared links show `site/share.png`, 1200 by 630 pixels, with the name, the beta label and a line of the index over dated years. It shows no figures, because it does not change each day and apps keep old copies. It is made by hand from `docs/share-picture.html`; redraw it if the name, the beta label or the history changes.
-- **Sitemap:** `build` writes `sitemap.xml`, with the page's address and the date of the last figures, and a `robots.txt` that allows everything and points to it.
+- **Sitemap:** `build` writes `sitemap.xml`, with the page's address and the date of the last figures, the terms and the date they last changed, and a `robots.txt` that allows everything and points to it.
 
 ### Beta label
 
@@ -1164,6 +1176,7 @@ Decided on 2026-12-28:
 - Judge it on tracking the Fed, freshness and explanation.
 - Explain the data files in a guide, and offer a TradingView indicator that applies our weights to TradingView's rates.
 - Offer a small chart for other websites, which can take its own dates (Craig, 2026-12-28).
+- Publish terms of use and a disclaimer (Craig, 2026-12-28).
 - Publish on a public GitHub Pages site, updated daily by a GitHub Action, labelled beta.
 - Add Vietnam from the September 2021 review, using Norges Bank's rate.
 - Switch to the Bank of Canada's rates from May 2017, after a [study](#would-new-york-rates-match-daily-moves-better).

@@ -430,6 +430,36 @@ class Built(unittest.TestCase):
         self.assertEqual([part.text for part in entry], [page.ADDRESS, "2026-01-02"])
         self.assertIn(f"Sitemap: {page.ADDRESS}sitemap.xml", found["robots.txt"])
 
+    def test_the_terms_are_linked_and_agree_with_the_licences(self):
+        html, small = page.terms(), page.embed(self.files).split("<script")[0]
+        address = page.ADDRESS + page.TERMS
+        self.assertEqual(address, "https://opendollarindex.com/terms.html")  # others link to it, so it must not change
+        still = page.build(self.files).split("<script")[0]
+        self.assertIn(f'href="{address}"', still[still.index("<footer"):])
+        self.assertIn(f'href="{address}"', small)
+        self.assertIn(address, page.for_crawlers(self.files)["sitemap.xml"])
+        for name in ("README.md", "docs/data-guide.md"):
+            self.assertIn(f"]({address})", cli.read(os.path.join(cli.ROOT, *name.split("/"))))
+        guide = cli.read(os.path.join(cli.ROOT, "docs", "data-guide.md"))
+        for text in ("https://creativecommons.org/licenses/by/4.0/", *(page.LINKS[k][1] for k in ("taiwan_licence", "norway_licence"))):
+            self.assertIn(text, html)
+            self.assertIn(text, guide)
+        for text in ("not financial advice", "late, incomplete or wrong", "past values can change", "MIT licence", "as far as the law allows"):
+            self.assertIn(text, html)
+        self.assertEqual(re.findall(r"<script|<img|<iframe|<link(?! rel=\"(?:canonical|icon)\")|@import|url\(", html), [])
+
+    def test_what_the_terms_say_about_privacy_is_true(self):
+        self.assertIn("no accounts, cookies, advertising or visitor tracking", page.terms())
+        for html in (page.build(self.files), page.embed(self.files)):
+            self.assertEqual(re.findall(r"document\.cookie|sendBeacon|XMLHttpRequest|WebSocket", html), [])
+            for asked in re.findall(r"fetch\(([^)]*)\)", html):
+                self.assertRegex(asked, "^`(data|embed)/")  # our own files only
+
+    def test_links_within_the_terms_work(self):
+        still = page.build(self.files).split("<script")[0]
+        for name in re.findall(f'href="{page.ADDRESS}#([^"]+)"', page.terms()):
+            self.assertEqual(still.count(f'id="{name}"'), 1, name)
+
     def test_mismatched_files_are_refused(self):
         with self.assertRaisesRegex(ValueError, "different dates"):
             page.data(self.altered(data_date="2026-01-01"))

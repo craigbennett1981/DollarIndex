@@ -28,7 +28,7 @@ h1{font-size:clamp(17px,4.2vw,22px);line-height:1.2;letter-spacing:-.01em;margin
 <p id="from">The chart needs JavaScript, which is switched off here.</p>
 <div class="plot"><svg id="chart" role="img" tabindex="0" hidden></svg><div class="tip" id="tip" role="status" hidden></div></div>
 <p class="foot"><b id="date">Data to {{day}}.</b> Experimental, not official and not for decisions. <a id="more" href="{{address}}" target="_blank" rel="nofollow noopener">See what moved the dollar</a></p>
-<p class="foot">Source: our calculation from the Bank of Canada, ECB, central banks of Taiwan and Norway, US Census Bureau and BEA. <a href="{{licences}}" target="_blank" rel="nofollow noopener">Licences</a></p>
+<p class="foot">Source: our calculation from the Bank of Canada, ECB, central banks of Taiwan and Norway, US Census Bureau and BEA. <a href="{{licences}}" target="_blank" rel="nofollow noopener">Licences</a> <a href="{{terms}}" target="_blank" rel="nofollow noopener">Terms</a></p>
 <script type="application/json" id="data">{{data}}</script>
 <script>{
 {{own_dates}}const $=id=>document.getElementById(id),X=JSON.parse($("data").textContent),el=$("chart"),tip=$("tip");

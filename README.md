@@ -102,6 +102,7 @@ python3 -m unittest            # run the tests, offline
 | `dollarindex/page.py` | The page's wording and figures, from the published files |
 | `dollarindex/page.html` | The page's layout |
 | `dollarindex/embed.html` | The layout of the small chart for other websites |
+| `dollarindex/terms.html` | The terms of use and disclaimer. When its wording changes, change `TERMS_CHANGED` in `page.py` too |
 | `dollarindex/date-rules.js` | The rules for any two dates, shared by the page and the small chart |
 | `dollarindex/embed-dates.js` | The small chart's figures for a site's own dates |
 | `dollarindex/dates.js` | The figures for a visitor's own dates, worked out in the browser |
@@ -133,6 +134,10 @@ python3 -m unittest            # run the tests, offline
 | `data/fed/h10-first-prints.csv` | The Fed's index as first printed in each weekly release since February 2019, with the release dates |
 | `data/norway/` | The kroner rates behind the Vietnamese dong, and a log of any later changes |
 | `data/weights/fed-broad.csv` | Fed broad index weights, used for testing |
+
+## Terms of use
+
+The figures we calculate are free to use under Creative Commons Attribution 4.0, and the code under the [MIT licence](LICENSE). Neither comes with any promise. Read the [terms of use and disclaimer](https://opendollarindex.com/terms.html).
 
 ## Sources
 
