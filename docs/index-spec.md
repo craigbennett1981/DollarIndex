@@ -1,0 +1,641 @@
+# Dollar index specification
+
+Status: draft v1.6, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) is built in `site/` but not yet live, because the daily workflow and launch come next. The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
+
+## Purpose
+
+Show how strong the US dollar is, what moved it, and whether the move was broad, on a free public page updated every working day.
+
+There is one headline index, weighted by US trade like the Federal Reserve's broad dollar index. **We do not claim it measures the dollar better than the Fed's.** The claim is narrower:
+
+- it closely tracks the Fed's index over a month or more;
+- it is updated every working day, while the Fed publishes its rates weekly [13];
+- it explains each move, which a single number cannot.
+
+The index is relative. If every currency loses purchasing power together, it stays flat.
+
+Out of scope: intraday values, a tradable product and forecasts.
+
+## What changed from v0.11
+
+| v0.11 | v1.0 | Why |
+|---|---|---|
+| Economic and Market indices | One trade-weighted headline index | Neither old index beat the Fed's. The Market Index was about 3% worse on all three of its deciding tests |
+| Judged on beating the Fed | Judged on tracking the Fed, freshness and explanation | The old pass mark was almost impossible to reach; see [Lessons](#lessons-from-the-first-design) |
+| Capital-flow weights in both indices | A comparison line only | They weakened the link with market stress |
+| Market gap | Dropped | Over 12 months, 1.11 of its 1.31 points came from managed currencies |
+| No split | Risk-sensitive, safe-haven and managed groups | They often move in opposite directions, which one number hides |
+| Trade data two to four years old, averaged | Last year's trade, reviewed each September | China's weight was 12.4% on the old method, against 8.3% of 2025 trade |
+| Taiwan left out | Taiwan included | Its central bank publishes a daily file |
+| Caps, and 36 alternative versions | Neither | The headline has no blend or cap left to vary |
+| One-year headline, daily change shown first | One-month headline; daily change shown last | Daily moves often disagree with the Fed's |
+
+## Published series
+
+| Series | Frequency | Definition |
+|---|---|---|
+| **Dollar index** (headline) | Daily | Trade weights, all eligible currencies |
+| Risk-sensitive, safe-haven and managed groups | Daily | The dollar against each group; see [Currency groups](#currency-groups) |
+| Financial comparison | Daily | Same currencies as the headline, weighted by capital flows |
+| Contributions | Daily | How much each currency added to or took from the headline's move |
+| Breadth | Daily | Share of the headline's weight against which the dollar rose |
+
+Every index line equals 100 on 31 January 2011. Higher means a stronger dollar. The first move is on 1 February 2011.
+
+## Currencies
+
+1. The unit is the currency, not the country. Euro area members are combined from the date each joined.
+2. A currency joins when its trade share is at least 0.5% at two consecutive yearly reviews, and leaves when it is below 0.4% at two consecutive reviews. The gap prevents churn. The first review, in 2010, decides alone.
+3. It needs a daily rate from an approved source: the ECB [25], or for the Taiwan dollar, Taiwan's central bank [33]. Shares for rule 2 are measured among currencies that pass this rule.
+4. Places that use the dollar have no exchange rate to measure and are left out.
+
+**Members today: 23.** These are the weights the September 2026 review gives, from 2025 trade:
+
+| Currency | Weight | Currency | Weight | Currency | Weight |
+|---|---:|---|---:|---|---:|
+| Euro | 22.6% | Indian rupee | 3.7% | Hong Kong dollar | 1.1% |
+| Mexican peso | 15.3% | Korean won | 3.6% | Israeli shekel | 0.8% |
+| Canadian dollar | 12.2% | Singapore dollar | 2.3% | Indonesian rupiah | 0.8% |
+| Chinese yuan | 8.1% | Brazilian real | 2.0% | Turkish lira | 0.8% |
+| British pound | 5.6% | Thai baht | 1.9% | Philippine peso | 0.7% |
+| Japanese yen | 5.1% | Australian dollar | 1.6% | Polish zloty | 0.6% |
+| Taiwan dollar | 4.6% | Malaysian ringgit | 1.5% | Swedish krona | 0.6% |
+| Swiss franc | 3.9% | | | Danish krone | 0.6% |
+
+The only changes since 2010 are the South African rand, a member from 2012 to 2018, and the zloty, which joined in 2024.
+
+**Six of the Fed's currencies are still missing:** Vietnam, Chile, Colombia, Saudi Arabia, Argentina and Russia. Together they were 5.5% of 2025 trade with these countries and the eligible ones. The page must say so. Add one when an official, free, daily file with suitable terms is found.
+
+## Weights
+
+For currency *i* and calendar year *y*:
+
+```
+T(i,y) = goods imports + goods exports + services imports + services exports
+w(i) = T(i,y) / sum over members j of T(j,y)
+```
+
+Goods leave out oil, gold and military equipment, as the Fed's do [2]. Goods come from the Census end-use workbooks [27] and services from BEA's Table 2.2 [28]. There is no cap and no averaging over years. The euro's share of trade has never been above 22.2%, and members' weights usually change little: between one and four points in total move between currencies each year.
+
+### Yearly review
+
+- New weights take effect on the **first weekday of September (proposed)** and use the previous calendar year's trade.
+- Inputs must have been published by 31 July. In 2026, revised goods data came out on 9 June [34] and services by country on 7 July [28].
+- If an input is late, keep last year's weights and say so on the page. Never mix years.
+- From launch, each review's weights are frozen when made.
+
+**The history is a reconstruction.** It uses today's revised trade figures, and assumes each year's data was out by 31 July, which has not been checked for every year. The page must say so.
+
+### Financial comparison
+
+This shows how the picture changes if currencies are weighted by capital flows instead of trade. It is never the headline and never blended into it.
+
+It uses the headline's members and no cap. The calculation of financial shares is unchanged and is set out in [v0.11](archive/index-spec-v0.11.md#financial-share): US holdings of foreign debt and equity, foreign holdings of US securities, and bank positions. Two differences from the trade weights:
+
+- **It is a year older.** Each September review uses holdings from two calendar years earlier, because Treasury's debt-by-currency tables come out too late. The first two reviews, in 2010 and 2011, therefore use 2008 and 2009.
+- **The euro's weight is uncertain.** Leaving out Belgium, Luxembourg and Ireland, where many outsiders' holdings are kept, cuts it from 28.6% to 17.1%. Show both figures beside the weights; `summary.json` carries them.
+
+If a year of holdings data is missing, the last weights stay in use and the check prints a warning.
+
+**The largest differences in weight,** at the September 2026 review:
+
+| Currency | Capital flows | Trade |
+|---|---:|---:|
+| Euro | 28.6% | 22.6% |
+| British pound | 16.3% | 5.6% |
+| Japanese yen | 11.3% | 5.1% |
+| Chinese yuan | 5.6% | 8.1% |
+| Mexican peso | 1.1% | 15.3% |
+
+**What it shows, to 24 December 2026:**
+
+| Period | Capital flows | Headline |
+|---|---:|---:|
+| 1 month | +1.6% | +1.5% |
+| 1 year | +5.8% | +5.8% |
+| 5 years | +11.0% | +9.4% |
+| Since 31 January 2011 | +36.3% | +39.3% |
+
+- **Usually the two agree. Sometimes they do not.** Their 250-day changes differ by 1.4 points on average, and by up to 4.5. The lines were furthest apart in April 2020, by 6.3%.
+- **The weak points in the data matter less than the choice of weights.** Changing the method moves the line by at most 1.5% (leaving out the three custody centres). Leaving out banks' dollar claims moves it by 0.3%, and counting debt or equity by location by 0.5% and 0.4%.
+- Neither line is more correct. They answer different questions: who the US trades with, and who it invests with.
+
+Run `python3 research/flow_choices.py` to repeat these figures.
+
+## Calculation
+
+`FX(i,t)` is units of currency *i* per US dollar on day *t*. Sources quoting the other way round must be inverted first.
+
+### Index
+
+```
+I(t) = I(t-1) × product over i of [ FX(i,t) / FX(i,t-1) ] ^ w(i,t)
+I(base) = 100
+```
+
+The weights in force on day *t* apply to the move from *t-1* to *t*. Chaining means a change in weights alone never moves the index. The geometric mean means a rise and an equal reversal cancel out.
+
+When the currency list changes on day *d*, the move from *d-1* to *d* is the first to use the new list. A joining currency therefore needs a rate for *d-1*.
+
+The same formula gives each group's index and the financial comparison, using that series' own weights.
+
+### Worked example
+
+Three currencies weighted 50%, 30% and 20%. Against them the dollar moves +1%, -2% and 0% in a day:
+
+```
+100 × 1.01^0.5 × 0.98^0.3 × 1.00^0.2 = 99.891
+```
+
+### Contributions
+
+Each currency's contribution to the day's move is:
+
+```
+c(i,t) = 100 × w(i,t) × ln[ FX(i,t) / FX(i,t-1) ]
+```
+
+These add up exactly to `100 × ln[ I(t) / I(t-1) ]`. For a longer period, add up the daily contributions; that stays exact even when weights or members change. Log changes differ slightly from percentage changes. For display, multiply each period's contributions by that period's percentage change divided by its log change, so that they add up to the percentage shown. When the log change is zero, use 1 as the multiplier.
+
+In the worked example, the contributions are +0.498, -0.606 and 0.000, a total of -0.109. The second currency alone accounts for the fall.
+
+### Breadth
+
+Over a period from day *s* to day *t*, using today's members and weights:
+
+```
+B(s,t) = 100 × sum over i of w(i,t) × d(i)
+d(i) = 1 if FX(i,t) > FX(i,s);  0.5 if equal;  0 if lower
+```
+
+Above 50 means the dollar rose against more than half the basket by weight. In the worked example breadth is 60, although the index fell: the dollar rose against half the basket and was flat against a fifth, but fell further against the rest.
+
+### Currency groups
+
+Each September review puts every member in one group, using only information available by 31 July.
+
+1. **Managed or unclassified:** the latest IMF annual report published by then does not call the currency "floating" or "free floating", or does not cover it.
+2. For the rest, take ten years of weekly data to 31 July. Take weekly averages of the dollar's rate against the currency and of the VIX, a measure of expected US share-price swings, and correlate the weekly changes in their logs. With correlation *r* over *n* weeks:
+
+```
+t = r × sqrt( (n - 2) / (1 - r²) )
+```
+
+- **Risk-sensitive:** *t* is 2 or more. The dollar has tended to rise against it when markets were nervous.
+- **Safe haven:** *t* is −2 or less. The dollar has tended to fall against it.
+- **Neither:** anything between, or fewer than 100 weeks of data.
+
+Within a group, weights are the headline weights rescaled to 100%. If a group is empty for part of a period, its change for that period is not shown. Always name the currencies next to the group. Do not show a group that has no members, and list any "neither" currencies in the weights table.
+
+Two details for the record: the first IMF report we hold came out on 8 October 2010, after the first review but before the index's first day, so the 2010 review uses it. The IMF does not cover Taiwan, which is not a member, so the Taiwan dollar is always "managed or unclassified".
+
+**What the rule gives.** Built on 2026-12-28 with the rule unchanged. For the September 2026 review:
+
+| Group | Currencies | Share of the index |
+|---|---|---:|
+| Risk-sensitive | Euro, Mexican peso, Canadian dollar, pound, Indian rupee, won, real, baht, Australian dollar, ringgit, shekel, rupiah, Philippine peso, zloty, krona | 73.5% |
+| Safe haven | Yen | 5.1% |
+| Neither | Swiss franc | 3.9% |
+| Managed or unclassified | Yuan, Taiwan dollar, Singapore dollar, Hong Kong dollar, Turkish lira, Danish krone | 17.5% |
+
+- **The yen is the only constant safe haven.** The Swiss franc joins it in 2020 and 2025 only. In other years its link with the VIX is too weak, or the IMF called it managed.
+- **The euro moves in and out** of the risk-sensitive group. It was "neither" from 2020 to 2025, and returned in 2026. At 23% of the index, that changes what the group means, so the page must note every change of group. `summary.json` lists them.
+- **The managed group is not calm by definition.** The Singapore and Taiwan dollars have clear links with the VIX, but the rule puts the IMF's classification first.
+
+**How the groups have behaved.** Each week uses the groups in force at the time, which were set from earlier data only:
+
+| Dollar against | Correlation with the VIX, all 828 weeks | Average move in the tenth of weeks when the VIX rose most | The same, 2011 to 2018 | The same, from 2019 |
+|---|---:|---:|---:|---:|
+| Whole index | +0.30 | +0.36% | +0.27% | +0.44% |
+| Risk-sensitive | +0.37 | +0.57% | +0.46% | +0.68% |
+| Safe haven | −0.22 | −0.50% | −0.77% | −0.24% |
+| Managed or unclassified | +0.17 | +0.13% | +0.11% | +0.15% |
+
+- **The risk-sensitive pattern is steady. The safe-haven one has faded:** since 2019 the dollar's average loss against that group in nervous weeks has been about a third of what it was.
+- In the most nervous weeks, the dollar moved in opposite directions against the two groups 49% of the time, against 39% in all weeks.
+- The rule was fixed before these results, but after earlier looks at the same data. This describes the past. It is not proof that the pattern will last, and the page must not present it as a forecast.
+
+Run `python3 research/group_record.py` to repeat these figures.
+
+**Correction.** An earlier version of this section showed 20% of the index as managed and said only the zloty was misplaced. In fact six floating currencies were in the wrong group, because our IMF table left them out: the zloty, rupiah, shekel, ringgit, Philippine peso and baht.
+
+### Data handling
+
+- **Daily rates come from the ECB,** which sets them together at about 14:10 Central European Time [25]. Each value is a European afternoon reading: it leaves out later New York trading.
+- **Taiwan is the one exception.** Its rate is the Taipei interbank close [33], set several hours earlier the same day. At under 5% of the index, that matters little for a month and a little for a day. If Taiwan's rate is missing on an ECB day, carry the last one forward.
+- The index has a value only on ECB working days. On a currency's local holiday, carry its last rate forward.
+- Flag any daily move over 10% **(proposed)** for review. Do not remove it automatically, since devaluations are real.
+- For a redenomination, rescale the earlier rates so the change of unit has no effect.
+
+## Tests
+
+### Does it track the Fed?
+
+Compare the headline with the Fed's published broad index (`DTWEXBGS`) on days both exist, from 31 January 2011. All changes are 100 times the change in the log.
+
+| Measure | Pass mark |
+|---|---:|
+| Correlation of 5-day changes | At least 0.90 |
+| Correlation of 21-day changes | At least 0.98 |
+| 21-day changes in the opposite direction, when the Fed's is 0.5 or more | At most 2% of days |
+| Average absolute difference in 250-day changes | At most 0.75 points |
+| Largest difference in 250-day changes | At most 2.0 points |
+
+**Result, 31 January 2011 to 18 December 2026: all five pass.** This was the first run, and nothing was adjusted.
+
+| Measure | Dollar index | Pass mark | Fed's weights on ECB rates |
+|---|---:|---:|---:|
+| Correlation of 5-day changes | 0.937 | 0.90 | 0.937 |
+| Correlation of 21-day changes | 0.985 | 0.98 | 0.985 |
+| Opposite 21-day changes | 0.4% | 2% | 0.4% |
+| Average 250-day difference | 0.28 | 0.75 | 0.34 |
+| Largest 250-day difference | 1.80 | 2.0 | 2.00 |
+
+- **Two are close to the limit.** The 21-day correlation passes by 0.005, and the largest 250-day difference, in August 2022, by 0.2 points.
+- **The daily rates look like the main limit, not our weights.** The Fed's own weights, on ECB rates and without the seven currencies the ECB lacks, do no better on any measure, and just miss the last one (2.002).
+- **There is little drift.** Since the start our index is up 39.5% and the Fed's 40.3%, to 18 December 2026.
+- Full results are in `data/validation/tracking.csv`. Run `python3 -m dollarindex track` to repeat them.
+
+The third measure counts only days when the Fed's 21-day change was 0.5 or more. The pass marks were set on 2026-12-28, before the new index was built, but after measuring a close relative, the Fed's own weights on ECB rates:
+
+| Change over | Correlation with the Fed | Opposite direction | Average difference |
+|---|---:|---:|---:|
+| 1 day | 0.69 | 27% | 0.20 |
+| 5 days | 0.94 | 11% | 0.20 |
+| 21 days | 0.985 | 4.5% | 0.21 |
+| 250 days | 0.997 | 2% | 0.33 |
+
+In this table, opposite moves are counted on all days, however small the change. So these tests are checks for mistakes and drift, not evidence that the index is better. Daily changes have no pass mark, because the two indices read the market hours apart. Rerun the tests at every yearly review.
+
+### Is it fresher?
+
+For the first 60 working days after launch, record when each day's value appears and the latest date the Fed has published at that moment. **Pass:** ours is published the same day at least 95% of the time **(proposed)**, and its data is newer than the Fed's on more than half of those days.
+
+### Does it explain?
+
+- Contributions add up exactly to the move shown, for every period.
+- The page shows the difference between our change and the Fed's for the same dates.
+- Five people who have not seen the page can each say, within a minute, whether the dollar is up or down, what moved it most, and whether the move was broad **(proposed)**.
+
+### Rules for any future "better than the Fed" claim
+
+1. Fix the target, sample, method and pass mark before looking at results.
+2. **First check that the test could succeed.** Simulate data in which the new index is the true driver, with effects of a realistic size. If it would pass less than 80% of the time, change the test or do not run it.
+3. Do not reuse the five tests in v0.11. They have been looked at, so they cannot fairly judge a new design.
+4. Report failures.
+
+## Lessons from the first design
+
+Full results are in [v0.11](archive/index-spec-v0.11.md#economic-index-result) and in `economic.csv` and `market.csv` in `data/validation/`.
+
+The code is no longer in the project. [first-design.tar.gz](archive/first-design.tar.gz) holds it, with its tests, the simulations and the inputs it used. To rerun it, unpack it in an empty folder, copy in `data/ecb/` and `data/taiwan/`, and run `python3 -m dollarindex validate`, which downloads the rest. On 2026-12-28 this reproduced both result files exactly. Later runs will differ slightly as the sources revise their data.
+
+| Old index | Result | What it means |
+|---|---|---|
+| Economic | Tied with the Fed on import prices and exports | Almost nothing. The test could not have shown an improvement |
+| Market | 2.6% to 3.3% worse than the Fed on stress, volatility and credit spreads | A real failure. A truly better index would have come out slightly ahead |
+
+**The pass mark was out of reach.** In simulations where our index was the true driver, with effects as strong as those measured, it passed as "better" this often:
+
+| Test | Effects as measured | Three times as strong |
+|---|---:|---:|
+| Import prices | 0% | 2% |
+| Exports | 3% | 11% |
+| Financial stress | 2% | 33% |
+| Volatility | 0% | 79% |
+| Credit spreads | 0% | 32% |
+
+These use 300 simulated runs for each monthly or quarterly test, and 80 for each weekly one. The indices are too alike for ordinary data to separate them: one common dollar trend explains 47% of the weekly movement in 20 currencies, and has a correlation of about 0.97 with both the Fed's weights and the Economic Index.
+
+## Data sources
+
+| Input | Source | Refreshed | How |
+|---|---|---|---|
+| Exchange rates, except Taiwan | ECB [25] | Every working day | Automatic |
+| Taiwan dollar | Central bank of Taiwan, daily file from January 2008 [33] | Every working day | Automatic |
+| VIX, for the groups only | Cboe, via FRED [32] | Once a year | By hand; not republished |
+| Goods trade | Census Bureau, by end use and country [27] | Once a year | Started by hand, reviewed |
+| Services trade | BEA Table 2.2 [28] | Once a year | Started by hand, reviewed |
+| Holdings and bank positions, for the comparison | Treasury [3, 4, 8, 10, 22]; equity by nationality [29] | Once a year | Started by hand, reviewed |
+| Exchange-rate regimes, for the groups | IMF annual reports [6, 30] | Once a year | Entered by hand |
+| The Fed's broad index, for comparison and tests | Federal Reserve, via FRED [32] | Weekly | Automatic |
+
+**Limits to know about**
+
+- **Taiwan's file** was downloaded and read on 2026-12-28; its latest date was 2026-12-24. The dataset page says it is updated yearly, but the file held the previous working day's rate. If the site cannot be reached, the last rate is carried forward with a warning. A notice on the page after five working days is still to be built.
+- **IMF reports are old.** The latest confirmed describes April 2023, so the 2025 and 2026 groups both rest on it. Groups can therefore rest on out-of-date classifications.
+- **Four IMF editions** (2010, 2011, 2015 and 2021) could not be read in full, so some entries are inferred from the editions either side, or from the 2012 edition's list of changes since January 2011. The rupiah's status in 2010 is not known, so it counts as unclassified in the 2010 and 2011 reviews. The `basis` column in `data/inputs/regimes.csv` marks all of these.
+- **Goods data** holds ten years per workbook. Earlier years come from Internet Archive copies.
+- **Treasury's data file for the end of 2025** was missing on 2026-12-28. It is first needed for the September 2027 review.
+
+**Terms of use.** The ECB allows free reuse if it is cited and the statistics are not modified [26]. Its policy does not mention derived data; we decided to credit the source and go ahead. Taiwan's file is listed under its Open Government Data License, version 1.0 [33]; read the licence text before launch. Fed material is generally in the public domain [17].
+
+## Publishing
+
+### Where and how
+
+The page is a static site on GitHub Pages, built from the public `DollarIndex` repository [23]. There is no server, database, login, cookie or analytics. The default address is `craigbennett1981.github.io/DollarIndex`, which shows the account name; a custom domain would avoid that.
+
+Everything in the repository is public once pushed, including this spec. API keys go in GitHub Actions secrets, never in files.
+
+1. A scheduled GitHub Actions workflow fetches new source data.
+2. The calculator produces all series. **The browser does no index calculations;** it only draws published numbers.
+3. The publishing checks run.
+4. If they pass and something changed, the workflow saves the results to the repository and deploys. If they fail, it does not deploy, so the last good page stays up.
+
+### Daily update
+
+The page updates every ECB working day, automatically and at no cost. The ECB usually publishes at about 16:00 Central European Time and skips its own closing days [25]. On those days, and at weekends, the page keeps the previous value.
+
+Weights and groups are never changed by the daily job. They change once a year, through a pull request that a person approves.
+
+**Timing.** The job runs three times each weekday: 16:37, 18:37 and 21:37 Central European time. The later runs are retries, because GitHub can delay or drop scheduled runs, especially at the start of an hour [24]. A run that finds nothing new stops without publishing. `fetch` also gets the Fed's index, which appears about once a week. A missing or damaged Fed file only prints a warning, because the index is a comparison and not an input.
+
+**If something goes wrong:**
+
+- A failed run leaves the last good page up and opens a GitHub issue.
+- If the latest data is more than five days old **(proposed)**, the page shows a notice. The browser checks this, so it works even if the job has stopped. Five days allows for the Easter closure.
+- GitHub disables scheduled workflows in public repositories after 60 days without activity [24]. The job saves new data to the repository each working day, which should count, but GitHub's page does not say so. The notice above is the backstop.
+
+**The workflow.** This goes in `.github/workflows/update-page.yml`. The `fetch`, `build` and `check` commands it uses work now, and `build` writes the `site` folder it deploys. The code needs only Python's standard library, so there is nothing to install.
+
+```yaml
+name: Update page
+on:
+  schedule:
+    - cron: "37 16,18,21 * * 1-5"
+      timezone: "Europe/Berlin"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: update-page
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: read
+    outputs:
+      changed: ${{ steps.fetch.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Fetch rates            # writes changed=true or changed=false
+        id: fetch
+        run: python3 -m dollarindex fetch >> "$GITHUB_OUTPUT"
+      - name: Calculate and check
+        if: steps.fetch.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          python3 -m unittest
+          python3 -m dollarindex build
+          python3 -m dollarindex check
+      - name: Save data
+        if: steps.fetch.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data site
+          git commit -m "Update data"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  report-failure:
+    needs: [build, deploy]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue, unless one is already open
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Daily update failed
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh issue list --state open --json title --jq "map(select(.title == \"$TITLE\")) | length")
+          [ "$open" -gt 0 ] || gh issue create --title "$TITLE" --body "See $RUN_URL"
+```
+
+If a deployment fails after the data is saved, the retry finds nothing new, so rerun it by hand with "Run workflow". The issue is the prompt to do so.
+
+### Published files
+
+`build` writes these to `site/data/`, and then makes the page from them.
+
+| File | Contents |
+|---|---|
+| `summary.json` | Latest values, changes, breadth, group changes, missing currencies, data date, status and version |
+| `series.csv` | Daily values of the headline, groups, financial comparison, and the Fed's broad index rebased to 100 on the same day |
+| `contributions.json` | Contributions for each period, for the headline and the financial comparison |
+| `weights.csv` | Weights in force, by series, currency and effective date, with each headline currency's group |
+| `tracking.csv` | Results of the Fed tracking tests |
+| `revisions.csv` | For each series revised: the date found, the days affected, the largest change with its old and new values, and the reason |
+
+These files are also the public downloads, so the page and the downloads cannot disagree. Keep column names stable; add columns, never rename them. `status` is "beta" and `version` is the version of this spec.
+
+**Revisions.** One corrected rate can move every later day, so `revisions.csv` has one line per series, not one per day; the full history is in git. If published values would change, `build` stops unless the ECB or Taiwan's central bank revised a rate that day, or a person gives the reason: `python3 -m dollarindex build "the reason"`. Changes of 0.0001 are rounding and do not count. Nor do the Fed's own revisions to its index.
+
+### Publishing checks
+
+Do not deploy unless:
+
+1. All acceptance tests pass.
+2. No published value has changed without an entry in `revisions.csv`.
+3. The latest data date has not gone backwards.
+4. Any daily currency move over 10% has been confirmed against a second source and recorded in `data/reviewed-moves.csv`. Seven have been since 2011: the Swiss franc on 15 January 2015, the Turkish lira on 10 and 13 August 2018 and 23 November, 21 December and 23 December 2021, and the Brazilian real on 26 October 2026.
+5. Every required file is present and matches its expected format.
+
+### What may be published, and when
+
+- **The headline may go live, labelled beta, once it passes the [Fed tracking tests](#does-it-track-the-fed) and all acceptance tests.** This replaces the old rule that an index had to beat the Fed's. It is a lower bar for a smaller claim, and the page must not say or imply that the index is better than the Fed's.
+- **The beta label comes off** by a recorded decision, after the freshness test passes and the page has run for six months without an unexplained error **(proposed)**. Never because time alone has gone by.
+- Until launch, a deployed test page must use sample data and say so prominently.
+- **Raw source data is not republished by default.** Publish our results, and add raw rates only where the source's terms allow it.
+- **Credit every source.** For the ECB use: "Source: ECB statistics. Dollar rates and indices are our own calculations." The ECB describes its rates as for information only and discourages using them for transactions [25]; repeat that on the page.
+- GitHub does not allow Pages to be used mainly for commercial transactions or as a commercial service [23], so a paid version would need another host.
+- State plainly that the page is informational, experimental, not investment advice and not affiliated with any source.
+
+## Page design
+
+The page is `site/index.html`, one file of about 60 KB. `python3 -m dollarindex build` makes it from the [published files](#published-files) and the layout in `dollarindex/page.html`. `dollarindex/page.py` works out every figure and sentence, so they can be tested, and the browser only draws them. The test results, missing currencies and weights also come from those files.
+
+One sentence is still typed in by hand: that the safe-haven pattern has been weaker since 2019. Recheck it at each September review with `research/group_record.py`.
+
+A visitor should learn three things in ten seconds: whether the dollar is up or down, by how much, and whether the move is broad.
+
+### Layout, top to bottom
+
+| Section | Question it answers | Content |
+|---|---|---|
+| Beta notice | How far can I trust this? | See [Beta label](#beta-label) |
+| Headline | What happened? | A sentence written from the data, the data date, the index level, and changes over a month, a week and a year. The daily change comes last and smaller, marked "European afternoon reading" |
+| Controls | | Period: 1W, 1M, 1Y, 5Y, All. **1M is the default.** Periods follow the calendar and start from the last rate on or before that date. The controls stay in view and drive every section below |
+| Main chart | How did it get here? | The dollar index and the Fed's index, as change since the start of the period |
+| What moved it | Which currencies? | Contributions as bars: the eight largest, the rest combined, and a total that matches the chart |
+| Breadth | Was it widespread? | One large percentage and a two-part bar |
+| Kind of move | Is this nerves, or everything? | The dollar's change against each group, with the currencies named. If the period began before the last September review, the lists are marked "Now", because the figures use each group as it was at the time |
+| Comparison | Does the choice of index matter? | Changes in our index, the Fed's and the financial comparison, for the same dates |
+| Weights | What is in it? | Every currency's weight, group and financial weight, plus the missing currencies |
+| Method and data | Can I trust it? | Plain explanation, limits, downloads, test results, revisions, sources and code |
+
+The Fed's index is published later than ours. Draw it only as far as it goes, and compare changes only up to its last date.
+
+### Beta label
+
+While the page is in beta:
+
+- The title says "(beta)", and a notice sits above the headline, before any figure. It says the index is experimental, follows the Fed's method closely but is not official, should not be used for decisions, and may have past values changed. It links to the test results.
+- A "Beta" tag stays in the controls bar and links back to the notice.
+- The notice cannot be dismissed, and is in the HTML, so it shows without JavaScript.
+- `summary.json` carries `"status": "beta"` and the same warning. Link previews and the README say beta too.
+
+### Headline rules
+
+Fixed rules write the headline for the chosen period, so nobody chooses the tone. "Share" is the part of the basket, by weight, that moved the same way as the index.
+
+| Case | Wording |
+|---|---|
+| Change under 0.5% either way | "The dollar is little changed over the past month" |
+| Share 67% or more | "The dollar is up 1.6% over the past month. The move is broad: it rose against 88% of the basket" |
+| Share 50% to 67% | "The dollar is up 1.6% over the past month. The move is uneven: it rose against 58% of the basket" |
+| Share under 50% | "The dollar is up 1.6% over the past month, driven by a few currencies: it rose against only 41% of the basket" |
+
+The last case matters. In the old Economic Index, 9% of the one-year periods with a clear move went against most of the basket. The thresholds are **(proposed)**, and for one week "little changed" means under 0.3% **(proposed)**. No causes are given, because the data does not show them. The kind-of-move section reports figures and never says that nerves caused a move.
+
+### Visual rules
+
+- Blue is always our index. The Fed's index is grey and dotted on the chart, and both it and the financial comparison have grey bars, so they read as references.
+- Green and orange mean only "added to" and "took from" the dollar index. Neither implies good or bad.
+- Colour never carries meaning alone: lines have labels or a key, and bars have signs and figures.
+- One vertical axis per chart, never two.
+- Light and dark themes follow the visitor's device.
+
+### Behaviour
+
+- The address records the chosen period, so a view can be shared.
+- Charts show exact values on hover, touch and arrow keys, and the main chart has a table version.
+- The page works at 360 pixels wide without sideways scrolling, except inside tables.
+- Meet WCAG 2.2 AA for contrast, focus and keyboard use.
+- The headline and latest figures are written into the HTML at build time, so they appear without JavaScript and in link previews.
+- No third-party scripts or fonts. Target under 300 KB for the first load **(proposed)**. The page is about 60 KB with all five periods included, because "5Y" and "All" are drawn from one point a week. Everything it draws is in the one file, so no data can fail to load separately.
+
+### States
+
+All are built and tested.
+
+| State | What the visitor sees |
+|---|---|
+| Normal | The page as above |
+| Data late | After more than five days without data, a notice giving the last data date; figures stay visible |
+| Weights overdue | A note that last year's weights are still in use, and why |
+| Values revised | For 30 days, a note giving the reason and linking to the revision record |
+| Fed index missing | Our figures as usual; the Fed line and comparison are left out, with a note |
+| No JavaScript, or it fails | Headline, figures, test results and sources remain, with a message and download links |
+
+## Acceptance tests for the calculator
+
+1. It reproduces the [worked example](#worked-example) and at least one longer case calculated independently by hand.
+2. With the Fed's weights and rates it closely matches the Fed's daily changes. The test uses H.10 noon rates for 17 of the 26 currencies, from 4 February 2019. Pass marks: correlation at least 0.98, average absolute daily difference at most 0.05 points, largest 12-month gap at most 1.0 point. **Result, to 18 December 2026:** 0.999, 0.013 and 0.87. Pass. This checks the arithmetic, not the published index, which uses different rates.
+3. Weights total 100% for every series.
+4. Changing weights while rates are unchanged leaves an index unchanged.
+5. Moving rates and then reversing them, under constant weights, returns an index to its starting value.
+6. Inverting a quote and its convention together leaves the result unchanged.
+7. No review uses data for years after its reference year, and no group uses a regime report or VIX value dated after 31 July of the review year.
+8. Every member is in exactly one group or "neither", and the group weights add up to 100% of the headline.
+9. The group changes, multiplied by their weights, add up to the headline's log change on every day.
+10. Daily contributions add up to the index's log change, including across a change of weights or members.
+11. Breadth is 100 when the dollar rises against every member, 0 when it falls against every member, and 50 when nothing moves.
+12. Each headline case above is produced by a test, including a move that goes against most of the basket.
+13. The debt-by-currency inputs, plus dollar debt and debt in currencies the tables do not identify, equal Treasury's published total within rounding, except in 2010, when Treasury's file leaves out small issuers worth $0.8 billion.
+14. Our trade shares, rescaled to the Fed's 26 currencies, closely match the Fed's published weights for the same year. Pass marks: average absolute difference at most 0.10 points, largest at most 0.75. **Result, 2007 to 2024:** 0.014 and 0.11. Pass.
+
+Test 9 treats "neither" as a group.
+
+## Open decisions
+
+Decided on 2026-12-28:
+
+- One trade-weighted headline index. The Market Index and the gap are dropped, and capital flows become a comparison.
+- Judge it on tracking the Fed, freshness and explanation.
+- Publish on a public GitHub Pages site, updated daily by a GitHub Action, labelled beta.
+- Credit each data source. Do not seek the ECB's confirmation before launch.
+
+| # | Decision | Draft position |
+|---|---|---|
+| 1 | Allow a beta launch after the tracking tests pass, instead of after beating the Fed | Yes |
+| 2 | Review date | First weekday of September |
+| 3 | Joining and leaving thresholds | 0.5% and 0.4% |
+| 4 | Group rule | Ten years of weekly data, *t* of ±2 |
+| 5 | Keep a safe-haven group that is usually only the yen | Yes, and name the currency |
+| 6 | Headline thresholds | 0.5% (0.3% for a week); 67% and 50% |
+| 7 | When the beta label comes off | Six months after launch, if the freshness test passes |
+| 8 | Public name and address | Undecided; the default address shows the account name |
+
+## Build order
+
+1. Trade weights on the September review, with Taiwan, and the new membership. **Done.**
+2. The Fed tracking tests. **Done; all five pass.**
+3. Currency groups, after completing the IMF table. **Done.**
+4. The financial comparison on the new members, with Taiwan. **Done.**
+5. Remove the Market Index, gap, blends, caps and 36-version range from the code. Keep the old results in `data/validation/`. **Done;** every published figure stayed the same.
+6. The page: a redrawn mockup, then the real page against the published file formats. **Done.**
+7. The scheduled workflow and publishing checks, then a beta launch.
+
+Each step ends with its tests passing. The first design's simulations are in its [archive](#lessons-from-the-first-design), the groups' record is in `research/group_record.py`, and the checks on capital-flow weights are in `research/flow_choices.py`.
+
+## Later options
+
+| Option | What it would add | Why it waits |
+|---|---|---|
+| An experimental index weighted by who owes dollars | The best remaining chance of beating the Fed's index. BIS research links a stronger dollar to tighter conditions for those who borrow in it [35] | Needs new data, new targets such as world trade and cross-border lending, and a test that passes rule 2 above |
+| An inflation-adjusted version | Removes price differences between countries | Makes little difference so far: from January 2011 to November 2026 the Fed's real index rose 34% and its nominal one 36% |
+| Purchasing power of the dollar | Shows inflation, which this index cannot | A separate subject; keep the page focused first |
+| The six missing currencies | Fuller coverage | No suitable daily files found yet |
+
+## Sources
+
+Read on 2026-12-28 unless noted. Numbers match v0.11, so some are skipped.
+
+- **[2]** von Beschwitz, Collins and Datta, *Revisions to the Federal Reserve Dollar Indexes*, FEDS Notes, 15 January 2019: <https://www.federalreserve.gov/econres/notes/feds-notes/revisions-to-the-federal-reserve-dollar-indexes-20190115.htm>
+- **[3]** US Treasury, US holdings of foreign securities: <https://home.treasury.gov/data/treasury-international-capital-tic-system/tic-forms-instructions/us-claims-on-foreigners-from-holdings-of-foreign-securities>. The residence and nationality versions are listed on [5].
+- **[4]** US Treasury, foreign holdings of US securities: <https://home.treasury.gov/data/treasury-international-capital-tic-system/us-liabilities-to-foreigners-from-holdings-of-us-securities>
+- **[6]** IMF, *Annual Report on Exchange Arrangements and Exchange Restrictions 2023*, Table 4, as reproduced by the Deutsche Bundesbank: <https://bundesbank.de/resource/blob/810516/72057c178e74a6d406d09d4c780db520/472B63F073F071307366337C94F8C870/vi-weltweise-wechselkursregelungen-und-geldpolitischer-rahmen-data.pdf>. Edition page: <https://www.imf.org/en/publications/annual-report-on-exchange-arrangements-and-exchange-restrictions/issues/2024/12/19/annual-report-on-exchange-arrangements-and-exchange-restrictions-2023-541890>
+- **[8]** US Treasury, banking liabilities to foreign residents: <https://home.treasury.gov/data/treasury-international-capital-tic-system-home-page/tic-forms-instructions/us-financial-firms-liabilities-to-foreign-residents>. Data file: <https://treasury.gov/resource-center/data-chart-center/tic/Documents/lb_globl.txt>
+- **[10]** US Treasury, banking claims on foreign residents: <https://home.treasury.gov/data/treasury-international-capital-tic-system/help-files/us-financial-firms-claims-on-foreign-residents/>. Data file: <https://treasury.gov/resource-center/data-chart-center/tic/Documents/cb_globl.txt>
+- **[13]** Federal Reserve, H.10 daily rates: <https://www.federalreserve.gov/releases/h10/current/default.htm>
+- **[17]** Reuse terms. BIS: <https://data.bis.org/help/legal>. Federal Reserve: <https://www.federalreserve.gov/disclaimer.htm>
+- **[22]** US Treasury, Federal Reserve Bank of New York and Federal Reserve Board, *U.S. Portfolio Holdings of Foreign Securities as of December 31, 2024*, Exhibit 12 and Tables A14 and A15: <https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/shca2024_report.pdf>. Tables as data: <https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/shca2024_appendix.zip>. A year-end 2025 report was published on 30 October 2026 and has not been read.
+- **[23]** GitHub, Pages limits and custom workflows: <https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits>, <https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages>. Limits include 1 GB per site and a soft 100 GB of traffic a month. Standard Actions runners are free for public repositories: <https://docs.github.com/en/billing/concepts/product-billing/github-actions>
+- **[24]** GitHub, scheduled workflows: <https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows>
+- **[25]** European Central Bank, euro foreign exchange reference rates: <https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html>. Daily file: <https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml>. History from 1999: <https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip>. Both files were downloaded and checked on 2026-12-28; the latest date was 2026-12-24.
+- **[26]** European Central Bank, policy on free reuse of statistics: <https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html>
+- **[27]** US Census Bureau, goods trade by end-use category and country: <https://www.census.gov/foreign-trade/statistics/product/enduse/imports/enduse_imports.xlsx>, <https://www.census.gov/foreign-trade/statistics/product/enduse/exports/enduse_exports.xlsx>. Archived copies are listed in `data/inputs/files.csv`.
+- **[28]** Bureau of Economic Analysis, Table 2.2, services trade by country: <https://apps.bea.gov/international/bp_web/tables/CSVNEW/IntlServ_T2.2_TotalServ.csv>. The file read is marked as released on 7 July 2026
+- **[29]** Bertaut, Bressler and Curcuru, *Globalization and the Geography of Capital Flows*, FEDS Notes, 6 September 2019, with data updated since: <https://www.federalreserve.gov/econres/notes/feds-notes/globalization-and-the-geography-of-capital-flows-20190906.html>. These are the authors' estimates.
+- **[30]** IMF, *Annual Report on Exchange Arrangements and Exchange Restrictions*, overviews: 2012 to 2014 and 2016 to 2019 editions (some read from Internet Archive copies); 2020 edition: <https://www.elibrary.imf.org/supplemental/book/9781513556567/9781513556567.xml/AEIEA2020001-S001.pdf>. The 2022 and 2023 tables were read as reprinted by the Bundesbank: <https://www.bundesbank.de/resource/blob/929662/9827fe95ff5db9f9271b0d193b58eb1e/mL/2024-04-15-11-19-48-wechselkursstatistik-data.pdf>. Swiss franc, 2010: <https://www.imf.org/external/pubs/ft/scr/2010/cr10140.pdf>. Swiss franc, 2020 to 2022: search summaries of the IMF's 2021 and 2024 country reports, not read directly
+- **[32]** Federal Reserve Bank of St. Louis, FRED series `KCFSI`, `VIXCLS` (Cboe), `BAA10Y`, `DTWEXBGS`, `IREXFUELS`, `EXPGSC1` and `PNFUELINDEXM`: <https://fred.stlouisfed.org/>
+- **[33]** Central Bank of the Republic of China (Taiwan), closing rate of the New Taiwan dollar against the US dollar in the interbank market, from Taipei Forex Inc. Dataset page and licence: <https://data.gov.tw/en/datasets/7232>. Daily file: <https://cpx.cbc.gov.tw/api/OpenData/FTDOpenData_Day>
+- **[34]** US Census Bureau and BEA, *U.S. International Trade in Goods and Services, Annual Revision*, June 2026: <https://bea.gov/news/2026/us-international-trade-goods-and-services-annual-revision>. The date is from a search summary
+- **[35]** BIS, *Does the financial channel of exchange rates offset the trade channel?*, Quarterly Review, December 2016: <https://www.bis.org/publ/qtrpdf/r_qt1612i.htm>. Read as a search summary only

@@ -1,0 +1,11 @@
+index,first,last,measure,result,rule,limit,passes
+dollar,2011-01-31,2026-12-18,correlation of 5-day changes,0.9370,at least,0.9,True
+dollar,2011-01-31,2026-12-18,correlation of 21-day changes,0.9846,at least,0.98,True
+dollar,2011-01-31,2026-12-18,"opposite 21-day changes, %",0.3748,at most,2.0,True
+dollar,2011-01-31,2026-12-18,average 250-day difference,0.2776,at most,0.75,True
+dollar,2011-01-31,2026-12-18,largest 250-day difference,1.7990,at most,2.0,True
+fed_weights,2011-01-31,2026-12-18,correlation of 5-day changes,0.9369,at least,0.9,True
+fed_weights,2011-01-31,2026-12-18,correlation of 21-day changes,0.9846,at least,0.98,True
+fed_weights,2011-01-31,2026-12-18,"opposite 21-day changes, %",0.4089,at most,2.0,True
+fed_weights,2011-01-31,2026-12-18,average 250-day difference,0.3350,at most,0.75,True
+fed_weights,2011-01-31,2026-12-18,largest 250-day difference,2.0023,at most,2.0,False

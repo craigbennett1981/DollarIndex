@@ -1,0 +1,210 @@
+"""The page, built from the published files so the two cannot disagree. Design: docs/index-spec.md.
+
+Every figure and sentence is worked out here. The browser only draws them.
+"""
+import csv
+import datetime
+import io
+import json
+import os
+import re
+from bisect import bisect_right
+from html import escape
+from math import fsum
+
+from .calc import period_starts
+from .countries import NAMES
+
+PERIODS = ("1W", "1M", "1Y", "5Y", "All")
+DEFAULT = "1M"
+WEEKLY = ("5Y", "All")  # long periods are drawn from one point a week
+OVER = {"1W": "over the past week", "1M": "over the past month", "1Y": "over the past year",
+        "5Y": "over the past five years"}
+LITTLE, LITTLE_WEEK = 0.5, 0.3
+BROAD, HALF = 67, 50
+REPO = "https://github.com/craigbennett1981/DollarIndex"
+LATE_AFTER = 5  # days without new data before the page says so
+REVISED_FOR = 30  # days a revision is mentioned at the top of the page
+SHOWN = 8  # contributions listed before the rest are combined
+
+
+def day(date, weekday=False):
+    d = datetime.date.fromisoformat(date)
+    return f"{d:%A}, {d.day} {d:%B %Y}" if weekday else f"{d.day} {d:%b %Y}"
+
+
+def sentence(change, breadth, period, start=None):
+    """(headline, line below it). Judged on the figures as shown, so the words never contradict them.
+
+    `breadth` is the share of the basket, by weight, against which the dollar rose.
+    """
+    over = OVER.get(period) or f"since {datetime.date.fromisoformat(start):%B %Y}"
+    size, up = round(abs(change), 1), change > 0
+    way, moved = ("up", "rose") if up else ("down", "fell")
+    share = round(breadth if up else 100 - breadth)
+    if size < (LITTLE_WEEK if period == "1W" else LITTLE):
+        by = f"It is {way} {size:.1f}%" if size else "It has moved less than 0.1%"
+        return f"The dollar is little changed {over}", f"{by}, and {moved} against {share}% of the basket."
+    head = f"The dollar is {way} {size:.1f}% {over}"
+    if share >= BROAD:
+        return head, f"The move is broad: it {moved} against {share}% of the basket."
+    if share >= HALF:
+        return head, f"The move is uneven: it {moved} against {share}% of the basket."
+    return head + ", driven by a few currencies", f"It {moved} against only {share}% of the basket."
+
+
+def on_or_before(dates, date):
+    return bisect_right(dates, date) - 1
+
+
+def percent(series, start, end):
+    return 100 * (series[end] / series[start] - 1)
+
+
+def thin(first, last):
+    """Indices drawn for a long period: every fifth value back from the last, and the first."""
+    return sorted({first, *range(last, first, -5)})
+
+
+def line(dates, ours, fed, start, period):
+    """Change since the period began, for our index and the Fed's. The Fed's stops at its last date."""
+    last, fed_dates = len(dates) - 1, sorted(fed)
+    values = [fed[d] for d in fed_dates]
+    begin = on_or_before(fed_dates, dates[start])
+    points = thin(start, last) if period in WEEKLY else range(start, last + 1)
+    return {"dates": [dates[i] for i in points], "ours": [round(percent(ours, start, i), 2) for i in points],
+            "fed": [round(percent(values, begin, on_or_before(fed_dates, dates[i])), 2)
+                    if fed_dates and dates[i] <= fed_dates[-1] else None for i in points]}
+
+
+def comparison(dates, ours, flows, fed):
+    """Changes in the three indices over identical dates: each period, ending on the Fed's latest date."""
+    common = [i for i, d in enumerate(dates) if d in fed]
+    held = [dates[i] for i in common]
+    out = {}
+    for period, begin in period_starts(held).items():
+        if period in PERIODS:
+            a, b = common[begin], common[-1]
+            out[period] = {"from": day(dates[a]), "to": day(dates[b]),
+                           "ours": round(percent(ours, a, b), 2), "flows": round(percent(flows, a, b), 2),
+                           "fed": round(100 * (fed[dates[b]] / fed[dates[a]] - 1), 2)}
+    return out
+
+
+def bars(contributions, change):
+    """The largest contributions, the rest combined, and a total equal to the change shown."""
+    ordered = sorted(contributions.items(), key=lambda p: -abs(p[1]))
+    shown = [[NAMES[c], round(v, 2)] for c, v in ordered[:SHOWN]]
+    rest = ordered[SHOWN:]
+    if rest:
+        shown.append([f"{len(rest)} others", round(fsum(v for _, v in rest), 2)])
+    return {"rows": shown, "total": round(change, 2)}
+
+
+def rows(text):
+    return list(csv.DictReader(io.StringIO(text)))
+
+
+def column(table, name):
+    return [float(r[name]) if r.get(name) else None for r in table]
+
+
+def tested(text):
+    """What the tracking results let the page claim: (heading, sentence)."""
+    found = {r["measure"]: r for r in rows(text) if r["index"] == "dollar"}
+    first, last = (f"{datetime.date.fromisoformat(next(iter(found.values()))[k]):%B %Y}" for k in ("first", "last"))
+    failed = [m for m, r in found.items() if r["passes"] != "True"]
+    count = {5: "five"}.get(len(found), str(len(found)))
+    if failed:
+        return ("It does not track the Fed's index closely enough.",
+                f"From {first} to {last}, it missed {len(failed)} of the {count} tests set in advance: {'; '.join(failed)}.")
+    month, year = (float(found[m]["result"]) for m in ("correlation of 21-day changes", "largest 250-day difference"))
+    return ("It tracks the Fed's index closely.",
+            f"From {first} to {last}, it passed all {count} tests set in advance. Its 21-day changes have a correlation "
+            f"of {month:.3f} with the Fed's, and the largest gap between the two over 250 days was {year:.1f} points.")
+
+
+def notices(summary, revisions, has_fed):
+    """Anything unusual about today's figures, as [(text, link or None)]."""
+    out, today = [], datetime.date.fromisoformat(summary["data_date"])
+    if summary["weights_overdue"]:
+        out.append(("This year's trade weights are not ready yet, so last year's are still in use.", None))
+    if summary["capital_flows"]["weights_overdue"]:
+        out.append(("This year's capital-flow weights are not ready yet, so last year's are still in use.", None))
+    recent = [r for r in revisions if datetime.date.fromisoformat(r["found"]) >= today - datetime.timedelta(days=REVISED_FOR)]
+    if recent:
+        out.append((f"Some past values were revised on {day(recent[-1]['found'])}: {recent[-1]['reason'].rstrip('.')}.",
+                    ("data/revisions.csv", "See what changed")))
+    if not has_fed:
+        out.append(("The Fed's index is not available today, so the page shows ours without it.", None))
+    return out
+
+
+def data(files):
+    """Everything the page draws, read from the published files."""
+    summary, added = (json.loads(files[f"data/{name}.json"]) for name in ("summary", "contributions"))
+    table, held = rows(files["data/series.csv"]), rows(files["data/weights.csv"])
+    dates, ours, flows = [r["date"] for r in table], column(table, "dollar"), column(table, "dollar_capital_flows")
+    fed = {d: v for d, v in zip(dates, column(table, "fed_broad")) if v is not None}
+    main, groups, starts = summary["series"]["dollar"], summary["currency_groups"], period_starts(dates)
+    if dates[-1] != summary["data_date"]:
+        raise ValueError("series.csv and summary.json end on different dates")
+    compared = comparison(dates, ours, flows, fed) if fed else {}
+    newest, now = {}, {}
+    for series in ("dollar", "dollar_capital_flows"):
+        newest[series] = max(r["effective"] for r in held if r["series"] == series and r["effective"] <= dates[-1])
+        now[series] = {r["currency"]: r for r in held if (r["series"], r["effective"]) == (series, newest[series])}
+    periods = {}
+    for period in PERIODS:
+        found = main["periods"][period]
+        head, below = sentence(found["change"], found["breadth"], period, found["from"])
+        periods[period] = {
+            "head": head, "below": below, "from": day(found["from"]), "change": round(found["change"], 2),
+            "breadth": round(found["breadth"]), "regrouped": found["from"] < newest["dollar"],
+            "bars": bars(added["dollar"][period], found["change"]),
+            "line": line(dates, ours, fed, starts[period], period), "compare": compared.get(period),
+            "groups": [{"name": name, "members": [NAMES[c] for c in g["members"]],
+                        "change": g["periods"][period]["change"], "points": g["periods"][period]["contribution"]}
+                       for name, g in groups["groups"].items() if g["members"]]}
+    return {
+        "date": dates[-1], "default": DEFAULT, "late_after": LATE_AFTER, "fed_to": day(max(fed)) if fed else None,
+        "periods": periods, "review": groups["review"],
+        "moved": [{"name": NAMES[m["currency"]], "from": m["from"], "to": m["to"]} for m in groups["moved"]],
+        "weights": [[NAMES[c], round(float(r["weight_percent"]), 1),
+                     round(float(now["dollar_capital_flows"].get(c, {"weight_percent": 0})["weight_percent"]), 1), r["group"]]
+                    for c, r in sorted(now["dollar"].items(), key=lambda p: -float(p[1]["weight_percent"]))],
+        "flows": summary["capital_flows"], "missing": summary["missing"]}
+
+
+def signed(value, digits=1):
+    size = f"{abs(value):.{digits}f}"
+    return ("" if not float(size) else "+" if value > 0 else "\u2212") + size
+
+
+def build(files):
+    """The finished page, from the published files: {name in site/: text}."""
+    content, summary = data(files), json.loads(files["data/summary.json"])
+    periods = summary["series"]["dollar"]["periods"]
+    change = lambda period, digits=1: signed(periods[period]["change"], digits) + "%"
+    boxes = [("level", f"{summary['series']['dollar']['level']:.1f}", f"Index, {day(summary['base_date'])} = 100"),
+             ("", change("1M"), "Month"), ("", change("1W"), "Week"), ("", change("1Y"), "Year"),
+             ("day", change("1D", 2), "Day, a European afternoon reading")]
+    shown, told = content["periods"][DEFAULT], tested(files["data/tracking.csv"])
+    said = notices(summary, rows(files["data/revisions.csv"]), content["fed_to"])
+    with open(os.path.join(os.path.dirname(__file__), "page.html"), encoding="utf-8") as file:
+        return render(file.read(), {
+            "head": escape(shown["head"]), "below": escape(shown["below"]), "date": day(summary["data_date"], True),
+            "day": day(summary["data_date"]), "source": escape(summary["source"]), "version": escape(summary["version"]),
+            "claim": escape(told[0]), "tests": escape(told[1]), "repo": REPO,
+            "stats": "".join(f'<div class="{c}"><dt>{t}</dt><dd>{v}</dd></div>' for c, v, t in boxes),
+            "notices": "".join(f'<p class="warn">{escape(text)}' + (f' <a href="{link[0]}">{link[1]}</a>' if link else "") + "</p>"
+                               for text, link in said),
+            "data": json.dumps(content, separators=(",", ":")).replace("<", "\\u003c")})
+
+
+def render(template, fields):
+    """Fill the template's {{places}}, each of which must have a value, and the other way round."""
+    wanted = set(re.findall(r"{{(\w+)}}", template))
+    if wanted != set(fields):
+        raise ValueError(f"the page template and its values differ: {', '.join(sorted(wanted ^ set(fields)))}")
+    return re.sub(r"{{(\w+)}}", lambda m: fields[m.group(1)], template)

@@ -1,0 +1,133 @@
+test,index,first,last,predictions,rmse,fed_rmse,difference_percent,p_value,better,materially_worse,recent_effect,earlier_effect
+import prices,no dollar,2016-08-01,2026-11-01,121,0.2833,0.2862,-1.03,0.254,False,False,,
+import prices,economic,2016-08-01,2026-11-01,121,0.2872,0.2862,+0.33,0.870,False,False,-0.040,0.010
+import prices,trade,2016-08-01,2026-11-01,121,0.2865,0.2862,+0.10,0.838,False,False,-0.039,0.009
+import prices,financial,2016-08-01,2026-11-01,121,0.2877,0.2862,+0.53,0.826,False,False,-0.039,0.010
+import prices,"fed weights, ECB rates",2016-08-01,2026-11-01,121,0.2865,0.2862,+0.09,0.834,False,False,-0.038,0.009
+import prices,without managed currencies,2016-08-01,2026-11-01,121,0.2871,0.2862,+0.31,0.870,False,False,-0.034,0.011
+import prices,debt by location,2016-08-01,2026-11-01,121,0.2871,0.2862,+0.31,0.857,False,False,-0.040,0.009
+import prices,no custody centres,2016-08-01,2026-11-01,121,0.2872,0.2862,+0.34,0.877,False,False,-0.043,0.009
+import prices,"version: trade 25%, cap 20%, 1 years",2016-08-01,2026-11-01,121,0.2875,0.2862,+0.45,0.854,False,False,-0.043,0.009
+import prices,"version: trade 25%, cap 20%, 3 years",2016-08-01,2026-11-01,121,0.2874,0.2862,+0.43,0.844,False,False,-0.043,0.009
+import prices,"version: trade 25%, cap 25%, 1 years",2016-08-01,2026-11-01,121,0.2875,0.2862,+0.45,0.849,False,False,-0.040,0.009
+import prices,"version: trade 25%, cap 25%, 3 years",2016-08-01,2026-11-01,121,0.2874,0.2862,+0.42,0.833,False,False,-0.040,0.009
+import prices,"version: trade 25%, cap 30%, 1 years",2016-08-01,2026-11-01,121,0.2876,0.2862,+0.49,0.864,False,False,-0.039,0.010
+import prices,"version: trade 25%, cap 30%, 3 years",2016-08-01,2026-11-01,121,0.2874,0.2862,+0.43,0.838,False,False,-0.040,0.010
+import prices,"version: trade 25%, cap none, 1 years",2016-08-01,2026-11-01,121,0.2876,0.2862,+0.49,0.864,False,False,-0.039,0.010
+import prices,"version: trade 25%, cap none, 3 years",2016-08-01,2026-11-01,121,0.2874,0.2862,+0.43,0.838,False,False,-0.040,0.010
+import prices,"version: trade 50%, cap 20%, 1 years",2016-08-01,2026-11-01,121,0.2871,0.2862,+0.31,0.869,False,False,-0.042,0.008
+import prices,"version: trade 50%, cap 20%, 3 years",2016-08-01,2026-11-01,121,0.2872,0.2862,+0.33,0.880,False,False,-0.042,0.009
+import prices,"version: trade 50%, cap 25%, 1 years",2016-08-01,2026-11-01,121,0.2872,0.2862,+0.34,0.877,False,False,-0.040,0.009
+import prices,"version: trade 50%, cap 25%, 3 years",2016-08-01,2026-11-01,121,0.2872,0.2862,+0.33,0.870,False,False,-0.040,0.010
+import prices,"version: trade 50%, cap 30%, 1 years",2016-08-01,2026-11-01,121,0.2872,0.2862,+0.35,0.883,False,False,-0.040,0.009
+import prices,"version: trade 50%, cap 30%, 3 years",2016-08-01,2026-11-01,121,0.2872,0.2862,+0.34,0.873,False,False,-0.040,0.010
+import prices,"version: trade 50%, cap none, 1 years",2016-08-01,2026-11-01,121,0.2872,0.2862,+0.35,0.883,False,False,-0.040,0.009
+import prices,"version: trade 50%, cap none, 3 years",2016-08-01,2026-11-01,121,0.2872,0.2862,+0.34,0.873,False,False,-0.040,0.010
+import prices,"version: trade 75%, cap 20%, 1 years",2016-08-01,2026-11-01,121,0.2869,0.2862,+0.23,0.931,False,False,-0.040,0.009
+import prices,"version: trade 75%, cap 20%, 3 years",2016-08-01,2026-11-01,121,0.2868,0.2862,+0.21,0.912,False,False,-0.041,0.008
+import prices,"version: trade 75%, cap 25%, 1 years",2016-08-01,2026-11-01,121,0.2869,0.2862,+0.25,0.937,False,False,-0.039,0.009
+import prices,"version: trade 75%, cap 25%, 3 years",2016-08-01,2026-11-01,121,0.2868,0.2862,+0.22,0.909,False,False,-0.040,0.009
+import prices,"version: trade 75%, cap 30%, 1 years",2016-08-01,2026-11-01,121,0.2869,0.2862,+0.25,0.937,False,False,-0.039,0.009
+import prices,"version: trade 75%, cap 30%, 3 years",2016-08-01,2026-11-01,121,0.2868,0.2862,+0.22,0.909,False,False,-0.040,0.009
+import prices,"version: trade 75%, cap none, 1 years",2016-08-01,2026-11-01,121,0.2869,0.2862,+0.25,0.937,False,False,-0.039,0.009
+import prices,"version: trade 75%, cap none, 3 years",2016-08-01,2026-11-01,121,0.2868,0.2862,+0.22,0.909,False,False,-0.040,0.009
+import prices,"version: trade 25%, cap 20%, 5 years",2018-08-01,2026-11-01,97,0.3110,0.3123,-0.40,0.166,False,False,-0.041,0.010
+import prices,"version: trade 25%, cap 25%, 5 years",2018-08-01,2026-11-01,97,0.3112,0.3123,-0.34,0.223,False,False,-0.038,0.010
+import prices,"version: trade 25%, cap 30%, 5 years",2018-08-01,2026-11-01,97,0.3113,0.3123,-0.32,0.239,False,False,-0.038,0.010
+import prices,"version: trade 25%, cap none, 5 years",2018-08-01,2026-11-01,97,0.3113,0.3123,-0.32,0.239,False,False,-0.038,0.010
+import prices,"version: trade 50%, cap 20%, 5 years",2018-08-01,2026-11-01,97,0.3114,0.3123,-0.26,0.182,False,False,-0.041,0.008
+import prices,"version: trade 50%, cap 25%, 5 years",2018-08-01,2026-11-01,97,0.3116,0.3123,-0.20,0.259,False,False,-0.038,0.009
+import prices,"version: trade 50%, cap 30%, 5 years",2018-08-01,2026-11-01,97,0.3116,0.3123,-0.20,0.260,False,False,-0.038,0.009
+import prices,"version: trade 50%, cap none, 5 years",2018-08-01,2026-11-01,97,0.3116,0.3123,-0.20,0.260,False,False,-0.038,0.009
+import prices,"version: trade 75%, cap 20%, 5 years",2018-08-01,2026-11-01,97,0.3117,0.3123,-0.17,0.174,False,False,-0.040,0.007
+import prices,"version: trade 75%, cap 25%, 5 years",2018-08-01,2026-11-01,97,0.3119,0.3123,-0.13,0.249,False,False,-0.039,0.008
+import prices,"version: trade 75%, cap 30%, 5 years",2018-08-01,2026-11-01,97,0.3119,0.3123,-0.13,0.249,False,False,-0.039,0.008
+import prices,"version: trade 75%, cap none, 5 years",2018-08-01,2026-11-01,97,0.3119,0.3123,-0.13,0.249,False,False,-0.039,0.008
+real exports,no dollar,2019-04-01,2026-07-01,28,2.4710,2.6835,-7.92,0.153,False,False,,
+real exports,economic,2019-04-01,2026-07-01,28,2.6796,2.6835,-0.15,0.434,False,False,-0.276,-0.209
+real exports,trade,2019-04-01,2026-07-01,28,2.7022,2.6835,+0.69,0.867,False,False,-0.303,-0.215
+real exports,financial,2019-04-01,2026-07-01,28,2.6563,2.6835,-1.02,0.325,False,False,-0.239,-0.192
+real exports,"fed weights, ECB rates",2019-04-01,2026-07-01,28,2.6868,2.6835,+0.12,0.787,False,False,-0.307,-0.217
+real exports,without managed currencies,2019-04-01,2026-07-01,28,2.6623,2.6835,-0.79,0.304,False,False,-0.236,-0.176
+real exports,debt by location,2019-04-01,2026-07-01,28,2.6813,2.6835,-0.08,0.460,False,False,-0.275,-0.207
+real exports,no custody centres,2019-04-01,2026-07-01,28,2.6721,2.6835,-0.43,0.357,False,False,-0.281,-0.218
+real exports,"version: trade 25%, cap 20%, 1 years",2019-04-01,2026-07-01,28,2.6533,2.6835,-1.13,0.289,False,False,-0.262,-0.205
+real exports,"version: trade 25%, cap 20%, 3 years",2019-04-01,2026-07-01,28,2.6584,2.6835,-0.94,0.302,False,False,-0.266,-0.208
+real exports,"version: trade 25%, cap 25%, 1 years",2019-04-01,2026-07-01,28,2.6570,2.6835,-0.99,0.303,False,False,-0.256,-0.199
+real exports,"version: trade 25%, cap 25%, 3 years",2019-04-01,2026-07-01,28,2.6656,2.6835,-0.67,0.338,False,False,-0.261,-0.200
+real exports,"version: trade 25%, cap 30%, 1 years",2019-04-01,2026-07-01,28,2.6568,2.6835,-1.00,0.306,False,False,-0.254,-0.198
+real exports,"version: trade 25%, cap 30%, 3 years",2019-04-01,2026-07-01,28,2.6659,2.6835,-0.66,0.343,False,False,-0.259,-0.199
+real exports,"version: trade 25%, cap none, 1 years",2019-04-01,2026-07-01,28,2.6568,2.6835,-1.00,0.306,False,False,-0.254,-0.198
+real exports,"version: trade 25%, cap none, 3 years",2019-04-01,2026-07-01,28,2.6659,2.6835,-0.66,0.343,False,False,-0.259,-0.199
+real exports,"version: trade 50%, cap 20%, 1 years",2019-04-01,2026-07-01,28,2.6724,2.6835,-0.41,0.339,False,False,-0.282,-0.213
+real exports,"version: trade 50%, cap 20%, 3 years",2019-04-01,2026-07-01,28,2.6746,2.6835,-0.33,0.362,False,False,-0.282,-0.216
+real exports,"version: trade 50%, cap 25%, 1 years",2019-04-01,2026-07-01,28,2.6740,2.6835,-0.36,0.365,False,False,-0.275,-0.208
+real exports,"version: trade 50%, cap 25%, 3 years",2019-04-01,2026-07-01,28,2.6796,2.6835,-0.15,0.434,False,False,-0.276,-0.209
+real exports,"version: trade 50%, cap 30%, 1 years",2019-04-01,2026-07-01,28,2.6741,2.6835,-0.35,0.366,False,False,-0.275,-0.207
+real exports,"version: trade 50%, cap 30%, 3 years",2019-04-01,2026-07-01,28,2.6796,2.6835,-0.15,0.434,False,False,-0.276,-0.209
+real exports,"version: trade 50%, cap none, 1 years",2019-04-01,2026-07-01,28,2.6741,2.6835,-0.35,0.366,False,False,-0.275,-0.207
+real exports,"version: trade 50%, cap none, 3 years",2019-04-01,2026-07-01,28,2.6796,2.6835,-0.15,0.434,False,False,-0.276,-0.209
+real exports,"version: trade 75%, cap 20%, 1 years",2019-04-01,2026-07-01,28,2.6837,2.6835,+0.01,0.505,False,False,-0.292,-0.219
+real exports,"version: trade 75%, cap 20%, 3 years",2019-04-01,2026-07-01,28,2.6826,2.6835,-0.04,0.467,False,False,-0.295,-0.221
+real exports,"version: trade 75%, cap 25%, 1 years",2019-04-01,2026-07-01,28,2.6844,2.6835,+0.03,0.526,False,False,-0.287,-0.215
+real exports,"version: trade 75%, cap 25%, 3 years",2019-04-01,2026-07-01,28,2.6854,2.6835,+0.07,0.564,False,False,-0.292,-0.218
+real exports,"version: trade 75%, cap 30%, 1 years",2019-04-01,2026-07-01,28,2.6844,2.6835,+0.03,0.526,False,False,-0.287,-0.215
+real exports,"version: trade 75%, cap 30%, 3 years",2019-04-01,2026-07-01,28,2.6854,2.6835,+0.07,0.564,False,False,-0.292,-0.218
+real exports,"version: trade 75%, cap none, 1 years",2019-04-01,2026-07-01,28,2.6844,2.6835,+0.03,0.526,False,False,-0.287,-0.215
+real exports,"version: trade 75%, cap none, 3 years",2019-04-01,2026-07-01,28,2.6854,2.6835,+0.07,0.564,False,False,-0.292,-0.218
+real exports,"version: trade 25%, cap 20%, 5 years",2021-10-01,2026-07-01,20,2.1143,2.0863,+1.34,0.880,False,False,-0.226,-0.190
+real exports,"version: trade 25%, cap 25%, 5 years",2021-10-01,2026-07-01,20,2.1154,2.0863,+1.40,0.884,False,False,-0.219,-0.186
+real exports,"version: trade 25%, cap 30%, 5 years",2021-10-01,2026-07-01,20,2.1160,2.0863,+1.42,0.888,False,False,-0.218,-0.185
+real exports,"version: trade 25%, cap none, 5 years",2021-10-01,2026-07-01,20,2.1160,2.0863,+1.42,0.888,False,False,-0.218,-0.185
+real exports,"version: trade 50%, cap 20%, 5 years",2021-10-01,2026-07-01,20,2.1048,2.0863,+0.89,0.863,False,False,-0.240,-0.194
+real exports,"version: trade 50%, cap 25%, 5 years",2021-10-01,2026-07-01,20,2.1066,2.0863,+0.97,0.875,False,False,-0.234,-0.190
+real exports,"version: trade 50%, cap 30%, 5 years",2021-10-01,2026-07-01,20,2.1066,2.0863,+0.97,0.875,False,False,-0.234,-0.190
+real exports,"version: trade 50%, cap none, 5 years",2021-10-01,2026-07-01,20,2.1066,2.0863,+0.97,0.875,False,False,-0.234,-0.190
+real exports,"version: trade 75%, cap 20%, 5 years",2021-10-01,2026-07-01,20,2.0961,2.0863,+0.47,0.832,False,False,-0.253,-0.195
+real exports,"version: trade 75%, cap 25%, 5 years",2021-10-01,2026-07-01,20,2.0975,2.0863,+0.54,0.852,False,False,-0.250,-0.193
+real exports,"version: trade 75%, cap 30%, 5 years",2021-10-01,2026-07-01,20,2.0975,2.0863,+0.54,0.852,False,False,-0.250,-0.193
+real exports,"version: trade 75%, cap none, 5 years",2021-10-01,2026-07-01,20,2.0975,2.0863,+0.54,0.852,False,False,-0.250,-0.193
+"real exports, 2020 included",no dollar,2019-04-01,2026-07-01,30,11.6690,11.7361,-0.57,0.194,False,False,,
+"real exports, 2020 included",economic,2019-04-01,2026-07-01,30,11.8333,11.7361,+0.83,0.867,False,False,-0.623,-0.504
+"real exports, 2020 included",trade,2019-04-01,2026-07-01,30,11.6918,11.7361,-0.38,0.184,False,False,-0.720,-0.495
+"real exports, 2020 included",financial,2019-04-01,2026-07-01,30,11.9373,11.7361,+1.71,0.862,False,False,-0.507,-0.482
+"real exports, 2020 included","fed weights, ECB rates",2019-04-01,2026-07-01,30,11.7343,11.7361,-0.02,0.345,False,False,-0.722,-0.491
+"real exports, 2020 included",without managed currencies,2019-04-01,2026-07-01,30,11.8399,11.7361,+0.88,0.865,False,False,-0.524,-0.382
+"real exports, 2020 included",debt by location,2019-04-01,2026-07-01,30,11.8305,11.7361,+0.80,0.868,False,False,-0.621,-0.498
+"real exports, 2020 included",no custody centres,2019-04-01,2026-07-01,30,11.8205,11.7361,+0.72,0.864,False,False,-0.636,-0.518
+"real exports, 2020 included","version: trade 25%, cap 20%, 1 years",2019-04-01,2026-07-01,30,11.8840,11.7361,+1.26,0.857,False,False,-0.571,-0.488
+"real exports, 2020 included","version: trade 25%, cap 20%, 3 years",2019-04-01,2026-07-01,30,11.8768,11.7361,+1.20,0.858,False,False,-0.584,-0.499
+"real exports, 2020 included","version: trade 25%, cap 25%, 1 years",2019-04-01,2026-07-01,30,11.8972,11.7361,+1.37,0.859,False,False,-0.557,-0.478
+"real exports, 2020 included","version: trade 25%, cap 25%, 3 years",2019-04-01,2026-07-01,30,11.8898,11.7361,+1.31,0.862,False,False,-0.571,-0.488
+"real exports, 2020 included","version: trade 25%, cap 30%, 1 years",2019-04-01,2026-07-01,30,11.9032,11.7361,+1.42,0.859,False,False,-0.553,-0.476
+"real exports, 2020 included","version: trade 25%, cap 30%, 3 years",2019-04-01,2026-07-01,30,11.8932,11.7361,+1.34,0.862,False,False,-0.567,-0.485
+"real exports, 2020 included","version: trade 25%, cap none, 1 years",2019-04-01,2026-07-01,30,11.9032,11.7361,+1.42,0.859,False,False,-0.553,-0.476
+"real exports, 2020 included","version: trade 25%, cap none, 3 years",2019-04-01,2026-07-01,30,11.8932,11.7361,+1.34,0.862,False,False,-0.567,-0.485
+"real exports, 2020 included","version: trade 50%, cap 20%, 1 years",2019-04-01,2026-07-01,30,11.8170,11.7361,+0.69,0.861,False,False,-0.637,-0.506
+"real exports, 2020 included","version: trade 50%, cap 20%, 3 years",2019-04-01,2026-07-01,30,11.8178,11.7361,+0.70,0.863,False,False,-0.639,-0.515
+"real exports, 2020 included","version: trade 50%, cap 25%, 1 years",2019-04-01,2026-07-01,30,11.8362,11.7361,+0.85,0.862,False,False,-0.619,-0.497
+"real exports, 2020 included","version: trade 50%, cap 25%, 3 years",2019-04-01,2026-07-01,30,11.8333,11.7361,+0.83,0.867,False,False,-0.623,-0.504
+"real exports, 2020 included","version: trade 50%, cap 30%, 1 years",2019-04-01,2026-07-01,30,11.8363,11.7361,+0.85,0.862,False,False,-0.619,-0.497
+"real exports, 2020 included","version: trade 50%, cap 30%, 3 years",2019-04-01,2026-07-01,30,11.8333,11.7361,+0.83,0.867,False,False,-0.623,-0.504
+"real exports, 2020 included","version: trade 50%, cap none, 1 years",2019-04-01,2026-07-01,30,11.8363,11.7361,+0.85,0.862,False,False,-0.619,-0.497
+"real exports, 2020 included","version: trade 50%, cap none, 3 years",2019-04-01,2026-07-01,30,11.8333,11.7361,+0.83,0.867,False,False,-0.623,-0.504
+"real exports, 2020 included","version: trade 75%, cap 20%, 1 years",2019-04-01,2026-07-01,30,11.7607,11.7361,+0.21,0.894,False,False,-0.678,-0.504
+"real exports, 2020 included","version: trade 75%, cap 20%, 3 years",2019-04-01,2026-07-01,30,11.7636,11.7361,+0.23,0.885,False,False,-0.680,-0.508
+"real exports, 2020 included","version: trade 75%, cap 25%, 1 years",2019-04-01,2026-07-01,30,11.7748,11.7361,+0.33,0.884,False,False,-0.665,-0.498
+"real exports, 2020 included","version: trade 75%, cap 25%, 3 years",2019-04-01,2026-07-01,30,11.7727,11.7361,+0.31,0.885,False,False,-0.672,-0.504
+"real exports, 2020 included","version: trade 75%, cap 30%, 1 years",2019-04-01,2026-07-01,30,11.7748,11.7361,+0.33,0.884,False,False,-0.665,-0.498
+"real exports, 2020 included","version: trade 75%, cap 30%, 3 years",2019-04-01,2026-07-01,30,11.7727,11.7361,+0.31,0.885,False,False,-0.672,-0.504
+"real exports, 2020 included","version: trade 75%, cap none, 1 years",2019-04-01,2026-07-01,30,11.7748,11.7361,+0.33,0.884,False,False,-0.665,-0.498
+"real exports, 2020 included","version: trade 75%, cap none, 3 years",2019-04-01,2026-07-01,30,11.7727,11.7361,+0.31,0.885,False,False,-0.672,-0.504
+"real exports, 2020 included","version: trade 25%, cap 20%, 5 years",2021-04-01,2026-07-01,22,2.0467,1.9258,+6.28,0.930,False,True,-0.612,-0.515
+"real exports, 2020 included","version: trade 25%, cap 25%, 5 years",2021-04-01,2026-07-01,22,2.0485,1.9258,+6.37,0.927,False,True,-0.591,-0.501
+"real exports, 2020 included","version: trade 25%, cap 30%, 5 years",2021-04-01,2026-07-01,22,2.0498,1.9258,+6.44,0.928,False,True,-0.589,-0.500
+"real exports, 2020 included","version: trade 25%, cap none, 5 years",2021-04-01,2026-07-01,22,2.0498,1.9258,+6.44,0.928,False,True,-0.589,-0.500
+"real exports, 2020 included","version: trade 50%, cap 20%, 5 years",2021-04-01,2026-07-01,22,2.0080,1.9258,+4.27,0.926,False,True,-0.663,-0.523
+"real exports, 2020 included","version: trade 50%, cap 25%, 5 years",2021-04-01,2026-07-01,22,2.0128,1.9258,+4.51,0.926,False,True,-0.643,-0.512
+"real exports, 2020 included","version: trade 50%, cap 30%, 5 years",2021-04-01,2026-07-01,22,2.0127,1.9258,+4.51,0.926,False,True,-0.643,-0.512
+"real exports, 2020 included","version: trade 50%, cap none, 5 years",2021-04-01,2026-07-01,22,2.0127,1.9258,+4.51,0.926,False,True,-0.643,-0.512
+"real exports, 2020 included","version: trade 75%, cap 20%, 5 years",2021-04-01,2026-07-01,22,1.9756,1.9258,+2.59,0.930,False,True,-0.707,-0.515
+"real exports, 2020 included","version: trade 75%, cap 25%, 5 years",2021-04-01,2026-07-01,22,1.9797,1.9258,+2.80,0.931,False,True,-0.696,-0.510
+"real exports, 2020 included","version: trade 75%, cap 30%, 5 years",2021-04-01,2026-07-01,22,1.9797,1.9258,+2.80,0.931,False,True,-0.696,-0.510
+"real exports, 2020 included","version: trade 75%, cap none, 5 years",2021-04-01,2026-07-01,22,1.9797,1.9258,+2.80,0.931,False,True,-0.696,-0.510

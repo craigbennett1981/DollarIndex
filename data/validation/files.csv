@@ -1,0 +1,8 @@
+file,url,downloaded,sha256
+IREXFUELS.csv,https://fred.stlouisfed.org/graph/fredgraph.csv?id=IREXFUELS,2026-12-28,aab5cdb5701722437620c2937f999614c3e9955cd30ee467bc28ea1d2fb58070
+PNFUELINDEXM.csv,https://fred.stlouisfed.org/graph/fredgraph.csv?id=PNFUELINDEXM,2026-12-28,c44935626dc8b9ca00f04a3fddc6e1b1dcede45dd6b5faa1c43ffcc7863166f6
+EXPGSC1.csv,https://fred.stlouisfed.org/graph/fredgraph.csv?id=EXPGSC1,2026-12-28,ca4736fe4318d9ba5d952c02d6161dfccf98a72533fcd49c333f4365f3051cd7
+DTWEXBGS.csv,https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTWEXBGS,2026-12-28,7a5aa441f86f1a35ccc8b8a653655fdf7e0de1880ddcd63da9501012a1e42d86
+KCFSI.csv,https://fred.stlouisfed.org/graph/fredgraph.csv?id=KCFSI,2026-12-28,8cbfed5af1000e6ab9a0bef39b21c8b4e387ef2cdd0c6e4c7a50ecafdd41d39c
+VIXCLS.csv,https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS,2026-12-28,cf6bc2f85bd2bf7c72de47be5fd9f2a4086eebcb7ce49256d1fcb4707de0dd21
+BAA10Y.csv,https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAA10Y,2026-12-28,aed8e0ea6de417d5d35b173144c0b7b7cb84c2162e3092bf1f0d2391e4445167

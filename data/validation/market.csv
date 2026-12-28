@@ -1,0 +1,221 @@
+test,index,first,last,predictions,rmse,fed_rmse,difference_percent,p_value,better,materially_worse,recent_effect,earlier_effect
+"stress, same month",no dollar,2016-04-01,2026-11-01,128,0.3604,0.3430,+5.09,0.910,False,True,,
+"stress, same month",market,2016-04-01,2026-11-01,128,0.3518,0.3430,+2.58,0.884,False,True,0.049,0.015
+"stress, same month",economic,2016-04-01,2026-11-01,128,0.3482,0.3430,+1.53,0.855,False,False,0.072,0.012
+"stress, same month","fed weights, ECB rates",2016-04-01,2026-11-01,128,0.3428,0.3430,-0.03,0.442,False,False,0.095,0.004
+"stress, same month",debt by location,2016-04-01,2026-11-01,128,0.3511,0.3430,+2.37,0.875,False,True,0.051,0.015
+"stress, same month",no custody centres,2016-04-01,2026-11-01,128,0.3508,0.3430,+2.28,0.872,False,True,0.054,0.015
+"stress, same month",without the rupee,2016-04-01,2026-11-01,128,0.3518,0.3430,+2.59,0.885,False,True,0.049,0.015
+"stress, same month",Swiss franc throughout,2016-04-01,2026-11-01,128,0.3522,0.3430,+2.71,0.895,False,True,0.048,0.016
+"stress, same month","version: trade 0%, cap 30%, 1 years",2016-04-01,2026-11-01,128,0.3541,0.3430,+3.25,0.904,False,True,0.041,0.017
+"stress, same month","version: trade 0%, cap 30%, 3 years",2016-04-01,2026-11-01,128,0.3542,0.3430,+3.29,0.906,False,True,0.040,0.017
+"stress, same month","version: trade 0%, cap 35%, 1 years",2016-04-01,2026-11-01,128,0.3546,0.3430,+3.39,0.910,False,True,0.039,0.017
+"stress, same month","version: trade 0%, cap 35%, 3 years",2016-04-01,2026-11-01,128,0.3545,0.3430,+3.36,0.909,False,True,0.039,0.017
+"stress, same month","version: trade 0%, cap 40%, 1 years",2016-04-01,2026-11-01,128,0.3546,0.3430,+3.40,0.910,False,True,0.039,0.018
+"stress, same month","version: trade 0%, cap 40%, 3 years",2016-04-01,2026-11-01,128,0.3545,0.3430,+3.36,0.910,False,True,0.039,0.017
+"stress, same month","version: trade 0%, cap none, 1 years",2016-04-01,2026-11-01,128,0.3546,0.3430,+3.40,0.910,False,True,0.039,0.018
+"stress, same month","version: trade 0%, cap none, 3 years",2016-04-01,2026-11-01,128,0.3545,0.3430,+3.36,0.910,False,True,0.039,0.017
+"stress, same month","version: trade 20%, cap 30%, 1 years",2016-04-01,2026-11-01,128,0.3514,0.3430,+2.47,0.876,False,True,0.051,0.015
+"stress, same month","version: trade 20%, cap 30%, 3 years",2016-04-01,2026-11-01,128,0.3515,0.3430,+2.50,0.879,False,True,0.050,0.015
+"stress, same month","version: trade 20%, cap 35%, 1 years",2016-04-01,2026-11-01,128,0.3519,0.3430,+2.60,0.884,False,True,0.049,0.015
+"stress, same month","version: trade 20%, cap 35%, 3 years",2016-04-01,2026-11-01,128,0.3518,0.3430,+2.58,0.884,False,True,0.049,0.015
+"stress, same month","version: trade 20%, cap 40%, 1 years",2016-04-01,2026-11-01,128,0.3519,0.3430,+2.60,0.884,False,True,0.049,0.015
+"stress, same month","version: trade 20%, cap 40%, 3 years",2016-04-01,2026-11-01,128,0.3518,0.3430,+2.58,0.884,False,True,0.049,0.015
+"stress, same month","version: trade 20%, cap none, 1 years",2016-04-01,2026-11-01,128,0.3519,0.3430,+2.60,0.884,False,True,0.049,0.015
+"stress, same month","version: trade 20%, cap none, 3 years",2016-04-01,2026-11-01,128,0.3518,0.3430,+2.58,0.884,False,True,0.049,0.015
+"stress, same month","version: trade 40%, cap 30%, 1 years",2016-04-01,2026-11-01,128,0.3489,0.3430,+1.74,0.843,False,False,0.061,0.012
+"stress, same month","version: trade 40%, cap 30%, 3 years",2016-04-01,2026-11-01,128,0.3490,0.3430,+1.77,0.847,False,False,0.060,0.012
+"stress, same month","version: trade 40%, cap 35%, 1 years",2016-04-01,2026-11-01,128,0.3492,0.3430,+1.83,0.851,False,False,0.060,0.012
+"stress, same month","version: trade 40%, cap 35%, 3 years",2016-04-01,2026-11-01,128,0.3492,0.3430,+1.83,0.854,False,False,0.059,0.012
+"stress, same month","version: trade 40%, cap 40%, 1 years",2016-04-01,2026-11-01,128,0.3492,0.3430,+1.83,0.851,False,False,0.060,0.012
+"stress, same month","version: trade 40%, cap 40%, 3 years",2016-04-01,2026-11-01,128,0.3492,0.3430,+1.83,0.854,False,False,0.059,0.012
+"stress, same month","version: trade 40%, cap none, 1 years",2016-04-01,2026-11-01,128,0.3492,0.3430,+1.83,0.851,False,False,0.060,0.012
+"stress, same month","version: trade 40%, cap none, 3 years",2016-04-01,2026-11-01,128,0.3492,0.3430,+1.83,0.854,False,False,0.059,0.012
+"stress, same month","version: trade 0%, cap 30%, 5 years",2018-04-01,2026-11-01,104,0.3838,0.3742,+2.55,0.914,False,True,0.041,0.022
+"stress, same month","version: trade 0%, cap 35%, 5 years",2018-04-01,2026-11-01,104,0.3840,0.3742,+2.61,0.917,False,True,0.040,0.022
+"stress, same month","version: trade 0%, cap 40%, 5 years",2018-04-01,2026-11-01,104,0.3840,0.3742,+2.61,0.917,False,True,0.040,0.022
+"stress, same month","version: trade 0%, cap none, 5 years",2018-04-01,2026-11-01,104,0.3840,0.3742,+2.61,0.917,False,True,0.040,0.022
+"stress, same month","version: trade 20%, cap 30%, 5 years",2018-04-01,2026-11-01,104,0.3816,0.3742,+1.96,0.893,False,False,0.051,0.020
+"stress, same month","version: trade 20%, cap 35%, 5 years",2018-04-01,2026-11-01,104,0.3817,0.3742,+2.01,0.897,False,True,0.050,0.020
+"stress, same month","version: trade 20%, cap 40%, 5 years",2018-04-01,2026-11-01,104,0.3817,0.3742,+2.01,0.897,False,True,0.050,0.020
+"stress, same month","version: trade 20%, cap none, 5 years",2018-04-01,2026-11-01,104,0.3817,0.3742,+2.01,0.897,False,True,0.050,0.020
+"stress, same month","version: trade 40%, cap 30%, 5 years",2018-04-01,2026-11-01,104,0.3795,0.3742,+1.41,0.865,False,False,0.061,0.017
+"stress, same month","version: trade 40%, cap 35%, 5 years",2018-04-01,2026-11-01,104,0.3797,0.3742,+1.45,0.873,False,False,0.060,0.017
+"stress, same month","version: trade 40%, cap 40%, 5 years",2018-04-01,2026-11-01,104,0.3797,0.3742,+1.45,0.873,False,False,0.060,0.017
+"stress, same month","version: trade 40%, cap none, 5 years",2018-04-01,2026-11-01,104,0.3797,0.3742,+1.45,0.873,False,False,0.060,0.017
+"volatility, same week",no dollar,2016-02-08,2026-12-14,567,12.9023,12.3006,+4.89,0.999,False,True,,
+"volatility, same week",market,2016-02-08,2026-12-14,567,12.7079,12.3006,+3.31,1.000,False,True,3.300,-1.171
+"volatility, same week",economic,2016-02-08,2026-12-14,567,12.5652,12.3006,+2.15,0.999,False,True,4.942,-1.607
+"volatility, same week","fed weights, ECB rates",2016-02-08,2026-12-14,567,12.3244,12.3006,+0.19,0.722,False,False,6.649,-2.029
+"volatility, same week",debt by location,2016-02-08,2026-12-14,567,12.6894,12.3006,+3.16,1.000,False,True,3.454,-1.219
+"volatility, same week",no custody centres,2016-02-08,2026-12-14,567,12.6823,12.3006,+3.10,1.000,False,True,3.506,-1.245
+"volatility, same week",without the rupee,2016-02-08,2026-12-14,567,12.7094,12.3006,+3.32,1.000,False,True,3.265,-1.147
+"volatility, same week",Swiss franc throughout,2016-02-08,2026-12-14,567,12.7249,12.3006,+3.45,1.000,False,True,3.173,-1.141
+"volatility, same week","version: trade 0%, cap 30%, 1 years",2016-02-08,2026-12-14,567,12.7728,12.3006,+3.84,1.000,False,True,2.737,-1.059
+"volatility, same week","version: trade 0%, cap 30%, 3 years",2016-02-08,2026-12-14,567,12.7770,12.3006,+3.87,1.000,False,True,2.711,-1.053
+"volatility, same week","version: trade 0%, cap 35%, 1 years",2016-02-08,2026-12-14,567,12.7811,12.3006,+3.91,1.000,False,True,2.670,-1.030
+"volatility, same week","version: trade 0%, cap 35%, 3 years",2016-02-08,2026-12-14,567,12.7826,12.3006,+3.92,1.000,False,True,2.675,-1.032
+"volatility, same week","version: trade 0%, cap 40%, 1 years",2016-02-08,2026-12-14,567,12.7815,12.3006,+3.91,1.000,False,True,2.667,-1.027
+"volatility, same week","version: trade 0%, cap 40%, 3 years",2016-02-08,2026-12-14,567,12.7832,12.3006,+3.92,1.000,False,True,2.671,-1.029
+"volatility, same week","version: trade 0%, cap none, 1 years",2016-02-08,2026-12-14,567,12.7815,12.3006,+3.91,1.000,False,True,2.667,-1.027
+"volatility, same week","version: trade 0%, cap none, 3 years",2016-02-08,2026-12-14,567,12.7832,12.3006,+3.92,1.000,False,True,2.671,-1.029
+"volatility, same week","version: trade 20%, cap 30%, 1 years",2016-02-08,2026-12-14,567,12.6958,12.3006,+3.21,1.000,False,True,3.368,-1.203
+"volatility, same week","version: trade 20%, cap 30%, 3 years",2016-02-08,2026-12-14,567,12.7006,12.3006,+3.25,1.000,False,True,3.347,-1.195
+"volatility, same week","version: trade 20%, cap 35%, 1 years",2016-02-08,2026-12-14,567,12.7061,12.3006,+3.30,1.000,False,True,3.302,-1.172
+"volatility, same week","version: trade 20%, cap 35%, 3 years",2016-02-08,2026-12-14,567,12.7079,12.3006,+3.31,1.000,False,True,3.300,-1.171
+"volatility, same week","version: trade 20%, cap 40%, 1 years",2016-02-08,2026-12-14,567,12.7061,12.3006,+3.30,1.000,False,True,3.302,-1.172
+"volatility, same week","version: trade 20%, cap 40%, 3 years",2016-02-08,2026-12-14,567,12.7079,12.3006,+3.31,1.000,False,True,3.300,-1.171
+"volatility, same week","version: trade 20%, cap none, 1 years",2016-02-08,2026-12-14,567,12.7061,12.3006,+3.30,1.000,False,True,3.302,-1.172
+"volatility, same week","version: trade 20%, cap none, 3 years",2016-02-08,2026-12-14,567,12.7079,12.3006,+3.31,1.000,False,True,3.300,-1.171
+"volatility, same week","version: trade 40%, cap 30%, 1 years",2016-02-08,2026-12-14,567,12.6114,12.3006,+2.53,0.999,False,True,3.971,-1.335
+"volatility, same week","version: trade 40%, cap 30%, 3 years",2016-02-08,2026-12-14,567,12.6171,12.3006,+2.57,0.999,False,True,3.951,-1.333
+"volatility, same week","version: trade 40%, cap 35%, 1 years",2016-02-08,2026-12-14,567,12.6199,12.3006,+2.60,0.999,False,True,3.926,-1.311
+"volatility, same week","version: trade 40%, cap 35%, 3 years",2016-02-08,2026-12-14,567,12.6230,12.3006,+2.62,0.999,False,True,3.915,-1.314
+"volatility, same week","version: trade 40%, cap 40%, 1 years",2016-02-08,2026-12-14,567,12.6199,12.3006,+2.60,0.999,False,True,3.926,-1.311
+"volatility, same week","version: trade 40%, cap 40%, 3 years",2016-02-08,2026-12-14,567,12.6230,12.3006,+2.62,0.999,False,True,3.915,-1.314
+"volatility, same week","version: trade 40%, cap none, 1 years",2016-02-08,2026-12-14,567,12.6199,12.3006,+2.60,0.999,False,True,3.926,-1.311
+"volatility, same week","version: trade 40%, cap none, 3 years",2016-02-08,2026-12-14,567,12.6230,12.3006,+2.62,0.999,False,True,3.915,-1.314
+"volatility, same week","version: trade 0%, cap 30%, 5 years",2018-02-12,2026-12-14,462,12.6396,11.9971,+5.36,1.000,False,True,2.513,-0.636
+"volatility, same week","version: trade 0%, cap 35%, 5 years",2018-02-12,2026-12-14,462,12.6446,11.9971,+5.40,1.000,False,True,2.482,-0.627
+"volatility, same week","version: trade 0%, cap 40%, 5 years",2018-02-12,2026-12-14,462,12.6452,11.9971,+5.40,1.000,False,True,2.478,-0.623
+"volatility, same week","version: trade 0%, cap none, 5 years",2018-02-12,2026-12-14,462,12.6452,11.9971,+5.40,1.000,False,True,2.478,-0.623
+"volatility, same week","version: trade 20%, cap 30%, 5 years",2018-02-12,2026-12-14,462,12.5473,11.9971,+4.59,1.000,False,True,3.116,-0.784
+"volatility, same week","version: trade 20%, cap 35%, 5 years",2018-02-12,2026-12-14,462,12.5538,11.9971,+4.64,1.000,False,True,3.080,-0.770
+"volatility, same week","version: trade 20%, cap 40%, 5 years",2018-02-12,2026-12-14,462,12.5538,11.9971,+4.64,1.000,False,True,3.080,-0.770
+"volatility, same week","version: trade 20%, cap none, 5 years",2018-02-12,2026-12-14,462,12.5538,11.9971,+4.64,1.000,False,True,3.080,-0.770
+"volatility, same week","version: trade 40%, cap 30%, 5 years",2018-02-12,2026-12-14,462,12.4447,11.9971,+3.73,1.000,False,True,3.709,-0.932
+"volatility, same week","version: trade 40%, cap 35%, 5 years",2018-02-12,2026-12-14,462,12.4509,11.9971,+3.78,1.000,False,True,3.679,-0.920
+"volatility, same week","version: trade 40%, cap 40%, 5 years",2018-02-12,2026-12-14,462,12.4509,11.9971,+3.78,1.000,False,True,3.679,-0.920
+"volatility, same week","version: trade 40%, cap none, 5 years",2018-02-12,2026-12-14,462,12.4509,11.9971,+3.78,1.000,False,True,3.679,-0.920
+"credit, same week",no dollar,2016-02-08,2026-12-14,567,0.0628,0.0604,+3.92,0.996,False,True,,
+"credit, same week",market,2016-02-08,2026-12-14,567,0.0622,0.0604,+2.94,0.997,False,True,0.011,0.006
+"credit, same week",economic,2016-02-08,2026-12-14,567,0.0616,0.0604,+1.96,0.998,False,False,0.016,0.008
+"credit, same week","fed weights, ECB rates",2016-02-08,2026-12-14,567,0.0605,0.0604,+0.24,0.877,False,False,0.022,0.008
+"credit, same week",debt by location,2016-02-08,2026-12-14,567,0.0621,0.0604,+2.77,0.998,False,True,0.012,0.006
+"credit, same week",no custody centres,2016-02-08,2026-12-14,567,0.0620,0.0604,+2.74,0.997,False,True,0.012,0.006
+"credit, same week",without the rupee,2016-02-08,2026-12-14,567,0.0622,0.0604,+2.94,0.997,False,True,0.011,0.006
+"credit, same week",Swiss franc throughout,2016-02-08,2026-12-14,567,0.0622,0.0604,+3.03,0.997,False,True,0.011,0.006
+"credit, same week","version: trade 0%, cap 30%, 1 years",2016-02-08,2026-12-14,567,0.0625,0.0604,+3.49,0.997,False,True,0.009,0.006
+"credit, same week","version: trade 0%, cap 30%, 3 years",2016-02-08,2026-12-14,567,0.0625,0.0604,+3.50,0.997,False,True,0.009,0.005
+"credit, same week","version: trade 0%, cap 35%, 1 years",2016-02-08,2026-12-14,567,0.0625,0.0604,+3.55,0.997,False,True,0.009,0.005
+"credit, same week","version: trade 0%, cap 35%, 3 years",2016-02-08,2026-12-14,567,0.0625,0.0604,+3.52,0.997,False,True,0.009,0.005
+"credit, same week","version: trade 0%, cap 40%, 1 years",2016-02-08,2026-12-14,567,0.0625,0.0604,+3.55,0.997,False,True,0.009,0.005
+"credit, same week","version: trade 0%, cap 40%, 3 years",2016-02-08,2026-12-14,567,0.0625,0.0604,+3.52,0.997,False,True,0.009,0.005
+"credit, same week","version: trade 0%, cap none, 1 years",2016-02-08,2026-12-14,567,0.0625,0.0604,+3.55,0.997,False,True,0.009,0.005
+"credit, same week","version: trade 0%, cap none, 3 years",2016-02-08,2026-12-14,567,0.0625,0.0604,+3.52,0.997,False,True,0.009,0.005
+"credit, same week","version: trade 20%, cap 30%, 1 years",2016-02-08,2026-12-14,567,0.0621,0.0604,+2.89,0.997,False,True,0.012,0.006
+"credit, same week","version: trade 20%, cap 30%, 3 years",2016-02-08,2026-12-14,567,0.0622,0.0604,+2.91,0.997,False,True,0.011,0.006
+"credit, same week","version: trade 20%, cap 35%, 1 years",2016-02-08,2026-12-14,567,0.0622,0.0604,+2.96,0.997,False,True,0.011,0.006
+"credit, same week","version: trade 20%, cap 35%, 3 years",2016-02-08,2026-12-14,567,0.0622,0.0604,+2.94,0.997,False,True,0.011,0.006
+"credit, same week","version: trade 20%, cap 40%, 1 years",2016-02-08,2026-12-14,567,0.0622,0.0604,+2.96,0.997,False,True,0.011,0.006
+"credit, same week","version: trade 20%, cap 40%, 3 years",2016-02-08,2026-12-14,567,0.0622,0.0604,+2.94,0.997,False,True,0.011,0.006
+"credit, same week","version: trade 20%, cap none, 1 years",2016-02-08,2026-12-14,567,0.0622,0.0604,+2.96,0.997,False,True,0.011,0.006
+"credit, same week","version: trade 20%, cap none, 3 years",2016-02-08,2026-12-14,567,0.0622,0.0604,+2.94,0.997,False,True,0.011,0.006
+"credit, same week","version: trade 40%, cap 30%, 1 years",2016-02-08,2026-12-14,567,0.0617,0.0604,+2.24,0.997,False,True,0.014,0.006
+"credit, same week","version: trade 40%, cap 30%, 3 years",2016-02-08,2026-12-14,567,0.0618,0.0604,+2.27,0.997,False,True,0.014,0.006
+"credit, same week","version: trade 40%, cap 35%, 1 years",2016-02-08,2026-12-14,567,0.0618,0.0604,+2.29,0.997,False,True,0.013,0.006
+"credit, same week","version: trade 40%, cap 35%, 3 years",2016-02-08,2026-12-14,567,0.0618,0.0604,+2.28,0.998,False,True,0.013,0.006
+"credit, same week","version: trade 40%, cap 40%, 1 years",2016-02-08,2026-12-14,567,0.0618,0.0604,+2.29,0.997,False,True,0.013,0.006
+"credit, same week","version: trade 40%, cap 40%, 3 years",2016-02-08,2026-12-14,567,0.0618,0.0604,+2.28,0.998,False,True,0.013,0.006
+"credit, same week","version: trade 40%, cap none, 1 years",2016-02-08,2026-12-14,567,0.0618,0.0604,+2.29,0.997,False,True,0.013,0.006
+"credit, same week","version: trade 40%, cap none, 3 years",2016-02-08,2026-12-14,567,0.0618,0.0604,+2.28,0.998,False,True,0.013,0.006
+"credit, same week","version: trade 0%, cap 30%, 5 years",2018-02-12,2026-12-14,462,0.0674,0.0651,+3.56,0.996,False,True,0.009,0.004
+"credit, same week","version: trade 0%, cap 35%, 5 years",2018-02-12,2026-12-14,462,0.0674,0.0651,+3.57,0.996,False,True,0.009,0.004
+"credit, same week","version: trade 0%, cap 40%, 5 years",2018-02-12,2026-12-14,462,0.0674,0.0651,+3.57,0.996,False,True,0.009,0.004
+"credit, same week","version: trade 0%, cap none, 5 years",2018-02-12,2026-12-14,462,0.0674,0.0651,+3.57,0.996,False,True,0.009,0.004
+"credit, same week","version: trade 20%, cap 30%, 5 years",2018-02-12,2026-12-14,462,0.0670,0.0651,+2.96,0.996,False,True,0.012,0.004
+"credit, same week","version: trade 20%, cap 35%, 5 years",2018-02-12,2026-12-14,462,0.0670,0.0651,+2.97,0.996,False,True,0.012,0.004
+"credit, same week","version: trade 20%, cap 40%, 5 years",2018-02-12,2026-12-14,462,0.0670,0.0651,+2.97,0.996,False,True,0.012,0.004
+"credit, same week","version: trade 20%, cap none, 5 years",2018-02-12,2026-12-14,462,0.0670,0.0651,+2.97,0.996,False,True,0.012,0.004
+"credit, same week","version: trade 40%, cap 30%, 5 years",2018-02-12,2026-12-14,462,0.0665,0.0651,+2.27,0.997,False,True,0.014,0.005
+"credit, same week","version: trade 40%, cap 35%, 5 years",2018-02-12,2026-12-14,462,0.0665,0.0651,+2.28,0.997,False,True,0.014,0.005
+"credit, same week","version: trade 40%, cap 40%, 5 years",2018-02-12,2026-12-14,462,0.0665,0.0651,+2.28,0.997,False,True,0.014,0.005
+"credit, same week","version: trade 40%, cap none, 5 years",2018-02-12,2026-12-14,462,0.0665,0.0651,+2.28,0.997,False,True,0.014,0.005
+"stress, following months",no dollar,2016-06-01,2026-11-01,126,0.3632,0.3641,-0.26,0.393,False,False,,
+"stress, following months",market,2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.490,False,False,-0.012,
+"stress, following months",economic,2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.489,False,False,-0.021,
+"stress, following months","fed weights, ECB rates",2016-06-01,2026-11-01,126,0.3640,0.3641,-0.02,0.361,False,False,-0.028,
+"stress, following months",debt by location,2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.490,False,False,-0.012,
+"stress, following months",no custody centres,2016-06-01,2026-11-01,126,0.3640,0.3641,-0.03,0.473,False,False,-0.014,
+"stress, following months",without the rupee,2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.494,False,False,-0.012,
+"stress, following months",Swiss franc throughout,2016-06-01,2026-11-01,126,0.3641,0.3641,+0.00,0.500,False,False,-0.011,
+"stress, following months","version: trade 0%, cap 30%, 1 years",2016-06-01,2026-11-01,126,0.3640,0.3641,-0.02,0.489,False,False,-0.009,
+"stress, following months","version: trade 0%, cap 30%, 3 years",2016-06-01,2026-11-01,126,0.3640,0.3641,-0.02,0.486,False,False,-0.010,
+"stress, following months","version: trade 0%, cap 35%, 1 years",2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.493,False,False,-0.009,
+"stress, following months","version: trade 0%, cap 35%, 3 years",2016-06-01,2026-11-01,126,0.3640,0.3641,-0.02,0.490,False,False,-0.009,
+"stress, following months","version: trade 0%, cap 40%, 1 years",2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.494,False,False,-0.009,
+"stress, following months","version: trade 0%, cap 40%, 3 years",2016-06-01,2026-11-01,126,0.3640,0.3641,-0.02,0.490,False,False,-0.009,
+"stress, following months","version: trade 0%, cap none, 1 years",2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.494,False,False,-0.009,
+"stress, following months","version: trade 0%, cap none, 3 years",2016-06-01,2026-11-01,126,0.3640,0.3641,-0.02,0.490,False,False,-0.009,
+"stress, following months","version: trade 20%, cap 30%, 1 years",2016-06-01,2026-11-01,126,0.3640,0.3641,-0.02,0.487,False,False,-0.012,
+"stress, following months","version: trade 20%, cap 30%, 3 years",2016-06-01,2026-11-01,126,0.3640,0.3641,-0.02,0.485,False,False,-0.012,
+"stress, following months","version: trade 20%, cap 35%, 1 years",2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.492,False,False,-0.012,
+"stress, following months","version: trade 20%, cap 35%, 3 years",2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.490,False,False,-0.012,
+"stress, following months","version: trade 20%, cap 40%, 1 years",2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.492,False,False,-0.012,
+"stress, following months","version: trade 20%, cap 40%, 3 years",2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.490,False,False,-0.012,
+"stress, following months","version: trade 20%, cap none, 1 years",2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.492,False,False,-0.012,
+"stress, following months","version: trade 20%, cap none, 3 years",2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.490,False,False,-0.012,
+"stress, following months","version: trade 40%, cap 30%, 1 years",2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.487,False,False,-0.015,
+"stress, following months","version: trade 40%, cap 30%, 3 years",2016-06-01,2026-11-01,126,0.3640,0.3641,-0.02,0.485,False,False,-0.015,
+"stress, following months","version: trade 40%, cap 35%, 1 years",2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.492,False,False,-0.014,
+"stress, following months","version: trade 40%, cap 35%, 3 years",2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.487,False,False,-0.014,
+"stress, following months","version: trade 40%, cap 40%, 1 years",2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.492,False,False,-0.014,
+"stress, following months","version: trade 40%, cap 40%, 3 years",2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.487,False,False,-0.014,
+"stress, following months","version: trade 40%, cap none, 1 years",2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.492,False,False,-0.014,
+"stress, following months","version: trade 40%, cap none, 3 years",2016-06-01,2026-11-01,126,0.3641,0.3641,-0.01,0.487,False,False,-0.014,
+"stress, following months","version: trade 0%, cap 30%, 5 years",2018-06-01,2026-11-01,102,0.3954,0.3961,-0.17,0.395,False,False,0.002,
+"stress, following months","version: trade 0%, cap 35%, 5 years",2018-06-01,2026-11-01,102,0.3954,0.3961,-0.17,0.395,False,False,0.003,
+"stress, following months","version: trade 0%, cap 40%, 5 years",2018-06-01,2026-11-01,102,0.3954,0.3961,-0.17,0.395,False,False,0.003,
+"stress, following months","version: trade 0%, cap none, 5 years",2018-06-01,2026-11-01,102,0.3954,0.3961,-0.17,0.395,False,False,0.003,
+"stress, following months","version: trade 20%, cap 30%, 5 years",2018-06-01,2026-11-01,102,0.3955,0.3961,-0.13,0.401,False,False,-0.000,
+"stress, following months","version: trade 20%, cap 35%, 5 years",2018-06-01,2026-11-01,102,0.3955,0.3961,-0.14,0.401,False,False,0.000,
+"stress, following months","version: trade 20%, cap 40%, 5 years",2018-06-01,2026-11-01,102,0.3955,0.3961,-0.14,0.401,False,False,0.000,
+"stress, following months","version: trade 20%, cap none, 5 years",2018-06-01,2026-11-01,102,0.3955,0.3961,-0.14,0.401,False,False,0.000,
+"stress, following months","version: trade 40%, cap 30%, 5 years",2018-06-01,2026-11-01,102,0.3957,0.3961,-0.10,0.407,False,False,-0.003,
+"stress, following months","version: trade 40%, cap 35%, 5 years",2018-06-01,2026-11-01,102,0.3957,0.3961,-0.10,0.408,False,False,-0.003,
+"stress, following months","version: trade 40%, cap 40%, 5 years",2018-06-01,2026-11-01,102,0.3957,0.3961,-0.10,0.408,False,False,-0.003,
+"stress, following months","version: trade 40%, cap none, 5 years",2018-06-01,2026-11-01,102,0.3957,0.3961,-0.10,0.408,False,False,-0.003,
+"stress, same month, without March and April 2020",no dollar,2016-04-01,2026-11-01,126,0.2618,0.2546,+2.79,0.792,False,True,,
+"stress, same month, without March and April 2020",market,2016-04-01,2026-11-01,126,0.2570,0.2546,+0.94,0.829,False,False,0.036,0.011
+"stress, same month, without March and April 2020",economic,2016-04-01,2026-11-01,126,0.2557,0.2546,+0.40,0.756,False,False,0.050,0.009
+"stress, same month, without March and April 2020","fed weights, ECB rates",2016-04-01,2026-11-01,126,0.2540,0.2546,-0.26,0.152,False,False,0.062,0.007
+"stress, same month, without March and April 2020",debt by location,2016-04-01,2026-11-01,126,0.2567,0.2546,+0.79,0.805,False,False,0.038,0.011
+"stress, same month, without March and April 2020",no custody centres,2016-04-01,2026-11-01,126,0.2569,0.2546,+0.90,0.815,False,False,0.037,0.013
+"stress, same month, without March and April 2020",without the rupee,2016-04-01,2026-11-01,126,0.2570,0.2546,+0.91,0.824,False,False,0.036,0.011
+"stress, same month, without March and April 2020",Swiss franc throughout,2016-04-01,2026-11-01,126,0.2574,0.2546,+1.10,0.861,False,False,0.035,0.012
+"stress, same month, without March and April 2020","version: trade 0%, cap 30%, 1 years",2016-04-01,2026-11-01,126,0.2580,0.2546,+1.31,0.845,False,False,0.032,0.011
+"stress, same month, without March and April 2020","version: trade 0%, cap 30%, 3 years",2016-04-01,2026-11-01,126,0.2581,0.2546,+1.34,0.850,False,False,0.031,0.011
+"stress, same month, without March and April 2020","version: trade 0%, cap 35%, 1 years",2016-04-01,2026-11-01,126,0.2581,0.2546,+1.36,0.854,False,False,0.031,0.011
+"stress, same month, without March and April 2020","version: trade 0%, cap 35%, 3 years",2016-04-01,2026-11-01,126,0.2581,0.2546,+1.36,0.857,False,False,0.031,0.011
+"stress, same month, without March and April 2020","version: trade 0%, cap 40%, 1 years",2016-04-01,2026-11-01,126,0.2581,0.2546,+1.37,0.855,False,False,0.031,0.011
+"stress, same month, without March and April 2020","version: trade 0%, cap 40%, 3 years",2016-04-01,2026-11-01,126,0.2581,0.2546,+1.37,0.859,False,False,0.031,0.011
+"stress, same month, without March and April 2020","version: trade 0%, cap none, 1 years",2016-04-01,2026-11-01,126,0.2581,0.2546,+1.37,0.855,False,False,0.031,0.011
+"stress, same month, without March and April 2020","version: trade 0%, cap none, 3 years",2016-04-01,2026-11-01,126,0.2581,0.2546,+1.37,0.859,False,False,0.031,0.011
+"stress, same month, without March and April 2020","version: trade 20%, cap 30%, 1 years",2016-04-01,2026-11-01,126,0.2568,0.2546,+0.86,0.808,False,False,0.037,0.011
+"stress, same month, without March and April 2020","version: trade 20%, cap 30%, 3 years",2016-04-01,2026-11-01,126,0.2569,0.2546,+0.89,0.814,False,False,0.037,0.011
+"stress, same month, without March and April 2020","version: trade 20%, cap 35%, 1 years",2016-04-01,2026-11-01,126,0.2570,0.2546,+0.93,0.824,False,False,0.036,0.011
+"stress, same month, without March and April 2020","version: trade 20%, cap 35%, 3 years",2016-04-01,2026-11-01,126,0.2570,0.2546,+0.94,0.829,False,False,0.036,0.011
+"stress, same month, without March and April 2020","version: trade 20%, cap 40%, 1 years",2016-04-01,2026-11-01,126,0.2570,0.2546,+0.93,0.824,False,False,0.036,0.011
+"stress, same month, without March and April 2020","version: trade 20%, cap 40%, 3 years",2016-04-01,2026-11-01,126,0.2570,0.2546,+0.94,0.829,False,False,0.036,0.011
+"stress, same month, without March and April 2020","version: trade 20%, cap none, 1 years",2016-04-01,2026-11-01,126,0.2570,0.2546,+0.93,0.824,False,False,0.036,0.011
+"stress, same month, without March and April 2020","version: trade 20%, cap none, 3 years",2016-04-01,2026-11-01,126,0.2570,0.2546,+0.94,0.829,False,False,0.036,0.011
+"stress, same month, without March and April 2020","version: trade 40%, cap 30%, 1 years",2016-04-01,2026-11-01,126,0.2559,0.2546,+0.48,0.739,False,False,0.041,0.010
+"stress, same month, without March and April 2020","version: trade 40%, cap 30%, 3 years",2016-04-01,2026-11-01,126,0.2559,0.2546,+0.50,0.749,False,False,0.041,0.010
+"stress, same month, without March and April 2020","version: trade 40%, cap 35%, 1 years",2016-04-01,2026-11-01,126,0.2560,0.2546,+0.54,0.763,False,False,0.041,0.010
+"stress, same month, without March and April 2020","version: trade 40%, cap 35%, 3 years",2016-04-01,2026-11-01,126,0.2561,0.2546,+0.56,0.774,False,False,0.041,0.010
+"stress, same month, without March and April 2020","version: trade 40%, cap 40%, 1 years",2016-04-01,2026-11-01,126,0.2560,0.2546,+0.54,0.763,False,False,0.041,0.010
+"stress, same month, without March and April 2020","version: trade 40%, cap 40%, 3 years",2016-04-01,2026-11-01,126,0.2561,0.2546,+0.56,0.774,False,False,0.041,0.010
+"stress, same month, without March and April 2020","version: trade 40%, cap none, 1 years",2016-04-01,2026-11-01,126,0.2560,0.2546,+0.54,0.763,False,False,0.041,0.010
+"stress, same month, without March and April 2020","version: trade 40%, cap none, 3 years",2016-04-01,2026-11-01,126,0.2561,0.2546,+0.56,0.774,False,False,0.041,0.010
+"stress, same month, without March and April 2020","version: trade 0%, cap 30%, 5 years",2018-04-01,2026-11-01,102,0.2770,0.2728,+1.55,0.906,False,False,0.031,0.017
+"stress, same month, without March and April 2020","version: trade 0%, cap 35%, 5 years",2018-04-01,2026-11-01,102,0.2770,0.2728,+1.57,0.911,False,False,0.031,0.016
+"stress, same month, without March and April 2020","version: trade 0%, cap 40%, 5 years",2018-04-01,2026-11-01,102,0.2771,0.2728,+1.58,0.912,False,False,0.031,0.016
+"stress, same month, without March and April 2020","version: trade 0%, cap none, 5 years",2018-04-01,2026-11-01,102,0.2771,0.2728,+1.58,0.912,False,False,0.031,0.016
+"stress, same month, without March and April 2020","version: trade 20%, cap 30%, 5 years",2018-04-01,2026-11-01,102,0.2760,0.2728,+1.18,0.901,False,False,0.035,0.016
+"stress, same month, without March and April 2020","version: trade 20%, cap 35%, 5 years",2018-04-01,2026-11-01,102,0.2761,0.2728,+1.23,0.908,False,False,0.035,0.016
+"stress, same month, without March and April 2020","version: trade 20%, cap 40%, 5 years",2018-04-01,2026-11-01,102,0.2761,0.2728,+1.23,0.908,False,False,0.035,0.016
+"stress, same month, without March and April 2020","version: trade 20%, cap none, 5 years",2018-04-01,2026-11-01,102,0.2761,0.2728,+1.23,0.908,False,False,0.035,0.016
+"stress, same month, without March and April 2020","version: trade 40%, cap 30%, 5 years",2018-04-01,2026-11-01,102,0.2751,0.2728,+0.85,0.889,False,False,0.039,0.016
+"stress, same month, without March and April 2020","version: trade 40%, cap 35%, 5 years",2018-04-01,2026-11-01,102,0.2752,0.2728,+0.90,0.898,False,False,0.038,0.016
+"stress, same month, without March and April 2020","version: trade 40%, cap 40%, 5 years",2018-04-01,2026-11-01,102,0.2752,0.2728,+0.90,0.898,False,False,0.038,0.016
+"stress, same month, without March and April 2020","version: trade 40%, cap none, 5 years",2018-04-01,2026-11-01,102,0.2752,0.2728,+0.90,0.898,False,False,0.038,0.016

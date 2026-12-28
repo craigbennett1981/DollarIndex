@@ -1,0 +1,365 @@
+edition,published,currency,regime,basis
+2010,2010-10-08,AUD,free floating,inferred
+2010,2010-10-08,BRL,floating,inferred
+2010,2010-10-08,CAD,free floating,inferred
+2010,2010-10-08,CHF,floating,other IMF report
+2010,2010-10-08,CNY,not floating,inferred
+2010,2010-10-08,DKK,conventional peg,inferred
+2010,2010-10-08,EUR,free floating,inferred
+2010,2010-10-08,GBP,free floating,inferred
+2010,2010-10-08,HKD,not floating,inferred
+2010,2010-10-08,IDR,not known,not known
+2010,2010-10-08,ILS,floating,inferred
+2010,2010-10-08,INR,floating,inferred
+2010,2010-10-08,JPY,free floating,inferred
+2010,2010-10-08,KRW,floating,inferred
+2010,2010-10-08,MXN,floating,inferred
+2010,2010-10-08,MYR,other managed,inferred
+2010,2010-10-08,NOK,free floating,inferred
+2010,2010-10-08,NZD,free floating,inferred
+2010,2010-10-08,PHP,floating,inferred
+2010,2010-10-08,PLN,free floating,inferred
+2010,2010-10-08,RUB,other managed,inferred
+2010,2010-10-08,SEK,free floating,inferred
+2010,2010-10-08,SGD,not floating,inferred
+2010,2010-10-08,THB,floating,inferred
+2010,2010-10-08,TRY,floating,inferred
+2010,2010-10-08,ZAR,floating,inferred
+2011,2011-12-31,AUD,free floating,inferred
+2011,2011-12-31,BRL,floating,inferred
+2011,2011-12-31,CAD,free floating,inferred
+2011,2011-12-31,CHF,free floating,other IMF report
+2011,2011-12-31,CNY,not floating,inferred
+2011,2011-12-31,DKK,conventional peg,inferred
+2011,2011-12-31,EUR,free floating,inferred
+2011,2011-12-31,GBP,free floating,inferred
+2011,2011-12-31,HKD,not floating,inferred
+2011,2011-12-31,IDR,floating,other IMF report
+2011,2011-12-31,ILS,floating,other IMF report
+2011,2011-12-31,INR,floating,inferred
+2011,2011-12-31,JPY,free floating,inferred
+2011,2011-12-31,KRW,floating,inferred
+2011,2011-12-31,MXN,floating,other IMF report
+2011,2011-12-31,MYR,other managed,inferred
+2011,2011-12-31,NOK,free floating,inferred
+2011,2011-12-31,NZD,free floating,inferred
+2011,2011-12-31,PHP,floating,inferred
+2011,2011-12-31,PLN,free floating,other IMF report
+2011,2011-12-31,RUB,other managed,inferred
+2011,2011-12-31,SEK,free floating,inferred
+2011,2011-12-31,SGD,not floating,inferred
+2011,2011-12-31,THB,floating,inferred
+2011,2011-12-31,TRY,floating,inferred
+2011,2011-12-31,ZAR,floating,inferred
+2012,2012-10-31,AUD,free floating,read
+2012,2012-10-31,BRL,floating,read
+2012,2012-10-31,CAD,free floating,read
+2012,2012-10-31,CHF,other managed,read
+2012,2012-10-31,CNY,not floating,read
+2012,2012-10-31,DKK,conventional peg,read
+2012,2012-10-31,EUR,free floating,read
+2012,2012-10-31,GBP,free floating,read
+2012,2012-10-31,HKD,not floating,read
+2012,2012-10-31,IDR,floating,read
+2012,2012-10-31,ILS,free floating,read
+2012,2012-10-31,INR,floating,read
+2012,2012-10-31,JPY,free floating,read
+2012,2012-10-31,KRW,floating,read
+2012,2012-10-31,MXN,free floating,read
+2012,2012-10-31,MYR,other managed,read
+2012,2012-10-31,NOK,free floating,read
+2012,2012-10-31,NZD,free floating,read
+2012,2012-10-31,PHP,floating,read
+2012,2012-10-31,PLN,free floating,read
+2012,2012-10-31,RUB,other managed,read
+2012,2012-10-31,SEK,free floating,read
+2012,2012-10-31,SGD,not floating,read
+2012,2012-10-31,THB,floating,read
+2012,2012-10-31,TRY,floating,read
+2012,2012-10-31,ZAR,floating,read
+2013,2013-10-31,AUD,free floating,read
+2013,2013-10-31,BRL,floating,read
+2013,2013-10-31,CAD,free floating,read
+2013,2013-10-31,CHF,other managed,read
+2013,2013-10-31,CNY,not floating,read
+2013,2013-10-31,DKK,conventional peg,read
+2013,2013-10-31,EUR,free floating,read
+2013,2013-10-31,GBP,free floating,read
+2013,2013-10-31,HKD,not floating,read
+2013,2013-10-31,IDR,crawl-like,read
+2013,2013-10-31,ILS,free floating,read
+2013,2013-10-31,INR,floating,read
+2013,2013-10-31,JPY,free floating,read
+2013,2013-10-31,KRW,floating,read
+2013,2013-10-31,MXN,free floating,read
+2013,2013-10-31,MYR,other managed,read
+2013,2013-10-31,NOK,free floating,read
+2013,2013-10-31,NZD,floating,read
+2013,2013-10-31,PHP,floating,read
+2013,2013-10-31,PLN,free floating,read
+2013,2013-10-31,RUB,other managed,read
+2013,2013-10-31,SEK,free floating,read
+2013,2013-10-31,SGD,not floating,read
+2013,2013-10-31,THB,floating,read
+2013,2013-10-31,TRY,floating,read
+2013,2013-10-31,ZAR,floating,read
+2014,2014-10-31,AUD,free floating,read
+2014,2014-10-31,BRL,floating,read
+2014,2014-10-31,CAD,free floating,read
+2014,2014-10-31,CHF,crawl-like,read
+2014,2014-10-31,CNY,not floating,read
+2014,2014-10-31,DKK,conventional peg,read
+2014,2014-10-31,EUR,free floating,read
+2014,2014-10-31,GBP,free floating,read
+2014,2014-10-31,HKD,not floating,read
+2014,2014-10-31,IDR,floating,read
+2014,2014-10-31,ILS,floating,read
+2014,2014-10-31,INR,floating,read
+2014,2014-10-31,JPY,free floating,read
+2014,2014-10-31,KRW,floating,read
+2014,2014-10-31,MXN,free floating,read
+2014,2014-10-31,MYR,other managed,read
+2014,2014-10-31,NOK,free floating,read
+2014,2014-10-31,NZD,floating,read
+2014,2014-10-31,PHP,floating,read
+2014,2014-10-31,PLN,free floating,read
+2014,2014-10-31,RUB,other managed,read
+2014,2014-10-31,SEK,free floating,read
+2014,2014-10-31,SGD,not floating,read
+2014,2014-10-31,THB,floating,read
+2014,2014-10-31,TRY,floating,read
+2014,2014-10-31,ZAR,floating,read
+2015,2015-10-01,AUD,free floating,inferred
+2015,2015-10-01,BRL,floating,inferred
+2015,2015-10-01,CAD,free floating,inferred
+2015,2015-10-01,CHF,crawl-like,other IMF report
+2015,2015-10-01,CNY,not floating,inferred
+2015,2015-10-01,DKK,conventional peg,inferred
+2015,2015-10-01,EUR,free floating,inferred
+2015,2015-10-01,GBP,free floating,inferred
+2015,2015-10-01,HKD,not floating,inferred
+2015,2015-10-01,IDR,floating,inferred
+2015,2015-10-01,ILS,floating,inferred
+2015,2015-10-01,INR,floating,inferred
+2015,2015-10-01,JPY,free floating,inferred
+2015,2015-10-01,KRW,floating,inferred
+2015,2015-10-01,MXN,free floating,other IMF report
+2015,2015-10-01,MYR,other managed,inferred
+2015,2015-10-01,NOK,free floating,inferred
+2015,2015-10-01,NZD,floating,inferred
+2015,2015-10-01,PHP,floating,inferred
+2015,2015-10-01,PLN,free floating,inferred
+2015,2015-10-01,RUB,floating,other IMF report
+2015,2015-10-01,SEK,free floating,inferred
+2015,2015-10-01,SGD,not floating,inferred
+2015,2015-10-01,THB,floating,inferred
+2015,2015-10-01,TRY,floating,inferred
+2015,2015-10-01,ZAR,floating,inferred
+2016,2016-10-31,AUD,free floating,read
+2016,2016-10-31,BRL,floating,read
+2016,2016-10-31,CAD,free floating,read
+2016,2016-10-31,CHF,floating,read
+2016,2016-10-31,CNY,not floating,read
+2016,2016-10-31,DKK,conventional peg,read
+2016,2016-10-31,EUR,free floating,read
+2016,2016-10-31,GBP,free floating,read
+2016,2016-10-31,HKD,not floating,read
+2016,2016-10-31,IDR,floating,read
+2016,2016-10-31,ILS,floating,read
+2016,2016-10-31,INR,floating,read
+2016,2016-10-31,JPY,free floating,read
+2016,2016-10-31,KRW,floating,read
+2016,2016-10-31,MXN,free floating,read
+2016,2016-10-31,MYR,other managed,read
+2016,2016-10-31,NOK,free floating,read
+2016,2016-10-31,NZD,floating,read
+2016,2016-10-31,PHP,floating,read
+2016,2016-10-31,PLN,free floating,read
+2016,2016-10-31,RUB,free floating,read
+2016,2016-10-31,SEK,free floating,read
+2016,2016-10-31,SGD,not floating,read
+2016,2016-10-31,THB,floating,read
+2016,2016-10-31,TRY,floating,read
+2016,2016-10-31,ZAR,floating,read
+2017,2018-04-30,AUD,free floating,read
+2017,2018-04-30,BRL,floating,read
+2017,2018-04-30,CAD,free floating,read
+2017,2018-04-30,CHF,floating,read
+2017,2018-04-30,CNY,not floating,read
+2017,2018-04-30,DKK,conventional peg,read
+2017,2018-04-30,EUR,free floating,read
+2017,2018-04-30,GBP,free floating,read
+2017,2018-04-30,HKD,not floating,read
+2017,2018-04-30,IDR,floating,read
+2017,2018-04-30,ILS,floating,read
+2017,2018-04-30,INR,floating,read
+2017,2018-04-30,JPY,free floating,read
+2017,2018-04-30,KRW,floating,read
+2017,2018-04-30,MXN,free floating,read
+2017,2018-04-30,MYR,floating,read
+2017,2018-04-30,NOK,free floating,read
+2017,2018-04-30,NZD,floating,read
+2017,2018-04-30,PHP,floating,read
+2017,2018-04-30,PLN,free floating,read
+2017,2018-04-30,RUB,free floating,read
+2017,2018-04-30,SEK,free floating,read
+2017,2018-04-30,SGD,not floating,read
+2017,2018-04-30,THB,floating,read
+2017,2018-04-30,TRY,floating,read
+2017,2018-04-30,ZAR,floating,read
+2018,2019-04-24,AUD,free floating,read
+2018,2019-04-24,BRL,floating,read
+2018,2019-04-24,CAD,free floating,read
+2018,2019-04-24,CHF,floating,read
+2018,2019-04-24,CNY,not floating,read
+2018,2019-04-24,DKK,conventional peg,read
+2018,2019-04-24,EUR,free floating,read
+2018,2019-04-24,GBP,free floating,read
+2018,2019-04-24,HKD,not floating,read
+2018,2019-04-24,IDR,crawl-like,read
+2018,2019-04-24,ILS,floating,read
+2018,2019-04-24,INR,floating,read
+2018,2019-04-24,JPY,free floating,read
+2018,2019-04-24,KRW,floating,read
+2018,2019-04-24,MXN,free floating,read
+2018,2019-04-24,MYR,floating,read
+2018,2019-04-24,NOK,free floating,read
+2018,2019-04-24,NZD,floating,read
+2018,2019-04-24,PHP,floating,read
+2018,2019-04-24,PLN,free floating,read
+2018,2019-04-24,RUB,free floating,read
+2018,2019-04-24,SEK,free floating,read
+2018,2019-04-24,SGD,not floating,read
+2018,2019-04-24,THB,floating,read
+2018,2019-04-24,TRY,floating,read
+2018,2019-04-24,ZAR,floating,read
+2019,2020-08-10,AUD,free floating,read
+2019,2020-08-10,BRL,floating,read
+2019,2020-08-10,CAD,free floating,read
+2019,2020-08-10,CHF,floating,read
+2019,2020-08-10,CNY,not floating,read
+2019,2020-08-10,DKK,conventional peg,read
+2019,2020-08-10,EUR,free floating,read
+2019,2020-08-10,GBP,free floating,read
+2019,2020-08-10,HKD,not floating,read
+2019,2020-08-10,IDR,floating,read
+2019,2020-08-10,ILS,floating,read
+2019,2020-08-10,INR,floating,read
+2019,2020-08-10,JPY,free floating,read
+2019,2020-08-10,KRW,floating,read
+2019,2020-08-10,MXN,free floating,read
+2019,2020-08-10,MYR,floating,read
+2019,2020-08-10,NOK,free floating,read
+2019,2020-08-10,NZD,floating,read
+2019,2020-08-10,PHP,floating,read
+2019,2020-08-10,PLN,free floating,read
+2019,2020-08-10,RUB,free floating,read
+2019,2020-08-10,SEK,free floating,read
+2019,2020-08-10,SGD,not floating,read
+2019,2020-08-10,THB,floating,read
+2019,2020-08-10,TRY,floating,read
+2019,2020-08-10,ZAR,floating,read
+2020,2021-08-25,AUD,free floating,read
+2020,2021-08-25,BRL,floating,read
+2020,2021-08-25,CAD,free floating,read
+2020,2021-08-25,CHF,floating,read
+2020,2021-08-25,CNY,not floating,read
+2020,2021-08-25,DKK,conventional peg,read
+2020,2021-08-25,EUR,free floating,read
+2020,2021-08-25,GBP,free floating,read
+2020,2021-08-25,HKD,not floating,read
+2020,2021-08-25,IDR,floating,read
+2020,2021-08-25,ILS,floating,read
+2020,2021-08-25,INR,floating,read
+2020,2021-08-25,JPY,free floating,read
+2020,2021-08-25,KRW,floating,read
+2020,2021-08-25,MXN,free floating,read
+2020,2021-08-25,MYR,floating,read
+2020,2021-08-25,NOK,free floating,read
+2020,2021-08-25,NZD,floating,read
+2020,2021-08-25,PHP,floating,read
+2020,2021-08-25,PLN,free floating,read
+2020,2021-08-25,RUB,free floating,read
+2020,2021-08-25,SEK,free floating,read
+2020,2021-08-25,SGD,not floating,read
+2020,2021-08-25,THB,floating,read
+2020,2021-08-25,TRY,floating,read
+2020,2021-08-25,ZAR,floating,read
+2021,2022-07-07,AUD,free floating,inferred
+2021,2022-07-07,BRL,floating,inferred
+2021,2022-07-07,CAD,free floating,inferred
+2021,2022-07-07,CHF,crawl-like,other IMF report
+2021,2022-07-07,CNY,not floating,inferred
+2021,2022-07-07,DKK,conventional peg,inferred
+2021,2022-07-07,EUR,free floating,inferred
+2021,2022-07-07,GBP,free floating,inferred
+2021,2022-07-07,HKD,not floating,inferred
+2021,2022-07-07,IDR,floating,inferred
+2021,2022-07-07,ILS,floating,inferred
+2021,2022-07-07,INR,floating,inferred
+2021,2022-07-07,JPY,free floating,inferred
+2021,2022-07-07,KRW,floating,inferred
+2021,2022-07-07,MXN,free floating,inferred
+2021,2022-07-07,MYR,floating,inferred
+2021,2022-07-07,NOK,free floating,inferred
+2021,2022-07-07,NZD,floating,inferred
+2021,2022-07-07,PHP,floating,inferred
+2021,2022-07-07,PLN,free floating,inferred
+2021,2022-07-07,RUB,free floating,inferred
+2021,2022-07-07,SEK,free floating,inferred
+2021,2022-07-07,SGD,not floating,inferred
+2021,2022-07-07,THB,floating,inferred
+2021,2022-07-07,TRY,floating,inferred
+2021,2022-07-07,ZAR,floating,inferred
+2022,2023-07-26,AUD,free floating,read
+2022,2023-07-26,BRL,floating,read
+2022,2023-07-26,CAD,free floating,read
+2022,2023-07-26,CHF,crawl-like,read
+2022,2023-07-26,CNY,not floating,read
+2022,2023-07-26,DKK,conventional peg,read
+2022,2023-07-26,EUR,free floating,read
+2022,2023-07-26,GBP,free floating,read
+2022,2023-07-26,HKD,not floating,read
+2022,2023-07-26,IDR,floating,read
+2022,2023-07-26,ILS,floating,read
+2022,2023-07-26,INR,floating,read
+2022,2023-07-26,JPY,free floating,read
+2022,2023-07-26,KRW,floating,read
+2022,2023-07-26,MXN,free floating,read
+2022,2023-07-26,MYR,floating,read
+2022,2023-07-26,NOK,free floating,read
+2022,2023-07-26,NZD,floating,read
+2022,2023-07-26,PHP,floating,read
+2022,2023-07-26,PLN,free floating,read
+2022,2023-07-26,RUB,free floating,read
+2022,2023-07-26,SEK,free floating,read
+2022,2023-07-26,SGD,not floating,read
+2022,2023-07-26,THB,floating,read
+2022,2023-07-26,TRY,floating,read
+2022,2023-07-26,ZAR,floating,read
+2023,2024-12-19,AUD,free floating,read
+2023,2024-12-19,BRL,floating,read
+2023,2024-12-19,CAD,free floating,read
+2023,2024-12-19,CHF,floating,read
+2023,2024-12-19,CNY,not floating,read
+2023,2024-12-19,DKK,conventional peg,read
+2023,2024-12-19,EUR,free floating,read
+2023,2024-12-19,GBP,free floating,read
+2023,2024-12-19,HKD,not floating,read
+2023,2024-12-19,IDR,floating,read
+2023,2024-12-19,ILS,floating,read
+2023,2024-12-19,INR,floating,read
+2023,2024-12-19,JPY,free floating,read
+2023,2024-12-19,KRW,floating,read
+2023,2024-12-19,MXN,free floating,read
+2023,2024-12-19,MYR,floating,read
+2023,2024-12-19,NOK,free floating,read
+2023,2024-12-19,NZD,floating,read
+2023,2024-12-19,PHP,floating,read
+2023,2024-12-19,PLN,free floating,read
+2023,2024-12-19,RUB,free floating,read
+2023,2024-12-19,SEK,free floating,read
+2023,2024-12-19,SGD,not floating,read
+2023,2024-12-19,THB,floating,read
+2023,2024-12-19,TRY,crawl-like,read
+2023,2024-12-19,ZAR,floating,read

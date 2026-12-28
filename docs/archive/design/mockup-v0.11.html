@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dollar strength (beta) mockup</title>
+<meta name="claude:search" content="Design mockup of a public page showing two US dollar strength indices, with a line chart, contributions by currency, breadth, comparison with the Fed index, and basket weights. All figures are invented sample data.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#070f26);--panel:light-dark(#f3f5fa,#101b3a);--ink:light-dark(#0c1633,#eef2ff);--soft:light-dark(#4d5876,#aab6d6);--line:light-dark(#d5dbe8,#2a3760);
+--band:light-dark(#0b1f4b,#0b1f4b);--eco:light-dark(#1f5fd6,#5b8ff0);--mkt:light-dark(#d30f59,#ee4f8b);--up:light-dark(#00866c,#1fa08e);--down:light-dark(#b9530b,#d0702a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.sample{background:#ffd84d;color:#2a2000;text-align:center;padding:8px 16px;font-weight:600;font-size:15px}
+.beta{display:inline-block;background:#fff;color:#0b1f4b;border-radius:5px;padding:1px 9px;font-weight:700;font-size:14px}
+.bar .beta{background:var(--ink);color:var(--bg);text-decoration:none;min-height:44px;display:flex;align-items:center;padding:0 13px;border-radius:8px}
+.top .warn{border:1px solid #5673b8;border-radius:10px;padding:12px 16px;margin:0 0 22px;max-width:none;color:#fff}.top .warn a{color:#fff}
+.top{background:var(--band);color:#fff}.top p{color:#c9d5f5;margin:0;max-width:62ch}
+h1{font-size:clamp(30px,4.6vw,50px);line-height:1.06;margin:10px 0 12px;letter-spacing:-.02em;max-width:20ch;text-wrap:balance}
+h2{font-size:clamp(21px,2.3vw,28px);line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--soft);margin:0 0 18px;max-width:68ch}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:26px}
+.duo button{all:unset;box-sizing:border-box;cursor:pointer;padding:18px 20px;border-radius:10px;background:#16306b;color:#fff;border:2px solid transparent}
+.duo button[aria-pressed=true]{background:#fff;color:#0c1633}
+.duo b{display:flex;align-items:center;gap:8px;font-size:16px}.duo i{width:18px;height:4px;border-radius:2px}
+.duo strong{display:block;font-size:clamp(34px,5vw,56px);line-height:1.1;letter-spacing:-.02em}
+.duo span{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:15px;opacity:.88}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}
+.bar .in{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.seg{display:flex}.seg button{font:inherit;min-height:44px;min-width:48px;padding:0 13px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;margin-left:-1px}
+.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid #f0b400!important;outline-offset:2px}
+.plot{position:relative}svg{display:block;width:100%;overflow:visible}svg text{fill:var(--soft);font-size:13px}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:0 0 10px;color:var(--soft)}.key span{display:flex;align-items:center;gap:7px}.key i{width:20px;height:0;border-top:3px solid}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 11px;border-radius:7px;font-size:13px;white-space:nowrap;line-height:1.5}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(28px,4vw,60px)}
+.alt{background:var(--panel)}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;min-height:30px;font-size:15px}
+.row div{position:relative;height:16px}.row div::before{content:"";position:absolute;left:var(--z);top:-7px;bottom:-7px;border-left:1px solid var(--soft)}.row em{position:absolute;height:100%;border-radius:3px}
+.row output,td{font-variant-numeric:tabular-nums;text-align:right}.sum{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-weight:650}.sum div{visibility:hidden}
+.big{font-size:clamp(44px,6vw,68px);font-weight:650;line-height:1;letter-spacing:-.03em}
+.meter{height:16px;border-radius:4px;overflow:hidden;display:flex;gap:2px;margin:14px 0 8px}.meter i:first-child{background:var(--up)}.meter i:last-child{background:var(--down);flex:1}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:right;font-weight:600;color:var(--soft);vertical-align:bottom}th:first-child,td:first-child{text-align:left}th,td{padding:7px 8px;border-bottom:1px solid var(--line)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}summary::before{content:"+";width:1.2em}details[open]>summary::before{content:"\2212"}
+a{color:var(--eco)}.links{display:flex;flex-wrap:wrap;gap:4px 24px}.links a{min-height:44px;display:flex;align-items:center}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.duo{gap:8px}.duo button{padding:13px 11px}.duo b{font-size:15px;white-space:nowrap}.duo i{width:10px}.duo span{display:grid;font-size:14px}.row{grid-template-columns:7.6em minmax(0,1fr) 3.9em;font-size:14px}.seg button{min-width:42px;padding:0 9px;font-size:15px}th,td{padding:7px 4px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="sample">Design mockup. Every figure is invented sample data.</div>
+<header class="band top"><div class="in">
+<p class="warn" id="beta"><span class="beta">Beta</span> These indices are experimental. In our tests, neither beat the Federal Reserve's broad dollar index, so use the Fed's for decisions. Methods and past values may change. <a href="#tests">See the test results</a></p>
+<p id="asof"></p><h1 id="head"></h1><p id="lede"></p>
+<div class="duo" id="duo"></div>
+</div></header>
+<nav class="bar" aria-label="Chart settings"><div class="in"><div class="seg" id="which" role="group" aria-label="Index"></div><div class="seg" id="per" role="group" aria-label="Period"></div><a class="beta" href="#beta" aria-label="Beta: read what this means">Beta</a></div></nav>
+<main>
+<section class="band"><div class="in">
+<h2 id="ct"></h2><p class="sub">Change since the start of the period. Higher means a stronger dollar. The shaded range shows how the selected index would differ under other reasonable settings.</p>
+<div class="key" id="key"></div>
+<div class="plot"><svg id="chart" height="380" tabindex="0" role="img" aria-label="Line chart of dollar indices. Use left and right arrow keys to read values."></svg><div class="tip" id="tip" hidden></div></div>
+<details><summary>Show as a table</summary><div class="scroll"><table id="ctab"></table></div></details>
+</div></section>
+<section class="band alt"><div class="in two">
+<div><h2>What moved it</h2><p class="sub" id="cs"></p><div id="bars"></div></div>
+<div><h2>How broad the move was</h2><p class="sub">Share of the basket, by weight, that the dollar rose against.</p><div class="big" id="br"></div><div class="meter" id="meter"></div><div class="ends"><span>Dollar rose</span><span>Dollar fell or flat</span></div><p id="brt"></p></div>
+</div></section>
+<section class="band"><div class="in two">
+<div><h2>Is it different from the Fed index?</h2><p class="sub">Change over the period. The shaded band is the middle 80% of alternative versions of the selected index.</p><svg id="cmp" height="130" role="img"></svg><p id="cmpt"></p></div>
+<div><h2>Market gap</h2><p class="sub">How far the Market Index has moved relative to the Economic Index. A prompt to look closer, not a finding.</p><svg id="gap" height="190" role="img" aria-label="Line chart of the market gap"></svg></div>
+</div></section>
+<section class="band alt"><div class="in">
+<h2>What is in each index</h2><p class="sub">Weights in percent, after caps. A dash means the currency is not in that index.</p>
+<div class="scroll"><table id="wt"></table></div>
+</div></section>
+<section class="band"><div class="in two">
+<div><h2>How to read this</h2><p>The <b>Economic Index</b> tracks the currencies the US trades and invests with, including managed ones. The <b>Market Index</b> covers only liquid, floating currencies and leans on capital flows.</p><p id="tests"><b>Test results.</b> The Economic Index matched the Fed's index at explaining US import prices and exports, but did not beat it. The Market Index was worse than the Fed's at tracking financial stress, volatility and credit spreads.</p><p>Both are relative. If every currency loses value together, they stay flat. Neither is a forecast or investment advice.</p></div>
+<div><h2>Data and method</h2><div class="links"><a href="#">Download CSV</a><a href="#">Download JSON</a><a href="#">Method</a><a href="#">Test results</a><a href="#">Revisions</a><a href="#">Source code</a></div><p class="sub">Exchange rates: Source: ECB statistics. Dollar rates and indices are our own calculations. Weights: US Treasury, Census Bureau, BEA, BIS and IMF.</p></div>
+</div></section>
+</main>
+<script>{
+const $=id=>document.getElementById(id);
+// code, name, trade weight, financial weight (invented), group, volatility %, floating
+const C=[["EUR","Euro",21,34,"e",.45,1],["MXN","Mexican peso",14.8,2,"l",.65,1],["CAD","Canadian dollar",12.8,11,"c",.38,1],["CNY","Chinese yuan",10.9,5,"a",.16,0],["GBP","British pound",5.2,15,"e",.5,1],["JPY","Japanese yen",5.2,14,"a",.55,1],["KRW","Korean won",3.6,3,"a",.5,1],["INR","Indian rupee",3.4,2,"a",.22,1],["TWD","Taiwan dollar",3,3,"a",.25,0],["CHF","Swiss franc",3,5,"e",.48,1],["VND","Vietnamese dong",2.6,.3,"a",.08,0],["SGD","Singapore dollar",2.2,2,"a",.25,0],["BRL","Brazilian real",1.9,1.6,"l",.85,1],["MYR","Malaysian ringgit",1.4,.6,"a",.3,0],["AUD","Australian dollar",1.4,4,"c",.6,1],["THB","Thai baht",1.4,.5,"a",.35,1],["HKD","Hong Kong dollar",1.1,2.5,"a",.02,0],["ILS","Israeli shekel",.9,.9,"e",.5,1],["SEK","Swedish krona",.6,2,"e",.6,1]];
+const MK=new Set(["EUR","MXN","CAD","GBP","JPY","KRW","INR","CHF","AUD","SEK"]);
+let seed=42;const R=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const N=()=>Math.sqrt(-2*Math.log(R()||1e-9))*Math.cos(6.2831853*R());
+const D=[];for(let d=new Date(Date.UTC(2021,0,4));d<=Date.UTC(2026,11,18);d=new Date(+d+864e5))if(d.getUTCDay()%6)D.push(d);
+const T=D.length-1,L=C.map(()=>[0]);
+for(let t=1;t<=T;t++){const g=N()+.018,q={e:N(),a:N(),l:N(),c:N()};C.forEach((c,i)=>L[i].push(L[i][t-1]+c[5]/100*(.6*g+.45*q[c[4]]+.6*N())))}
+const weights=(a,cap,keep)=>{const st=C.reduce((s,c)=>s+c[2],0),sf=C.reduce((s,c)=>s+c[3],0);let w=C.map(c=>keep(c)?a*c[2]/st+(1-a)*c[3]/sf:0),s=w.reduce((x,y)=>x+y);w=w.map(x=>x/s);const f=new Set();for(;;){const o=w.map((x,i)=>x>cap+1e-9?i:-1).filter(i=>i>=0);if(!o.length)return w;o.forEach(i=>f.add(i));const free=w.reduce((x,y,i)=>f.has(i)?x:x+y,0),room=1-cap*f.size;w=w.map((x,i)=>f.has(i)?cap:x*room/free)}};
+const line=w=>D.map((_,t)=>w.reduce((s,x,i)=>s+x*L[i][t],0));
+const all=()=>1,mk=c=>MK.has(c[0]),mix=(as,cs,k)=>as.flatMap(a=>cs.map(c=>line(weights(a,c,k))));
+const X={eco:{n:"Economic Index",c:"var(--eco)",w:weights(.5,.25,all),v:mix([.25,.5,.75],[.2,.25,.3,1],all)},mkt:{n:"Market Index",c:"var(--mkt)",w:weights(.2,.35,mk),v:mix([0,.2,.4],[.3,.35,.4,1],mk)}};
+for(const k in X)X[k].s=line(X[k].w);
+const fed=line(weights(1,1,all));
+const P={"1M":22,"1Y":261,"5Y":1305,All:T};
+const st={i:"eco",p:"1Y"};for(const x of location.hash.slice(1).split("&")){const[k,v]=x.split("=");if(k=="index"&&X[v])st.i=v;if(k=="period"&&P[v])st.p=v}
+const pc=(s,a,b=T)=>100*(Math.exp(s[b]-s[a])-1),sg=(x,d=1)=>{const r=x.toFixed(d);return +r==0?(0).toFixed(d):(x>0?"+":"\u2212")+r.replace("-","")};
+const fd=(d,o={day:"numeric",month:"short",year:"numeric"})=>d.toLocaleDateString("en-GB",{...o,timeZone:"UTC"});
+const qt=(a,q)=>{a=[...a].sort((x,y)=>x-y);const p=q*(a.length-1),i=p|0;return a[i]+(a[Math.min(i+1,a.length-1)]-a[i])*(p-i)};
+const words={"1M":"over the past month","1Y":"over the past year","5Y":"over the past five years",All:"since January 2021"};
+const breadth=(w,a)=>100*w.reduce((s,x,i)=>s+x*(L[i][T]>L[i][a]?1:L[i][T]==L[i][a]?.5:0),0);
+const ticks=(lo,hi,n)=>{const r=(hi-lo)/n,m=10**Math.floor(Math.log10(r)),s=[1,2,5,10].map(x=>x*m).find(x=>x>=r),o=[];for(let v=Math.ceil(lo/s)*s;v<=hi+1e-9;v+=s)o.push(+v.toFixed(6));return o};
+let hov=null;
+function chart(){const el=$("chart"),W=el.clientWidth,H=380,a=T-P[st.p],x=X[st.i],o=st.i=="eco"?"mkt":"eco",m={l:46,r:W<600?12:118,t:14,b:28};
+const S=[["Fed broad",fed,"var(--soft)","2 4"],[X[o].n,X[o].s,X[o].c,""],[x.n,x.s,x.c,""]].map(s=>[...s,D.slice(a).map((_,i)=>pc(s[1],a,a+i))]);
+const B=D.slice(a).map((_,i)=>{const v=x.v.map(s=>pc(s,a,a+i));return[qt(v,.1),qt(v,.9)]});
+const f=[...S.flatMap(s=>s[4]),...B.flat()],lo=Math.min(...f),hi=Math.max(...f),n=T-a,px=i=>m.l+(W-m.l-m.r)*i/n,py=v=>m.t+(H-m.t-m.b)*(hi-v)/(hi-lo||1),st2=Math.max(1,Math.floor(n/500));
+const idx=[];for(let i=0;i<n;i+=st2)idx.push(i);idx.push(n);const path=v=>"M"+idx.map(i=>px(i).toFixed(1)+","+py(v[i]).toFixed(1)).join("L");
+let h=ticks(lo,hi,5).map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${py(v)}" y2="${py(v)}" stroke="var(--line)" ${v==0?'style="stroke:var(--soft)"':""}/><text x="${m.l-8}" y="${py(v)+4}" text-anchor="end">${v==0?"0%":sg(v,Math.abs(v%1)>1e-6?1:0)}</text>`).join("");
+const nt=W<600?2:4;for(let k=0;k<=nt;k++){const i=Math.round(n*k/nt);h+=`<text x="${px(i)}" y="${H-6}" text-anchor="${k==0?"start":k==nt?"end":"middle"}">${fd(D[a+i],n>300?{month:"short",year:"numeric"}:{day:"numeric",month:"short"})}</text>`}
+h+=`<path d="${path(B.map(b=>b[1]))}L${[...idx].reverse().map(i=>px(i).toFixed(1)+","+py(B[i][0]).toFixed(1)).join("L")}Z" fill="${x.c}" opacity=".16"/>`+S.map((s,k)=>`<path d="${path(s[4])}" fill="none" stroke="${s[2]}" stroke-width="${k==2?3:2}" stroke-dasharray="${s[3]}" stroke-linejoin="round"/>`).join("");
+if(W>=600){let last=-99;[...S].sort((p,q)=>q[4][n]-p[4][n]).forEach(s=>{last=Math.max(py(s[4][n])+4,last+17);h+=`<text x="${W-m.r+9}" y="${last}" style="fill:var(--ink)">${s[0]}</text>`})}
+if(hov!=null){hov=Math.max(0,Math.min(n,hov));h+=`<line x1="${px(hov)}" x2="${px(hov)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)"/>`+S.map(s=>`<circle cx="${px(hov)}" cy="${py(s[4][hov])}" r="4.5" fill="${s[2]}" stroke="var(--bg)" stroke-width="2"/>`).join("");const t=$("tip");t.hidden=false;t.innerHTML=`<b>${fd(D[a+hov])}</b><br>`+[...S].reverse().map(s=>`${s[0]} ${sg(s[4][hov],2)}%`).join("<br>")+`<br>Range ${sg(B[hov][0])}% to ${sg(B[hov][1])}%`;const w=t.offsetWidth;t.style.left=Math.max(0,px(hov)+14+w>W?px(hov)-w-14:px(hov)+14)+"px"}else $("tip").hidden=true;
+el.innerHTML=h;el._at=e=>Math.round((e.clientX-el.getBoundingClientRect().left-m.l)/(W-m.l-m.r)*n)}
+function gap(){const el=$("gap"),W=el.clientWidth,H=190,a=T-P[st.p],v=D.slice(a).map((_,i)=>100*((X.mkt.s[a+i]-X.mkt.s[a])-(X.eco.s[a+i]-X.eco.s[a]))),lo=Math.min(...v,0),hi=Math.max(...v,0),n=v.length-1,px=i=>40+(W-52)*i/n,py=y=>10+(H-40)*(hi-y)/(hi-lo||1),k=Math.max(1,n/300|0);
+el.innerHTML=ticks(lo,hi,3).map(y=>`<line x1="40" x2="${W-12}" y1="${py(y)}" y2="${py(y)}" stroke="var(--line)"/><text x="32" y="${py(y)+4}" text-anchor="end">${y==0?0:sg(y)}</text>`).join("")+`<path d="M${v.map((y,i)=>i%k&&i!=n?"":px(i).toFixed(1)+","+py(y).toFixed(1)).filter(Boolean).join("L")}" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="40" y="${H-4}">${fd(D[a])}</text><text x="${W-12}" y="${H-4}" text-anchor="end">${fd(D[T])}</text>`}
+function cmp(){const el=$("cmp"),W=el.clientWidth,a=T-P[st.p],x=X[st.i],v=x.v.map(s=>pc(s,a)),q=[qt(v,.1),qt(v,.9)],r=[[x.n,pc(x.s,a),x.c],["Fed broad",pc(fed,a),"var(--soft)"]],f=[...q,...r.map(z=>z[1]),0],lo=Math.min(...f),hi=Math.max(...f),pd=(hi-lo)*.1||1,l=112,px=y=>l+(W-l-56)*(y-lo+pd)/(hi-lo+2*pd);
+el.innerHTML=`<line x1="${px(0)}" x2="${px(0)}" y1="6" y2="102" stroke="var(--soft)"/><text x="${px(0)}" y="122" text-anchor="middle">0%</text><rect x="${px(q[0])}" y="6" width="${Math.max(3,px(q[1])-px(q[0]))}" height="96" fill="${x.c}" opacity=".16"/>`+r.map((z,i)=>`<text x="0" y="${34+i*48}" style="fill:var(--ink);font-size:14px">${z[0]}</text><circle cx="${px(z[1])}" cy="${29+i*48}" r="7" fill="${z[2]}" stroke="var(--bg)" stroke-width="2"/><text x="${px(z[1])+13}" y="${34+i*48}" style="fill:var(--ink)">${sg(z[1])}%</text>`).join("");
+const o=r[1][1];$("cmpt").textContent=o<q[0]||o>q[1]?"The Fed index falls outside the range, so the choice of index matters here.":"The Fed index falls inside the range, so the data does not clearly separate it from this index."}
+function draw(){const a=T-P[st.p],x=X[st.i],e=pc(X.eco.s,a),b=breadth(X.eco.w,a),flat=Math.abs(e)<.5;
+history.replaceState(null,"",`#index=${st.i}&period=${st.p}`);
+$("asof").textContent=`Data to ${fd(D[T],{weekday:"long",day:"numeric",month:"long",year:"numeric"})}`;
+$("head").textContent=flat?`The dollar is little changed ${words[st.p]}`:`The dollar is ${e>0?"up":"down"} ${Math.abs(e).toFixed(1)}% ${words[st.p]}`;
+const dir=!flat&&e<0?["fell",100-b]:["rose",b];$("lede").textContent=(flat?"It ":dir[1]>=67?"The move is broad: it ":"The move is uneven: it ")+`${dir[0]} against ${dir[1].toFixed(0)}% of the Economic Index basket.`;
+$("duo").innerHTML=Object.entries(X).map(([k,z])=>`<button data-i="${k}" aria-pressed="${k==st.i}"><b><i style="background:${k=="eco"?"#5b8ff0":"#ee4f8b"}"></i>${z.n}</b><strong>${(100*Math.exp(z.s[T])).toFixed(1)}</strong><span><span>Day ${sg(pc(z.s,T-1),2)}%</span><span>Month ${sg(pc(z.s,T-22))}%</span><span>Year ${sg(pc(z.s,T-261))}%</span></span></button>`).join("");
+$("which").innerHTML=[["eco","Economic"],["mkt","Market"]].map(([k,n])=>`<button data-i="${k}" aria-pressed="${k==st.i}">${n}</button>`).join("");
+$("per").innerHTML=Object.keys(P).map(k=>`<button data-p="${k}" aria-pressed="${k==st.p}">${k}</button>`).join("");
+$("ct").textContent=`${x.n}: ${sg(pc(x.s,a))}% ${words[st.p]}`;
+$("key").innerHTML=[[X.eco.n,X.eco.c,"solid"],[X.mkt.n,X.mkt.c,"solid"],["Fed broad","var(--soft)","dotted"]].map(k=>`<span><i style="border-color:${k[1]};border-top-style:${k[2]}"></i>${k[0]}</span>`).join("");
+const tot=x.s[T]-x.s[a],sc=Math.abs(tot)<1e-9?100:pc(x.s,a)/tot;let c=C.map((z,i)=>[z[1],sc*x.w[i]*(L[i][T]-L[i][a]),x.w[i]]).filter(z=>z[2]>0).sort((p,q)=>Math.abs(q[1])-Math.abs(p[1]));const rest=c.slice(8);c=c.slice(0,8);if(rest.length)c.push([`${rest.length} others`,rest.reduce((s,z)=>s+z[1],0)]);
+const lo=Math.min(0,...c.map(z=>z[1])),hi=Math.max(0,...c.map(z=>z[1])),sp=hi-lo||1,z0=-lo/sp*100;
+$("cs").textContent=`Percentage points each currency added to or took from the ${x.n} ${words[st.p]}.`;
+$("bars").innerHTML=c.map(z=>`<div class="row"><span>${z[0]}</span><div style="--z:${z0}%"><em style="left:${z[1]<0?z0+z[1]/sp*100:z0}%;width:${Math.abs(z[1])/sp*100}%;background:var(--${z[1]<0?"down":"up"})"></em></div><output>${sg(z[1],2)}</output></div>`).join("")+`<div class="row sum"><span>Total</span><div></div><output>${sg(pc(x.s,a),2)}</output></div>`;
+const bb=breadth(x.w,a);$("br").textContent=bb.toFixed(0)+"%";$("meter").innerHTML=`<i style="width:${bb}%"></i><i></i>`;$("brt").textContent=`The dollar rose against ${x.w.filter((w,i)=>w>0&&L[i][T]>L[i][a]).length} of the ${x.w.filter(w=>w>0).length} currencies in the ${x.n}.`;
+const ts=C.reduce((s,c)=>s+c[2],0),fs=C.reduce((s,c)=>s+c[3],0),n1=v=>v?(100*v).toFixed(1):"\u2013";
+$("wt").innerHTML="<tr><th>Currency</th><th>Trade share</th><th>Financial share</th><th>Economic Index</th><th>Market Index</th></tr>"+C.map((z,i)=>[z,i]).sort((p,q)=>X[st.i].w[q[1]]-X[st.i].w[p[1]]).map(([z,i])=>`<tr><td>${z[1]}</td><td>${n1(z[2]/ts)}</td><td>${n1(z[3]/fs)}</td><td>${n1(X.eco.w[i])}</td><td>${n1(X.mkt.w[i])}</td></tr>`).join("");
+const rows=[];for(let k=0;k<=8;k++)rows.push(a+Math.round((T-a)*k/8));$("ctab").innerHTML="<tr><th>Date</th><th>Economic</th><th>Market</th><th>Fed broad</th></tr>"+rows.map(t=>`<tr><td>${fd(D[t])}</td>${[X.eco.s,X.mkt.s,fed].map(s=>`<td>${sg(pc(s,a,t))}%</td>`).join("")}</tr>`).join("");
+chart();gap();cmp()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-i],[data-p]");if(!b)return;const par=b.parentElement.id,{i,p}=b.dataset;if(i)st.i=i;if(p)st.p=p;hov=null;draw();$(par).querySelector(i?`[data-i=${i}]`:`[data-p="${p}"]`).focus({preventScroll:true})});
+const el=$("chart");el.addEventListener("pointermove",e=>{hov=el._at(e);chart()});el.addEventListener("pointerleave",()=>{hov=null;chart()});el.addEventListener("blur",()=>{hov=null;chart()});
+el.addEventListener("keydown",e=>{const n=P[st.p],s=Math.max(1,Math.round(n/60));if(e.key=="ArrowLeft"||e.key=="ArrowRight"){e.preventDefault();hov=(hov??n)+(e.key=="ArrowLeft"?-s:s);chart()}});
+draw();let ww=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth!=ww){ww=innerWidth;chart();gap();cmp()}});ro.observe(document.body);
+}</script>
+</body>
+</html>

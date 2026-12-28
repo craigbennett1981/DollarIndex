@@ -1,0 +1,423 @@
+"""Commands: fetch, inputs, groups, build, check, track. Run `python3 -m dollarindex <command>`."""
+import csv
+import datetime
+import io
+import json
+import os
+import sys
+from math import isclose
+
+from . import VERSION, calc, ecb, fred, groups, headline, page, sources, taiwan, weights
+
+ROOT = os.environ.get("DOLLARINDEX_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+BASE_DATE = "2011-02-01"
+JUMP = 10.0  # percent; larger daily moves need a line in reviewed-moves.csv
+NOTE = "Beta: experimental, not for decisions. It follows the Federal Reserve's method closely but is not official. Past values may change."
+
+
+def path(*parts):
+    return os.path.join(ROOT, "data", *parts)
+
+
+def published(name):
+    return os.path.join(ROOT, "site", *name.split("/"))
+
+
+def read(name):
+    with open(name, encoding="utf-8", newline="") as file:
+        return file.read()
+
+
+def table(name):
+    return list(csv.DictReader(io.StringIO(read(name))))
+
+
+def to_csv(header, rows):
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\n")
+    writer.writerow(header)
+    writer.writerows(rows)
+    return out.getvalue()
+
+
+def fetch_taiwan(download, today):
+    """Save new Taiwan rates. If the site cannot be reached, carry on with the stored ones."""
+    try:
+        text = download()
+    except OSError as error:
+        print(f"warning: no new Taiwan rates ({error}); the last one is carried forward", file=sys.stderr)
+        return False
+    new, store = taiwan.parse(text), path("taiwan", "ntd-usd.csv")
+    if max(new) > today:
+        raise ValueError(f"the Taiwan file is dated {max(new)}, in the future")
+    old = load_taiwan()
+    revised = ecb.compare(old, new, "Taiwan")
+    if revised:
+        save_revisions(path("taiwan", "revisions.csv"), today, revised)
+    if new != old:
+        ecb.write_atomic(store, to_csv(["date", "TWD"], [(d, r["TWD"]) for d, r in new.items()]))
+    print(f"Taiwan rates to {max(new)}; {len(revised)} revised values", file=sys.stderr)
+    return new != old
+
+
+def load_taiwan():
+    name = path("taiwan", "ntd-usd.csv")
+    return {r["date"]: {"TWD": r["TWD"]} for r in table(name)} if os.path.exists(name) else {}
+
+
+def fetch_fed(download):
+    """Save the Fed's broad index. It is only a comparison, so a bad or missing file never stops an update."""
+    store = path("fed", "broad-index.csv")
+    try:
+        text = download()
+        new, old = fred.parse(text), load_fed()
+        if len(new) < len(old) or max(new) < max(old, default=""):
+            raise ValueError("it has less data than the stored one")
+        if min(new.values()) <= 0:
+            raise ValueError("it has values that are not positive")
+    except (OSError, ValueError, IndexError) as error:
+        print(f"warning: no new Fed index ({error}); the stored one is still in use", file=sys.stderr)
+        return False
+    if new != old:
+        ecb.write_atomic(store, text)
+    print(f"Fed index to {max(new)}", file=sys.stderr)
+    return new != old
+
+
+def load_fed():
+    name = path("fed", "broad-index.csv")
+    return fred.parse(read(name)) if os.path.exists(name) else {}
+
+
+def save_revisions(log, today, revised):
+    earlier = [list(r.values()) for r in table(log)] if os.path.exists(log) else []
+    ecb.write_atomic(log, to_csv(["found", "date", "currency", "old", "new"],
+                                 earlier + [[today, *r] for r in revised]))
+
+
+def fetch(download=ecb.download, today=None, download_taiwan=taiwan.download,
+          download_fed=lambda: fred.download(fred.URL + fred.BROAD).decode()):
+    """Save new ECB and Taiwan rates, and the Fed's index. Prints changed=true or changed=false for GitHub Actions."""
+    today = today or datetime.date.today().isoformat()
+    text = download()
+    new, store = ecb.parse(text), path("ecb", "eurofxref-hist.csv")
+    if max(new) > today:
+        raise ValueError(f"the ECB file is dated {max(new)}, in the future")
+    old = ecb.parse(read(store)) if os.path.exists(store) else {}
+    revised = ecb.compare(old, new)
+    needed = {c for schedule in load_schedules().values() for c in schedule.steps[-1][1]} - {"EUR", "TWD"} | {"USD"}
+    missing = sorted(needed - set(new[max(new)]))
+    if missing:
+        raise ValueError(f"no {max(new)} rate for {', '.join(missing)}")
+    changed = bool(revised) or not old or max(new) > max(old)
+    if changed:
+        if revised:
+            save_revisions(path("ecb", "revisions.csv"), today, revised)
+        ecb.write_atomic(store, text)
+    changed = fetch_taiwan(download_taiwan, today) or changed
+    changed = fetch_fed(download_fed) or changed
+    print(f"changed={'true' if changed else 'false'}")
+    print(f"ECB rates to {max(new)}; {len(revised)} revised values", file=sys.stderr)
+    return changed
+
+
+def cached(files, download):
+    """Read files from data/raw/, downloading any that are missing. Returns (contents, listing)."""
+    raw, listing = {}, []
+    for name, url in files.items():
+        store = path("raw", name)
+        if not os.path.exists(store):
+            data = download(url)
+            os.makedirs(os.path.dirname(store), exist_ok=True)
+            with open(store + ".tmp", "wb") as file:
+                file.write(data)
+            os.replace(store + ".tmp", store)
+        with open(store, "rb") as file:
+            raw[name] = file.read()
+        fetched = datetime.date.fromtimestamp(os.path.getmtime(store)).isoformat()
+        listing.append([name, url, fetched, sources.checksum(raw[name])])
+    return raw, listing
+
+
+def inputs(download=sources.download):
+    """Download any missing yearly files to data/raw/ and rebuild data/inputs/."""
+    raw, listing = cached(sources.FILES, download)
+    built = {name: sources.table_csv(parse(raw)) for name, parse in sources.TABLES.items()}
+    for name, text in built.items():
+        ecb.write_atomic(path("inputs", name + ".csv"), text)
+    ecb.write_atomic(path("inputs", "files.csv"), to_csv(["file", "url", "downloaded", "sha256"], listing))
+    print(f"built {path('inputs')}", file=sys.stderr)
+
+
+def load_inputs():
+    return {name: sources.read_table(read(path("inputs", name + ".csv"))) for name in sources.TABLES}
+
+
+def fed_weights():
+    """The Fed's broad weights for currencies the ECB covers, rescaled to 1. A benchmark for tracking."""
+    steps = {}
+    for row in table(path("weights", "fed-broad.csv")):
+        if row["currency"] not in NOT_IN_ECB:
+            steps.setdefault(row["effective"], {})[row["currency"]] = float(row["weight"])
+    return calc.Schedule([(date, calc.normalise(held)) for date, held in steps.items()])
+
+
+NOT_IN_ECB = {"ARS", "CLP", "COP", "RUB", "SAR", "TWD", "VND"}
+
+
+def load_fred(name, download):
+    raw, _ = cached({name + ".csv": fred.URL + name}, download)
+    return fred.parse(raw[name + ".csv"].decode())
+
+
+def load_schedules():
+    """Weights for the headline index and the capital-flow comparison."""
+    held = load_inputs()
+    return {"dollar": headline.schedule(held), "dollar_capital_flows": headline.capital_flows(held)}
+
+
+def load_rates(schedules):
+    currencies = sorted({c for s in schedules.values() for _, w in s.steps for c in w})
+    rates = ecb.per_dollar(ecb.parse(read(path("ecb", "eurofxref-hist.csv"))), currencies)
+    if "TWD" in rates.table:
+        rates.table["TWD"] = taiwan.align(load_taiwan(), rates.dates)
+    return rates.filled()
+
+
+def before(rates, date):
+    """Rates from the last day before `date`, so that day's weights apply to its first move."""
+    return rates.since(max(d for d in rates.dates if d < date))
+
+
+def unreviewed_jumps(rates, schedules):
+    name = path("reviewed-moves.csv")
+    seen = {(r["date"], r["currency"]) for r in table(name)} if os.path.exists(name) else set()
+    out = []
+    for currency, values in sorted(rates.table.items()):
+        for date, earlier, now in zip(rates.dates[1:], values, values[1:]):
+            move = 100 * (now / earlier - 1) if earlier else 0
+            held = any(s.on(date).get(currency) for s in schedules.values())
+            if abs(move) > JUMP and held and (date, currency) not in seen:
+                out.append((date, currency, move))
+    return out
+
+
+def assign_groups(download=fred.download):
+    """Yearly: put every member in a group and write data/inputs/groups.csv."""
+    vix = load_fred(fred.VIX, download)
+    schedule = headline.schedule(load_inputs())
+    if max(vix) < f"{schedule.starts[-1][:4]}-07-31":
+        raise ValueError(f"the stored VIX file ends on {max(vix)}; delete data/raw/VIXCLS.csv and run again")
+    rows = groups.assign(schedule, load_rates({"dollar": schedule}), vix, table(path("inputs", "regimes.csv")))
+    ecb.write_atomic(path("inputs", "groups.csv"),
+                     to_csv(["review", "currency", "group", "t", "weeks"],
+                            [(y, c, g, "" if t is None else f"{t:.2f}", n) for y, c, g, t, n in rows]))
+    print(f"built {path('inputs', 'groups.csv')}", file=sys.stderr)
+
+
+def summarise_groups(rates, schedule, stored):
+    """(section for summary.json, {series name: levels})"""
+    days = groups.daily(rates, schedule, stored)
+    reviews = [int(d[:4]) for d in schedule.starts if d <= rates.dates[-1]]
+    now, earlier = stored[reviews[-1]], stored[reviews[-2]]
+    held, starts = schedule.on(rates.dates[-1]), calc.period_starts(rates.dates)
+    found = {name: groups.period(days, start) for name, start in starts.items()}
+    section = {"review": reviews[-1], "groups": {}, "moved": [
+        {"currency": c, "from": earlier[c], "to": now[c]} for c in sorted(now) if earlier.get(c, now[c]) != now[c]]}
+    for g in groups.GROUPS:
+        members = sorted((c for c in now if now[c] == g), key=lambda c: -held[c])
+        section["groups"][g] = {
+            "members": members, "weight": round(100 * sum(held[c] for c in members), 2),
+            "periods": {name: {"change": None if p[g][0] is None else round(p[g][0], 4),
+                               "contribution": round(p[g][1], 4)} for name, p in found.items() if g in p}}
+    lines = {"dollar_" + g.replace(" or unclassified", "").replace("-", "_").replace(" ", "_"): groups.levels(days, g)
+             for g in groups.GROUPS if g != groups.NEITHER}
+    return section, lines
+
+
+def summarise(rates, schedule, contributions, index):
+    """({level, change and breadth by period}, {period: contributions}) for one series."""
+    last, now = len(index) - 1, schedule.on(rates.dates[-1])
+    periods, added = {}, {}
+    for name, start in calc.period_starts(rates.dates).items():
+        parts, change = calc.period_contributions(contributions, start, last)
+        periods[name] = {
+            "from": rates.dates[start],
+            "change": round(change, 4),
+            "breadth": round(calc.breadth(rates, now, start, last), 2),
+        }
+        added[name] = {c: round(v, 4) for c, v in sorted(parts.items(), key=lambda p: -abs(p[1]))}
+    return {"level": round(index[-1], 4), "periods": periods}, added
+
+
+def outputs():
+    """The published files that can be worked out from stored data alone: {name in site/: text}."""
+    held, schedules = load_inputs(), load_schedules()
+    rates = before(load_rates(schedules), BASE_DATE)
+    levels, summaries, added = {}, {}, {}
+    for name, schedule in schedules.items():
+        contributions = calc.daily_contributions(rates, schedule)
+        levels[name] = calc.levels(contributions)
+        summaries[name], added[name] = summarise(rates, schedule, contributions, levels[name])
+    stored, today = groups.by_review(table(path("inputs", "groups.csv"))), rates.dates[-1]
+    section, lines = summarise_groups(rates, schedules["dollar"], stored)
+    levels.update(lines)
+    fed = load_fed()
+    if rates.dates[0] in fed:
+        levels["fed_broad"] = [100 * fed[d] / fed[rates.dates[0]] if d in fed else None for d in rates.dates]
+    flows, review = schedules["dollar_capital_flows"], headline.last_flow_review(held)
+    summary = {
+        "status": "beta",
+        "version": VERSION,
+        "note": NOTE,
+        "source": "Source: ECB statistics. Dollar rates and indices are our own calculations. "
+                  "Taiwan dollar: Central Bank of the Republic of China (Taiwan).",
+        "data_date": today,
+        "base_date": rates.dates[0],
+        "weights_overdue": overdue(headline.last_review(held), today),
+        "series": summaries,
+        "currency_groups": section,
+        "missing": headline.missing(held),
+        "capital_flows": {
+            "holdings_year": review - headline.FLOW_LAG,
+            "weights_overdue": overdue(review, today),
+            "euro_weight": round(100 * flows.steps[-1][1]["EUR"], 2),
+            "euro_weight_without_custody_centres": round(100 * headline.flow_shares(
+                held, flows.steps[-1][1], review, ("no custody centres",))["EUR"], 2)},
+    }
+    return {
+        "data/series.csv": to_csv(["date", *levels],
+                             [(d, *("" if v is None else f"{v:.4f}" for v in row)) for d, row in zip(rates.dates, zip(*levels.values()))]),
+        "data/weights.csv": to_csv(["series", "effective", "currency", "weight_percent", "group"],
+                              [(n, d, c, f"{100 * w:.4f}", stored[int(d[:4])][c] if n == "dollar" else "") for n, s in schedules.items()
+                               for d, ws in s.steps for c, w in sorted(ws.items())]),
+        "data/summary.json": json.dumps(summary, indent=2) + "\n",
+        "data/contributions.json": json.dumps(added, indent=2) + "\n",
+        "data/tracking.csv": read(path("validation", "tracking.csv")),
+    }
+
+
+def overdue(newest, date):
+    """True if the review after `newest` has passed without new weights."""
+    return date >= weights.effective_date(newest + 1)
+
+
+REVISIONS = ["found", "series", "first_date", "last_date", "days", "largest_on", "old", "new", "reason"]
+
+
+def find_revisions(old, new):
+    """Published values of ours that would change: [series, first, last, days, date of largest, old, new]."""
+    old, new = ({r["date"]: r for r in csv.DictReader(io.StringIO(text))} for text in (old, new))
+    found, series = [], [c for c in next(iter(old.values())) if c not in ("date", "fed_broad")]
+    for name in series:
+        gaps = {}
+        for date, row in old.items():
+            before, now = row[name], new.get(date, {}).get(name, "")
+            if before != now and not (before and now and abs(float(before) - float(now)) < 1.5e-4):
+                gaps[date] = abs(float(now) / float(before) - 1) if before and now else float("inf")
+        if gaps:
+            worst = max(gaps, key=gaps.get)
+            found.append([name, min(gaps), max(gaps), len(gaps), worst, old[worst][name], new.get(worst, {}).get(name, "")])
+    return found
+
+
+def source_revised(today):
+    """Why past values changed, if a source's own revision was found today."""
+    for folder, name in (("ecb", "The ECB"), ("taiwan", "Taiwan's central bank")):
+        log = path(folder, "revisions.csv")
+        if os.path.exists(log) and any(r["found"] == today for r in table(log)):
+            return f"{name} revised a past rate"
+    return None
+
+
+def build(reason=None, today=None):
+    """Write site/. If published values change, the reason is recorded, and must be known."""
+    today, files = today or datetime.date.today().isoformat(), outputs()
+    log = published("data/revisions.csv")
+    rows = [list(r.values()) for r in table(log)] if os.path.exists(log) else []
+    earlier = published("data/series.csv")
+    revised = find_revisions(read(earlier), files["data/series.csv"]) if os.path.exists(earlier) else []
+    if revised:
+        reason = reason or source_revised(today)
+        if not reason:
+            raise ValueError(f"published values would change in {', '.join(r[0] for r in revised)}, "
+                             'and no source was revised today; if that is right, run: build "the reason"')
+        rows += [[today, *r, reason] for r in revised]
+    files["data/revisions.csv"] = to_csv(REVISIONS, rows)
+    files["index.html"] = page.build(files)
+    for name, text in files.items():
+        ecb.write_atomic(published(name), text)
+    print(f"built {published('index.html')}; {len(revised)} series revised", file=sys.stderr)
+
+
+def check():
+    """Publishing checks on the built files. Raises if any fails."""
+    schedules = load_schedules()
+    rates = before(load_rates(schedules), BASE_DATE)
+    jumps = unreviewed_jumps(rates, schedules)
+    if jumps:
+        raise ValueError("daily moves over 10% need a line in data/reviewed-moves.csv: "
+                         + "; ".join(f"{d} {c} {m:+.1f}%" for d, c, m in jumps))
+    built = outputs()
+    built["data/revisions.csv"] = read(published("data/revisions.csv"))
+    built["index.html"] = page.build(built)
+    for name, text in built.items():
+        if read(published(name)) != text:
+            raise ValueError(f"{name} is out of date; run build")
+    summary, added = (json.loads(built[f"data/{name}.json"]) for name in ("summary", "contributions"))
+    for name, series in summary["series"].items():
+        whole = series["periods"]["All"]
+        if not isclose(whole["change"], series["level"] - 100, abs_tol=2e-4):
+            raise ValueError(f"{name}: the change since the start does not match the level")
+        if not isclose(sum(added[name]["All"].values()), whole["change"], abs_tol=5e-3):
+            raise ValueError(f"{name}: contributions do not add up to the index change")
+    parts = summary["currency_groups"]["groups"].values()
+    if not isclose(sum(g["weight"] for g in parts), 100, abs_tol=0.05):
+        raise ValueError("the group weights do not add up to 100%")
+    for name, whole in summary["series"]["dollar"]["periods"].items():
+        total = sum(g["periods"].get(name, {"contribution": 0})["contribution"] for g in parts)
+        if not isclose(total, whole["change"], abs_tol=1e-3):
+            raise ValueError(f"{name}: the groups do not add up to the index change")
+    if summary["capital_flows"]["weights_overdue"]:
+        print("warning: the capital-flow weights are overdue; the last ones are still in use", file=sys.stderr)
+    if summary["weights_overdue"]:
+        print("warning: this year's weights are overdue; last year's are still in use", file=sys.stderr)
+    print("all checks passed", file=sys.stderr)
+
+
+def track():
+    """Does the headline track the Fed's index? Writes data/validation/tracking.csv."""
+    fed = load_fed()
+    schedules = {"dollar": load_schedules()["dollar"], "fed_weights": fed_weights()}
+    rates, rows, passed = before(load_rates(schedules), BASE_DATE), [], True
+    for name, schedule in schedules.items():
+        found = headline.tracking(dict(zip(rates.dates, calc.nominal_index(rates, schedule))), fed)
+        for measure, value in found.items():
+            limit, at_least = headline.PASS_MARKS[measure]
+            good = headline.passes(measure, value)
+            passed = passed and (good or name != "dollar")
+            rows.append([name, rates.dates[0], min(max(fed), rates.dates[-1]), measure, f"{value:.4f}",
+                         "at least" if at_least else "at most", limit, good])
+            if name == "dollar":
+                print(f"{'pass' if good else 'FAIL'}  {measure}: {value:.4f} ({rows[-1][5]} {limit})")
+    ecb.write_atomic(path("validation", "tracking.csv"),
+                     to_csv(["index", "first", "last", "measure", "result", "rule", "limit", "passes"], rows))
+    print("Tracks the Fed:", "PASS" if passed else "FAIL")
+
+
+def main(arguments):
+    commands = {"fetch": fetch, "inputs": inputs, "groups": assign_groups, "build": build, "check": check,
+                "track": track}
+    if not arguments or arguments[0] not in commands or len(arguments) > (2 if arguments[0] == "build" else 1):
+        print(__doc__, file=sys.stderr)
+        return 2
+    try:
+        commands[arguments[0]](*arguments[1:])
+    except (OSError, ValueError, KeyError) as error:
+        print(f"{arguments[0]} failed: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

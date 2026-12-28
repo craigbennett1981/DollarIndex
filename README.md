@@ -1,0 +1,108 @@
+# Dollar index (beta)
+
+> **Beta: experimental, not for decisions.** This is not an official index, and nothing here has been shown to beat the Federal Reserve's broad dollar index. Methods, weights and past values may change without notice. Not investment advice, and not affiliated with the Federal Reserve or any data source.
+
+A daily measure of US dollar strength that shows what moved the dollar and how broad the move was.
+
+## How it works
+
+1. **Choose the currencies.** Include each currency with at least about 0.5% of US trade and a free official daily rate. There are 23 today.
+2. **Weight them by trade.** A currency's weight is its share of US imports plus exports of goods and services, leaving out oil, gold and military goods. The largest are the euro (22.6%), Mexican peso (15.3%), Canadian dollar (12.2%) and Chinese yuan (8.1%).
+3. **Combine the daily moves.** Each working day, multiply yesterday's index by the dollar's move against each currency, raised to the power of that currency's weight:
+
+   ```
+   index today = index yesterday × product of (rate today / rate yesterday) ^ weight
+   ```
+
+   Rates are foreign currency per dollar, so a higher index means a stronger dollar. It starts at 100 on 31 January 2011 and is not adjusted for inflation.
+4. **Update the weights each September,** using the previous year's trade. New weights apply only to later moves, so changing them never makes the index jump.
+
+**Example:** with weights of 50%, 30% and 20%, and dollar moves of +1%, −2% and 0%, the index goes from 100 to 100 × 1.01^0.5 × 0.98^0.3 × 1.00^0.2 = 99.89.
+
+The same sums show how much each currency added to the move, and what share of the basket the dollar rose against. The page also splits the move into risk-sensitive, safe-haven and managed currencies, and shows a second line weighted by capital flows instead of trade. The [spec](docs/index-spec.md) has the full rules.
+
+## Compared with the DXY and the Fed's indexes
+
+All four are weighted geometric averages. They differ mainly in which currencies they hold and how they weight them.
+
+| | This index | Fed broad | Fed advanced economies | DXY |
+|---|---|---|---|---|
+| Currencies | 23 | 26 | 7 | 6 |
+| Weights | US trade in goods and services | US trade in goods and services | The broad index's weights, for these 7 only | Based on 1973 trading partners |
+| Weights change | Every September | Every year | Every year | Fixed |
+| Euro's weight | 22.6% | 21.0% | About 43% | 57.6% |
+| Includes China and Mexico | Yes | Yes | No | No |
+| Updated | Every working day, once live | Daily values, published weekly | Daily values, published weekly | Continuously during trading |
+
+Change in the dollar to 18 December 2026:
+
+| | This index | Fed broad | Fed advanced economies | DXY (recreated) |
+|---|---:|---:|---:|---:|
+| 1 month | +2.4% | +2.2% | +2.0% | +2.3% |
+| 1 year | +5.3% | +4.9% | +7.1% | +7.8% |
+| 5 years | +9.1% | +8.7% | +10.0% | +10.6% |
+| Since 31 January 2011 | +39.5% | +40.3% | +38.1% | +36.4% |
+| Correlation with Fed broad, 21-day changes | 0.985 | – | 0.918 | 0.851 |
+
+- **Fed broad** is the closest relative and the official measure. We follow its approach to weights, so a close match shows this index was built correctly, not that it is better. This index passed all five of our [tracking tests](docs/index-spec.md#does-it-track-the-fed). It lacks six of the Fed's currencies, together about 5.5% of trade. Single-day moves match less well (correlation 0.69), probably because our rates are set in the European afternoon and the Fed's at noon in New York.
+- **Fed advanced economies** leaves out emerging markets, so it misses much of US trade.
+- **DXY** is the one markets quote and trade. It is mostly a measure of the dollar against the euro and other European currencies.
+
+**The DXY figures are our recreation, not ICE's official series.** They apply its published weights to ECB rates. Sharing our rates and their timing slightly flatters its match with this index.
+
+Sources: [ICE methodology](https://www.ice.com/publicdocs/data/ICE_FX_Indexes_Methodology.pdf), [Fed weights](https://www.federalreserve.gov/releases/h10/weights/), [Fed method](https://www.federalreserve.gov/econres/notes/feds-notes/revisions-to-the-federal-reserve-dollar-indexes-20190115.htm). Not affiliated with ICE.
+
+## Status
+
+The page is in `site/`. It is not live yet. To see it, open `site/index.html` in a browser.
+
+**An [earlier design](docs/archive/index-spec-v0.11.md) had two indices, Economic and Market, and both failed validation.** The Economic Index matched the Federal Reserve's broad dollar index at explaining US import prices and exports, but did not beat it. The Market Index was worse than the Fed's at tracking financial stress, volatility and credit spreads. For all of these uses, prefer the Fed's index. Their code and results are kept in `docs/archive/first-design.tar.gz` and `data/validation/`, not in the current project.
+
+## Use
+
+Needs Python 3.9 or later and nothing else.
+
+```sh
+python3 -m dollarindex fetch   # download new ECB and Taiwan rates, and the Fed's index
+python3 -m dollarindex inputs  # yearly: download trade and holdings data, rebuild data/inputs/
+python3 -m dollarindex groups  # yearly: put each currency in a group, using the VIX
+python3 -m dollarindex build   # write the page and its data to site/
+python3 -m dollarindex track   # test how closely the index follows the Fed's
+python3 -m dollarindex check   # verify what was built
+python3 -m unittest            # run the tests, offline
+```
+
+`build` stops if a published value would change and no source was revised that day. If the change is right, give the reason: `python3 -m dollarindex build "the reason"`. It goes in `site/data/revisions.csv`.
+
+`check` stops on any daily currency move over 10% that has no line in `data/reviewed-moves.csv`. Confirm the move against a second source, then add the line.
+
+`inputs` keeps its downloads in `data/raw/`, which is not committed. For a new year, delete that folder, add the new Treasury survey file to `SURVEYS` in `dollarindex/sources.py`, and run it again. Past weights may shift, because the sources revise their history. `regimes.csv` is updated by hand when the IMF publishes.
+
+## Files
+
+| Path | Contents |
+|---|---|
+| `dollarindex/calc.py` | Index, contributions and breadth |
+| `dollarindex/headline.py` | The dollar index: September reviews, trade weights, the capital-flow comparison and Fed tracking tests |
+| `dollarindex/groups.py` | Risk-sensitive, safe-haven and managed currencies |
+| `dollarindex/page.py` | The page's wording and figures, from the published files |
+| `dollarindex/page.html` | The page's layout |
+| `site/` | The finished page, and the files it offers for download |
+| `data/fed/` | The Fed's broad index, for comparison |
+| `dollarindex/taiwan.py` | Taiwan dollar download and parsing |
+| `dollarindex/ecb.py` | ECB download, parsing and comparison with stored rates |
+| `dollarindex/sources.py` | Trade and holdings files, turned into the tables in `data/inputs/` |
+| `dollarindex/weights.py` | Holdings by currency, and the rules for joining and leaving |
+| `dollarindex/fred.py` | Series from FRED, and weekly averages |
+| `data/validation/` | Fed tracking results (`tracking.csv`), and the first design's results |
+| `docs/archive/` | The first design: its spec, mockup, code and inputs |
+| `data/inputs/` | Trade and holdings by country, with the address and checksum of every file used; IMF exchange-rate regimes, entered by hand; the currency groups |
+| `data/ecb/` | ECB rates as published, and a log of any the ECB later changes |
+| `research/group_record.py` | How the dollar has moved against each group when markets were nervous |
+| `research/flow_choices.py` | How much the capital-flow line depends on choices about the data |
+| `data/taiwan/` | Taiwan dollar daily closes, and a log of any later changes |
+| `data/weights/fed-broad.csv` | Fed broad index weights, used for testing |
+
+## Sources
+
+Exchange rates: Source: ECB statistics. Dollar rates and indices are our own calculations. Taiwan dollar: Central Bank of the Republic of China (Taiwan). Trade: US Census Bureau and Bureau of Economic Analysis. Holdings and bank positions: US Treasury. Equity by nationality: Bertaut, Bressler and Curcuru, Federal Reserve Board. Test weights, test rates and the broad dollar index: Board of Governors of the Federal Reserve System, the rates and index via FRED. Exchange-rate regimes: IMF. VIX: Cboe, via FRED. The first design also used BIS turnover, and data from the Kansas City Fed, BLS, BEA, IMF and Moody's via FRED.

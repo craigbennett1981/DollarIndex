@@ -1,0 +1,185 @@
+"""The page's wording and numbers."""
+import contextlib
+import datetime
+import io
+import json
+import os
+import re
+import shutil
+import tempfile
+import unittest
+from math import fsum
+
+from dollarindex import __main__ as cli
+from dollarindex import VERSION, ecb, page
+
+
+class Headline(unittest.TestCase):
+    def test_12_each_case(self):
+        for change, breadth, period, head, below in (
+                (1.6, 88, "1M", "The dollar is up 1.6% over the past month", "The move is broad: it rose against 88% of the basket."),
+                (-1.6, 12, "1Y", "The dollar is down 1.6% over the past year", "The move is broad: it fell against 88% of the basket."),
+                (1.6, 58, "1M", "The dollar is up 1.6% over the past month", "The move is uneven: it rose against 58% of the basket."),
+                (1.6, 41, "5Y", "The dollar is up 1.6% over the past five years, driven by a few currencies", "It rose against only 41% of the basket."),
+                (-1.6, 59, "1M", "The dollar is down 1.6% over the past month, driven by a few currencies", "It fell against only 41% of the basket."),
+                (0.4, 60, "1M", "The dollar is little changed over the past month", "It is up 0.4%, and rose against 60% of the basket."),
+                (-0.02, 60, "1M", "The dollar is little changed over the past month", "It has moved less than 0.1%, and fell against 40% of the basket.")):
+            with self.subTest(change=change, breadth=breadth):
+                self.assertEqual(page.sentence(change, breadth, period), (head, below))
+
+    def test_limits_use_the_figures_as_shown(self):
+        head = lambda change, period="1M": page.sentence(change, 80, period)[0]
+        self.assertIn("little", head(0.449))
+        self.assertIn("up 0.5%", head(0.46))
+        self.assertIn("little", head(0.24, "1W"))
+        self.assertIn("up 0.3%", head(0.26, "1W"))
+        self.assertIn("broad: it rose against 67%", page.sentence(2, 66.6, "1M")[1])
+        self.assertIn("uneven: it rose against 66%", page.sentence(2, 66.4, "1M")[1])
+        self.assertIn("since January 2011", page.sentence(2, 80, "All", "2011-01-31")[0])
+
+
+class Pieces(unittest.TestCase):
+    def test_bars_combine_the_rest(self):
+        names = ["EUR", "MXN", "CAD", "CNY", "GBP", "JPY", "TWD", "CHF", "INR", "KRW"]
+        got = page.bars({c: v for c, v in zip(names, range(10, 0, -1))}, 55)
+        self.assertEqual(got["rows"][0], ["Euro", 10])
+        self.assertEqual(got["rows"][-1], ["2 others", 3])
+        self.assertEqual(fsum(v for _, v in got["rows"]), got["total"])
+
+    def test_the_fed_line_stops_and_the_comparison_uses_the_same_dates(self):
+        dates = [f"2026-01-{d:02d}" for d in range(1, 11)]
+        ours, flows = [100 + i for i in range(10)], [200 + i for i in range(10)]
+        fed = {d: 50 + i for i, d in enumerate(dates[:9])}
+        self.assertEqual(page.line(dates, ours, fed, 2, "1W")["fed"][-2:], [round(100 * (58 / 52 - 1), 2), None])
+        got = page.comparison(dates, ours, flows, fed)["1W"]
+        self.assertEqual((got["from"], got["to"]), ("2 Jan 2026", "9 Jan 2026"))
+        self.assertEqual((got["ours"], got["fed"]), (round(700 / 101, 2), round(700 / 51, 2)))
+
+    def test_template_and_values_must_match(self):
+        self.assertEqual(page.render("{{a}} {{b}} {{a}}", {"a": "{{b}}", "b": "2"}), "{{b}} 2 {{b}}")
+        for fields in ({"a": "1"}, {"a": "1", "b": "2", "c": "3"}):
+            with self.assertRaisesRegex(ValueError, "differ"):
+                page.render("{{a}}{{b}}", fields)
+
+    def test_long_lines_keep_both_ends(self):
+        self.assertEqual(page.thin(3, 14), [3, 4, 9, 14])
+
+
+def embedded(html):
+    return json.loads(re.search(r'id="data">(.*?)</script>', html, re.S).group(1))
+
+
+class Built(unittest.TestCase):
+    """The page built from today's published files, and from altered copies of them."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.files = {**cli.outputs(), "data/revisions.csv": cli.to_csv(cli.REVISIONS, [])}
+
+    def altered(self, **changes):
+        summary = json.loads(self.files["data/summary.json"])
+        for key, value in changes.items():
+            summary[key] = value
+        return {**self.files, "data/summary.json": json.dumps(summary)}
+
+    def test_every_figure_agrees_with_the_downloads(self):
+        summary, content = json.loads(self.files["data/summary.json"]), page.data(self.files)
+        for period, shown in content["periods"].items():
+            published = summary["series"]["dollar"]["periods"][period]["change"]
+            self.assertAlmostEqual(shown["line"]["ours"][-1], published, delta=0.0101)
+            self.assertAlmostEqual(shown["bars"]["total"], published, delta=0.0051)
+            self.assertAlmostEqual(fsum(v for _, v in shown["bars"]["rows"]), published, delta=0.06)
+            self.assertAlmostEqual(fsum(g["points"] for g in shown["groups"]), published, delta=0.001)
+        self.assertAlmostEqual(fsum(w[1] for w in content["weights"]), 100, delta=1)
+        self.assertAlmostEqual(fsum(w[2] for w in content["weights"]), 100, delta=1)
+
+    def test_shown_without_javascript(self):
+        html = page.build(self.files)
+        still = html[:html.index("<script")]
+        change = page.signed(json.loads(self.files["data/summary.json"])["series"]["dollar"]["periods"]["1M"]["change"])
+        for text in ("(beta)</title>", "This index is experimental", f"<dd>{change}%</dd>", "need JavaScript"):
+            self.assertIn(text, still)
+        self.assertLess(still.index("This index is experimental"), still.index("<h1"))
+        self.assertLess(len(html.encode()), 300_000)
+        self.assertEqual(re.findall(r'<(?:script|img|iframe)[^>]*src=|<link[^>]*href="http|@import|url\(', html), [])
+
+    def test_local_links_are_published(self):
+        links = set(re.findall(r'href="([^"#:]+)"', page.build(self.files)))
+        self.assertEqual(links, {n for n in self.files})
+
+    def test_normal_day_has_no_notices(self):
+        self.assertEqual(page.build(self.files).count('<p class="warn"'), 2)  # beta, and the hidden late one
+
+    def test_weights_overdue(self):
+        self.assertIn("trade weights are not ready yet", page.build(self.altered(weights_overdue=True)))
+
+    def test_revisions_are_mentioned_for_a_month(self):
+        end = datetime.date.fromisoformat(json.loads(self.files["data/summary.json"])["data_date"])
+        for age, want in ((0, True), (30, True), (31, False)):
+            found = (end - datetime.timedelta(days=age)).isoformat()
+            log = cli.to_csv(cli.REVISIONS, [[found, "dollar", "2015-01-02", "2015-01-05", 2, "2015-01-02", 1, 2, "A <b> reason"]])
+            html = page.build({**self.files, "data/revisions.csv": log})
+            self.assertEqual("A &lt;b&gt; reason. <a" in html, want, age)
+
+    def test_without_the_fed(self):
+        table = page.rows(self.files["data/series.csv"])
+        columns = [c for c in table[0] if c != "fed_broad"]
+        files = {**self.files, "data/series.csv": cli.to_csv(columns, [[r[c] for c in columns] for r in table])}
+        html, content = page.build(files), page.data(files)
+        self.assertIn("Fed&#x27;s index is not available today", html)
+        self.assertIsNone(content["fed_to"])
+        self.assertTrue(all(p["compare"] is None and not any(p["line"]["fed"]) for p in content["periods"].values()))
+
+    def test_the_claim_follows_the_results(self):
+        self.assertIn("passed all five", page.tested(self.files["data/tracking.csv"])[1])
+        failed = self.files["data/tracking.csv"].replace("True", "False", 1)
+        head, below = page.tested(failed)
+        self.assertIn("does not track", head)
+        self.assertIn("missed 1 of the five tests set in advance: correlation of 5-day changes.", below)
+
+    def test_the_version_is_the_spec_s(self):
+        self.assertIn(f"Status: draft v{VERSION},", cli.read(os.path.join(cli.ROOT, "docs", "index-spec.md")))
+
+    def test_mismatched_files_are_refused(self):
+        with self.assertRaisesRegex(ValueError, "different dates"):
+            page.data(self.altered(data_date="2026-01-01"))
+
+
+class Revisions(unittest.TestCase):
+    HEAD = "date,dollar,dollar_managed,fed_broad\n"
+
+    def test_what_counts(self):
+        old = self.HEAD + "2026-01-01,100,100,100\n2026-01-02,101,,99\n2026-01-05,102,100,98\n"
+        new = self.HEAD + "2026-01-01,100.0001,100,90\n2026-01-02,101.5,,91\n2026-01-05,103,100,92\n2026-01-06,9,9,9\n"
+        # Rounding, new days and the Fed's own revisions do not count.
+        self.assertEqual(cli.find_revisions(old, new), [["dollar", "2026-01-02", "2026-01-05", 2, "2026-01-05", "102", "103"]])
+        self.assertEqual(cli.find_revisions(new, old)[0][:4], ["dollar", "2026-01-02", "2026-01-06", 3])
+
+    def test_a_change_needs_a_reason_and_is_logged_once(self):
+        old, today = cli.ROOT, "2026-12-28"
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stderr(io.StringIO()):
+            shutil.copytree(cli.path(), os.path.join(folder, "data"), ignore=shutil.ignore_patterns("raw"))
+            try:
+                cli.ROOT = folder
+                cli.build(today=today)
+                rates = cli.path("ecb", "eurofxref-hist.csv")
+                text = cli.read(rates)
+                line = next(x for x in text.splitlines() if x.startswith("2020-06-01,"))
+                usd = line.split(",")[1]
+                ecb.write_atomic(rates, text.replace(line, line.replace(usd, str(float(usd) * 1.01), 1)))
+                with self.assertRaisesRegex(ValueError, "no source was revised"):
+                    cli.build(today=today)
+                self.assertEqual(cli.table(cli.published("data/revisions.csv")), [])
+                cli.save_revisions(cli.path("ecb", "revisions.csv"), today, [["2020-06-01", "USD", usd, "x"]])
+                cli.build(today=today)
+                cli.build(today=today)
+                log = cli.table(cli.published("data/revisions.csv"))
+                self.assertEqual({(r["first_date"], r["last_date"], r["reason"]) for r in log},
+                                 {("2020-06-01", "2020-06-01", "The ECB revised a past rate")})
+                cli.check()
+            finally:
+                cli.ROOT = old
+
+
+if __name__ == "__main__":
+    unittest.main()
