@@ -271,6 +271,54 @@ In this table, opposite moves are counted on all days, however small the change.
 
 For the first 60 working days after launch, record when each day's value appears and the latest date the Fed has published at that moment. **Pass:** ours is published the same day at least 95% of the time **(proposed)**, and its data is newer than the Fed's on more than half of those days.
 
+### Does it get there sooner?
+
+**Question:** on the afternoon we publish our value for a day, how well does it predict the Fed's value for that same day, which the Fed has not yet published?
+
+These rules were fixed on 2026-12-28, before the first run.
+
+**What was public.** The Fed publishes each week's daily values on Monday at 4:15 p.m. in New York, or on the next business day after a holiday [36]. `data/fed/h10-first-prints.csv` holds the real date of each of the 415 releases since the new index began in February 2019, and the values each one printed. We publish at about 16:37 Central European Time, so a release counts only from the next day. On a Tuesday, the Fed's latest value is usually two working days old. On a Monday, it is six.
+
+**The forecast.** The Fed's last public value, plus our index's change from that day to today. Nothing is fitted. There is one forecast per ECB working day, for the same day only.
+
+**What it is compared with:**
+
+- *No change:* the Fed's last public value.
+- *Scaled DXY:* the DXY recreated from the same ECB rates, multiplied by the slope of the Fed's 5-day changes on the DXY's. The slope uses only days up to the Fed's last public value, from 31 January 2011. Scaling makes the DXY a stronger rival than it is on its own, because it moves more than the Fed's index. The unscaled DXY is reported but not judged.
+
+**Error** is the root mean square of the actual change minus the forecast, in log points times 100. The lower bound is the 5th percentile of 2,000 redrawn samples, made from runs of four consecutive releases.
+
+| Measure | History | Since launch |
+|---|---:|---:|
+| Error below no change | At least 50% | At least 40% |
+| The same, lower bound | At least 40% | At least 25% |
+| Error below scaled DXY | At least 20% | At least 10% |
+| The same, lower bound | At least 10% | At least 0% |
+| Weekdays on which our error is smaller than both | All 5 | At least 4 of 5 |
+| Right direction, when the Fed's change is 0.5 or more | At least 90% | At least 85% |
+
+**History test.** All ECB working days that also have a Fed value, from 6 February 2019 to 18 December 2026. It uses the index exactly as published in commit `e2b273a`: spec v1.6, with 23 currencies and **without Vietnam**. A later version of the index is not substituted, whatever the result. All six marks must be met twice: with the Fed's values as they stand today, and as first printed. The second includes the Fed's later-corrected misprints and yearly revisions, which nobody could have known about.
+
+**Confirmation since launch.** The history test cannot settle the question alone, for two reasons:
+
+- We had already seen this data. Our 5-day changes were known to have a correlation of 0.937 with the Fed's, so a pass on history is likely.
+- The history uses today's revised trade figures, not those known at the time.
+
+So the test is repeated on the first 26 Fed releases that cover days from 28 December 2026, read from this repository's git history: what we published, when, and what the Fed had published by then. The index is whatever was live each day, including any new currencies. No result is given before all 26 are in, around the end of June 2027. Its marks are looser because the sample is smaller.
+
+**Could the test pass, and could it fail?** Checked first, with 300 made-up histories each, using our real index and gaps of the size [already measured](#does-it-track-the-fed). No Fed values were used.
+
+| If the Fed's index really | History passes | 26 releases pass |
+|---|---:|---:|
+| follows ours, with gaps as measured | 100% | 91% |
+| follows ours, with gaps 1.5 times as large | 79% | 65% |
+| follows a scaled DXY | 0% | 0% |
+| moves on its own | 0% | 0% |
+
+**What a pass would mean.** That our page gives a good early estimate of a number the Fed publishes days later. It would not mean the index is better than the Fed's, or that it forecasts the dollar: anyone with the same rates and similar weights could do it.
+
+Run `python3 research/sooner.py simulate`, `history` or `live`.
+
 ### Does it explain?
 
 - Contributions add up exactly to the move shown, for every period.
@@ -567,3 +615,4 @@ Read on 2026-12-28 unless noted. Numbers match v0.11, so some are skipped.
 - **[33]** Central Bank of the Republic of China (Taiwan), closing rate of the New Taiwan dollar against the US dollar in the interbank market, from Taipei Forex Inc. Dataset page and licence: <https://data.gov.tw/en/datasets/7232>. Daily file: <https://cpx.cbc.gov.tw/api/OpenData/FTDOpenData_Day>
 - **[34]** US Census Bureau and BEA, *U.S. International Trade in Goods and Services, Annual Revision*, June 2026: <https://bea.gov/news/2026/us-international-trade-goods-and-services-annual-revision>. The date is from a search summary
 - **[35]** BIS, *Does the financial channel of exchange rates offset the trade channel?*, Quarterly Review, December 2016: <https://www.bis.org/publ/qtrpdf/r_qt1612i.htm>. Read as a search summary only
+- **[36]** Federal Reserve, H.10 release dates and past releases: <https://www.federalreserve.gov/releases/h10/default.htm>
