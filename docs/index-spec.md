@@ -46,7 +46,8 @@ Every index line equals 100 on 31 January 2011. Higher means a stronger dollar. 
 
 1. The unit is the currency, not the country. Euro area members are combined from the date each joined.
 2. A currency joins when its trade share is at least 0.5% at two consecutive yearly reviews, and leaves when it is below 0.4% at two consecutive reviews. The gap prevents churn. The first review, in 2010, decides alone.
-3. It needs a daily rate from an approved source: the ECB [25], or for the Taiwan dollar, Taiwan's central bank [33]. Shares for rule 2 are measured among currencies that pass this rule.
+3. It needs a daily rate from an approved source: the ECB [25]; for the Taiwan dollar, Taiwan's central bank [33]; or for the Vietnamese dong, Norway's central bank [36]. Shares for rule 2 are measured among currencies that pass this rule at the review being made, for both of the years compared.
+   A currency whose approved rate starts after 2011 can first join at the first review by which that rate exists. For the dong, whose rate starts on 4 January 2021, that is the September 2021 review.
 4. Places that use the dollar have no exchange rate to measure and are left out.
 
 **Members today: 23.** These are the weights the September 2026 review gives, from 2025 trade:
@@ -266,6 +267,17 @@ The third measure counts only days when the Fed's 21-day change was 0.5 or more.
 | 250 days | 0.997 | 2% | 0.33 |
 
 In this table, opposite moves are counted on all days, however small the change. So these tests are checks for mistakes and drift, not evidence that the index is better. Daily changes have no pass mark, because the two indices read the market hours apart. Rerun the tests at every yearly review.
+
+### Adding Vietnam
+
+Craig decided on 2026-12-28 to add the Vietnamese dong from the September 2021 review, using the Norwegian central bank's rate. **These rules were written before the index was rebuilt or any Fed test was run with Vietnam in it.** They were written after comparing the rate with Poland's (see below) and after a rough estimate that past values would move by at most about 0.25%.
+
+1. All five Fed tracking tests above must still pass, with the same pass marks, over the whole period from 31 January 2011.
+2. No published value dated before 1 September 2021 may change, beyond rounding of 0.0001.
+3. No published headline value may change by more than 0.5%.
+4. The rate must agree with the National Bank of Poland's weekly dong rate [37], converted to dollars, to within 0.5% on average and 1.5% at most, on days both exist. **This was already known to hold:** 0.10% on average and 0.51% at most over 310 days.
+
+If any fails, Vietnam is not added, and the result is reported here. These tests check for mistakes. They cannot show that adding Vietnam makes the index better.
 
 ### Is it fresher?
 
