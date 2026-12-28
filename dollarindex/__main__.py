@@ -423,7 +423,7 @@ def build(reason=None, today=None):
                              'and no source was revised today; if that is right, run: build "the reason"')
         rows += [[today, *r, reason] for r in revised]
     files["data/revisions.csv"] = to_csv(REVISIONS, rows)
-    files["index.html"] = page.build(files)
+    files["index.html"], files[page.EMBED] = page.build(files), page.embed(files)
     files.update(page.for_crawlers(files))
     for moment in page.data(files)["moments"]:
         if not moment["text"]:
@@ -443,7 +443,7 @@ def check():
                          + "; ".join(f"{d} {c} {m:+.1f}%" for d, c, m in jumps))
     built = outputs()
     built["data/revisions.csv"] = read(published("data/revisions.csv"))
-    built["index.html"] = page.build(built)
+    built["index.html"], built[page.EMBED] = page.build(built), page.embed(built)
     built.update(page.for_crawlers(built))
     for name, text in built.items():
         if read(published(name)) != text:

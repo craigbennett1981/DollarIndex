@@ -1,3 +1,3 @@
 """A daily index of US dollar strength. Design: docs/index-spec.md."""
 NAME = "Open Dollar Index"  # the index's public name
-VERSION = "1.16"  # the version of the spec this code follows
+VERSION = "1.17"  # the version of the spec this code follows

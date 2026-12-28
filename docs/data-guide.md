@@ -37,6 +37,7 @@ Web pages on other sites can read the files directly too.
 | How much each currency counts | [`weights.csv`](#weightscsv) |
 | What has been revised | [`revisions.csv`](#revisionscsv) |
 | How well the index follows the Fed's | [`tracking.csv` and `sooner.csv`](#trackingcsv-and-soonercsv) |
+| A ready-made chart for your website | [Copy the code](https://opendollarindex.com/#embed) from the page |
 | A line on a TradingView chart | [`open-dollar-index.pine`](#tradingview) |
 
 ## Read this first

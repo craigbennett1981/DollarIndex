@@ -12,6 +12,7 @@ from bisect import bisect_right
 from html import escape
 from math import fsum
 
+from . import NAME
 from .calc import period_starts
 from .canada import CURRENCIES as BANK_QUOTES
 from .countries import NAMES
@@ -29,6 +30,7 @@ LITTLE, LITTLE_WEEK = 0.5, 0.3
 BROAD, HALF = 67, 50
 REPO = "https://github.com/craigbennett1981/DollarIndex"
 ADDRESS = "https://opendollarindex.com/"  # the page itself
+EMBED = "embed.html"  # the small chart other websites show; sites rely on this address and its options, so keep both working
 PICTURE = "share.png"  # shown with shared links; 1200 by 630, drawn from docs/share-picture.html
 DXY_CHART = "https://www.tradingview.com/symbols/TVC-DXY/"
 DXY = {"EUR": 57.6, "JPY": 13.6, "GBP": 11.9, "CAD": 9.1, "SEK": 4.2, "CHF": 3.6}  # ICE's fixed weights, in %
@@ -507,13 +509,32 @@ def build(files):
             "sources": "".join(f"<tr><td>{escape(what)}</td><td>{where}</td><td>{escape(covers)}</td></tr>"
                                for what, where, covers in sources(summary, content["fed_to"])),
             "dxy_example": escape(example), "dxy_rows": compared, "dxy_chart": DXY_CHART, "dxy_rules": LINKS["ice"][1],
-            "files": link("files"), "claim": escape(told[0]), "tests": escape(told[1]),
+            "files": link("files"), "embed_code": escape(embed_code()), "claim": escape(told[0]), "tests": escape(told[1]),
             "split_tests": escape(split_tested(files["data/tracking.csv"])),
             "sooner": escape(early[0]), "sooner_misses": escape(early[1]), "sooner_bars": early[2], "repo": REPO, "shown_at": SHOWN_AT,
             "revisions": "Revisions" if revisions else "Revisions (none so far)",
             "stats": "".join(f'<div class="{c}"><dt>{t}</dt><dd>{v}</dd></div>' for c, v, t in boxes),
             "notices": "".join(f'<p class="warn">{escape(text)}</p>' for text in said),
             "data": json.dumps(content, separators=(",", ":")).replace("<", "\\u003c")})
+
+
+def embed_code():
+    """What another website pastes in to show the small chart, with the choices the page starts on."""
+    return (f'<iframe src="{ADDRESS}{EMBED}#period={DEFAULT}&theme=light" title="{NAME} (beta): US dollar chart" '
+            'width="100%" height="460" style="border:0;max-width:640px" loading="lazy"></iframe>')
+
+
+def embed(files):
+    """The small chart that other websites can show, with the same figures and words as the page."""
+    content = data(files)
+    shown = {k: {"head": p["head"], "below": re.sub("</?b>", "", p["below"]), "from": p["from"],
+                 "dates": p["line"]["dates"], "ours": p["line"]["ours"]} for k, p in content["periods"].items()}
+    drawn = {"address": ADDRESS, "date": content["date"], "late_after": LATE_AFTER, "default": DEFAULT, "periods": shown}
+    with open(os.path.join(os.path.dirname(__file__), "embed.html"), encoding="utf-8") as file:
+        return render(file.read(), {
+            "name": escape(NAME), "address": ADDRESS, "head": escape(shown[DEFAULT]["head"]), "below": shown[DEFAULT]["below"],
+            "day": day(content["date"]), "licences": REPO + "/blob/main/docs/data-guide.md#reusing-the-data",
+            "data": json.dumps(drawn, separators=(",", ":")).replace("<", "\\u003c")})
 
 
 def for_crawlers(files):

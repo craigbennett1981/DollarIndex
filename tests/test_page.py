@@ -8,6 +8,7 @@ import re
 import shutil
 import tempfile
 import unittest
+from html import escape as html_escape
 from math import fsum
 from unittest import mock
 from xml.etree import ElementTree
@@ -174,7 +175,7 @@ class Built(unittest.TestCase):
         body = html[html.index("<header"):html.index('type="application/json"')]
         parts = re.findall(r"<(?:header|section)\b.*?</(?:header|section)>", body, re.S)
         folded = re.findall(r'<details class="fold".*?</details>', body, re.S)
-        self.assertEqual((len(parts), len(folded)), (10, 5))
+        self.assertEqual((len(parts), len(folded)), (10, 6))
         for part in parts + folded:
             self.assertRegex(part, "Source")
         self.assertEqual(body.count('href="#sources"'), 13)
@@ -386,6 +387,41 @@ class Built(unittest.TestCase):
         self.assertEqual(head[:8], b"\x89PNG\r\n\x1a\n")
         self.assertEqual((int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")), (1200, 630))
         self.assertLess(size, 300_000)
+
+    def test_the_small_chart_agrees_with_the_page(self):
+        content, summary = page.data(self.files), json.loads(self.files["data/summary.json"])
+        html = page.embed(self.files)
+        shown = embedded(html)
+        self.assertEqual(list(shown["periods"]), list(page.PERIODS))
+        for period, small in shown["periods"].items():
+            main = content["periods"][period]
+            self.assertEqual((small["head"], small["from"], small["dates"], small["ours"]),
+                             (main["head"], main["from"], main["line"]["dates"], main["line"]["ours"]))
+            self.assertEqual(page.bold(small["below"]), main["below"])
+            self.assertAlmostEqual(small["ours"][-1], summary["series"]["dollar"]["periods"][period]["change"], delta=0.0051)
+        self.assertEqual(shown["date"], summary["data_date"])
+        self.assertLess(len(html.encode()), 60_000)
+
+    def test_the_small_chart_says_what_it_is_without_a_script(self):
+        still = page.embed(self.files).split("<script")[0]
+        month = page.data(self.files)["periods"]["1M"]
+        for text in (NAME, ">Beta</a>", month["head"], "Data to " + page.day(page.data(self.files)["date"]), "not for decisions",
+                     "Source: our calculation", f'href="{page.ADDRESS}"', "data-guide.md#reusing-the-data"):
+            self.assertIn(text, still)
+        for link in re.findall("<a [^>]*>", still):
+            self.assertIn('target="_blank" rel="nofollow noopener"', link)
+        self.assertEqual(re.findall(r'<(?:script|img|iframe)[^>]*src=|<link[^>]*href="http|@import|url\(|localStorage|cookie|fetch\(', page.embed(self.files)), [])
+
+    def test_the_code_for_other_websites(self):
+        html = page.build(self.files)
+        code = page.embed_code()
+        self.assertIn(html_escape(code) + "</textarea>", html)
+        self.assertIn(f'src="{page.ADDRESS}embed.html#period={page.DEFAULT}&theme=light"', code)
+        self.assertIn(f"{NAME} (beta)", code)
+        self.assertIn(code + "\n", cli.read(os.path.join(cli.ROOT, "README.md")))
+        chooser = re.search(r'<select id="ep">(.*?)</select>', html)[1]
+        self.assertEqual(re.findall('value="([^"]+)"', chooser), list(page.PERIODS))
+        self.assertIn(f'value="{page.DEFAULT}" selected', chooser)
 
     def test_the_sitemap_follows_the_data(self):
         found = page.for_crawlers(self.altered(data_date="2026-01-02"))

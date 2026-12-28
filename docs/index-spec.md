@@ -1,6 +1,6 @@
 # Open Dollar Index specification
 
-Status: draft v1.16, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
+Status: draft v1.17, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
 
 ## Purpose
 
@@ -686,6 +686,8 @@ If any of these fails, do not publish it on TradingView until the cause is known
 
 If any of these fails, fix it and run them all again before publishing. Only Chromium is available for these checks, so passing does not show that the chart looks the same in Safari or Firefox.
 
+**Results, 2026-12-28: pass.** The figures are checked by the tests. The code was copied with the page's own button and shown on a page at another address, in 100 layouts: 75 with a light device, and the 25 that follow the device again with a dark one. The chart was never under 152 pixels high, and the lowest text contrast was 5.7 to 1. With the longest headline the rules can write and the late notice together, which the rules above did not ask for, it still fits at 280 pixels. The address was simulated, because the chart is not live yet; check it once on the real address after publishing.
+
 ### Rules for any future "better than the Fed" claim
 
 1. Fix the target, sample, method and pass mark before looking at results.
@@ -868,6 +870,18 @@ TradingView cannot read our files. Its own route for outside data, Pine Seeds, h
 - **On TradingView, a public script may not link to or mention another website** [45], so the script holds no address. A public script can be edited or deleted for only 15 minutes, so publish it privately first [46]. Update it after each September review.
 - It is checked by [these rules](#does-the-tradingview-indicator-work-out-the-same-index).
 
+### Chart for other websites
+
+`build` writes `site/embed.html`, a small chart that other sites can show in a frame. The page gives the code to paste, under "Put this chart on your website".
+
+- **It is drawn from the same figures and words as the page,** and updates with it. It shows our line only; the Fed's is left to the page, to keep it small.
+- **It carries its own labels,** because we don't control the page around it: the name, "Beta", the headline, the date of the data, "Experimental, not official and not for decisions", its sources, and a link to their licences in the [data guide](data-guide.md#reusing-the-data). After more than five days without data it says so.
+- **The site's owner chooses the period and the colours** (light, dark, or the reader's device). They go after the `#` in the address, so every site shares one copy of the file. Anything unknown gives a month and light.
+- **Its address and options must keep working.** Other sites will hold them for years. Add options; never rename or remove them, and keep it readable at 460 pixels high.
+- **It sets no cookie and stores nothing.** Readers' browsers do ask GitHub, our host, for the file, and the page tells site owners so.
+- **Its links are marked `nofollow`.** Google counts some links in widgets spread across sites as spam [47]. The chart is there to be useful and to bring readers, not to raise our search ranking. The chart's own file asks not to be listed in search results.
+- It is checked by [these rules](#does-the-small-chart-work-on-other-peoples-sites).
+
 ### Publishing checks
 
 Do not deploy unless:
@@ -918,6 +932,7 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 | Folded: before the Fed | Do we get there sooner? | How close our figure came to the Fed's for the same day, against assuming no change; the worst miss; that this is past data and the check since launch is still running; that the index tested used ECB rates and did not include Vietnam; and that the check since launch uses the new rates. The scaled DXY is only in the linked results. Update this section when the check since launch ends, whatever its result |
 | Folded: where value is made | Would counting trade differently change the answer? | A one-off note on the [study](#what-if-trade-were-counted-where-value-is-made): the largest changes in weight, and the dollar's change both ways. Its figures are dated and fixed, so they are not updated each day |
 | Data and method | How is it made? | Links to the method, test results, code, data files, their guide and revisions |
+| Folded: chart for other websites | Can I use this on my site? | A choice of period and colours, the code to copy, and the chart as it will look. See [Chart for other websites](#chart-for-other-websites) |
 | Folded: sources | Where do the figures come from? | One table: what each source is used for, a link to it, and the dates it covers |
 
 **The daily figures come first, and studies and method notes are folded (Craig, 2026-12-28).** Each folded part shows its question and a one-line answer, and opens on the same page. They are folded rather than moved to a second page so that links already shared, such as `#dxy`, `#value` and `#sooner`, keep working: a link to a folded part opens it. Folded text needs no JavaScript to open. New studies go here, not among the daily figures. The one-line answers follow the same rules on claims as the rest of the page.
@@ -1082,6 +1097,7 @@ Decided on 2026-12-28:
 - One trade-weighted headline index. The Market Index and the gap are dropped, and capital flows become a comparison.
 - Judge it on tracking the Fed, freshness and explanation.
 - Explain the data files in a guide, and offer a TradingView indicator that applies our weights to TradingView's rates.
+- Offer a small chart for other websites (Craig, 2026-12-28).
 - Publish on a public GitHub Pages site, updated daily by a GitHub Action, labelled beta.
 - Add Vietnam from the September 2021 review, using Norges Bank's rate.
 - Switch to the Bank of Canada's rates from May 2017, after a [study](#would-new-york-rates-match-daily-moves-better).
@@ -1156,3 +1172,4 @@ Read on 2026-12-28 unless noted. Numbers match v0.11, so some are skipped.
 - **[44]** TradingView, Pine Script limits: <https://www.tradingview.com/pine-script-docs/writing/limitations/>
 - **[45]** TradingView, script publishing rules: <https://www.tradingview.com/support/solutions/43000590599-script-publishing-rules/>
 - **[46]** TradingView, publishing scripts: <https://www.tradingview.com/pine-script-docs/writing/publishing/>
+- **[47]** Google, spam policies for web search, link spam: <https://developers.google.com/search/docs/essentials/spam-policies>

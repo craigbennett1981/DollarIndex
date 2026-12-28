@@ -61,6 +61,16 @@ The page is live at <https://opendollarindex.com/> and updates every working day
 
 The [guide to the data files](docs/data-guide.md) explains every file and column, how to load them, the credit to give, and how to draw the index on a TradingView chart.
 
+## Putting the chart on your website
+
+Paste this where you want it. It updates itself, and is free to use, including commercially.
+
+```html
+<iframe src="https://opendollarindex.com/embed.html#period=1M&theme=light" title="Open Dollar Index (beta): US dollar chart" width="100%" height="460" style="border:0;max-width:640px" loading="lazy"></iframe>
+```
+
+`period` can be `1W`, `1M`, `1Y`, `5Y` or `All`, and `theme` can be `light`, `dark` or `auto`, which follows the reader's device. The [page](https://opendollarindex.com/#embed) shows how each looks.
+
 ## Use
 
 Needs Python 3.9 or later and nothing else.
@@ -91,6 +101,7 @@ python3 -m unittest            # run the tests, offline
 | `dollarindex/economies.py` | Advanced and emerging economies, and their tests against the Fed's two indexes |
 | `dollarindex/page.py` | The page's wording and figures, from the published files |
 | `dollarindex/page.html` | The page's layout |
+| `dollarindex/embed.html` | The layout of the small chart for other websites |
 | `site/` | The finished page, and the files it offers for download |
 | `docs/data-guide.md` | For people who want to use the data: every file and column, and the terms |
 | `dollarindex/tradingview.py` | Writes the TradingView indicator, `site/data/open-dollar-index.pine`, with the current weights |
