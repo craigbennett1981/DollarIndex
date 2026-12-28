@@ -529,6 +529,47 @@ On 24 December 2026 the shares were 31% for the week, 63% for the month and 72% 
 
 Run `python3 research/move_size.py` to repeat the check.
 
+### Does the split into advanced and emerging economies match the Fed's?
+
+**Question:** the Fed publishes its broad index in two parts, for advanced foreign economies (`DTWEXAFEGS`) and emerging market economies (`DTWEXEMEGS`). If ours is split the same way, does each part follow the Fed's, and does the split show correctly which side moved more?
+
+**These rules were fixed on 2026-12-28, before our two parts were compared with the Fed's.** Two things had been seen: how the Fed's advanced index changed over four periods, which is in the README, and the checks below, which use none of the Fed's index values.
+
+**The split.** It follows the Fed's list, so that it can be tested against the Fed's own figures.
+
+- **Advanced:** euro, Canadian dollar, yen, pound, Swiss franc, Australian dollar and Swedish krona, as in the Fed's index [2]; and the Danish krone, which the Fed leaves out. The IMF counts Denmark as advanced [41].
+- **Emerging:** every other member. The Fed leaves out the Polish zloty, Turkish lira and South African rand; the IMF does not count any of the three as advanced [41].
+- The Fed gives no rule for its list, and the IMF's differs: it counts Korea, Taiwan, Singapore, Hong Kong and Israel as advanced. The page must say that we follow the Fed.
+- Within each part, weights are the headline's, rescaled to 100%. Members, reviews and rates do not change, and the headline does not change.
+
+**What must hold,** on days both exist from 31 January 2011, measured as in the [tracking tests](#does-it-track-the-fed):
+
+| Measure | Advanced | Emerging |
+|---|---:|---:|
+| Correlation of 5-day changes | At least 0.90 | At least 0.90 |
+| Correlation of 21-day changes | At least 0.98 | At least 0.98 |
+| Opposite 21-day changes, when the Fed's is 0.5 or more | At most 2% | At most 2% |
+| Average 250-day difference | At most 0.75 | At most 1.25 |
+| Largest 250-day difference | At most 2.5 | At most 4.0 |
+
+And one for the split itself: over 21 days, when the Fed's two parts differ by 0.5 or more, ours name the wrong one as the larger rise on **at most 3%** of days.
+
+If any fails, the split does not go on the page, and the result is reported here.
+
+**Why some marks are looser than the headline's.** Each part is about half the index, so the same fault counts for about twice as much. The Fed's five currencies that we lack are 2.2% of the whole, but 4.5% to 7% of the Fed's emerging index. They include the Argentine peso, which has lost most of its value.
+
+**Could the test pass, and could it fail?** Checked first against stand-ins for the Fed's two indices: its published weights, on the currencies we have, with our rates.
+
+| Our split | Result against the stand-ins |
+|---|---|
+| As above | Meets every mark; the wrong part is named on 0% of days |
+| As above, with the ECB's early rates throughout | Meets every mark; 0.1% |
+| Mexico, or the euro, on the wrong side | Fails most marks; 31% and 16% |
+| Canada, or China, on the wrong side | Fails at least two; 10% and 9% |
+| The IMF's list instead of the Fed's | **Meets every mark;** 2% |
+
+So the test catches a large currency on the wrong side, but cannot tell the Fed's list from the IMF's. A pass shows that the split is built correctly. It does not show that this is the best way to divide the currencies.
+
 ### Does it explain?
 
 - Contributions add up exactly to the move shown, for every period.
@@ -926,3 +967,4 @@ Read on 2026-12-28 unless noted. Numbers match v0.11, so some are skipped.
 - **[38]** National Bank of Poland, table B, weekly: <https://api.nbp.pl/en.html>. Used once, to check [37]
 - **[39]** Bank of Canada, daily exchange rates, method and currency list: <https://www.bankofcanada.ca/rates/exchange/background-information-on-foreign-exchange-rates/>; terms of use: <https://www.bankofcanada.ca/terms/>. Data: <https://www.bankofcanada.ca/valet/docs>
 - **[40]** OECD, *Trade in Value Added*, 2026 edition, principal indicators (levels), dataflow `DSD_TIVA_MAINLV@DF_MAINLV` version 1.2: <https://www.oecd.org/en/tiva.html>. Reuse is free, commercial use included, with credit in the OECD's format, and anyone reusing work made from it must be asked to do the same: <https://www.oecd.org/en/about/terms-conditions.html>, read on 2026-12-28
+- **[41]** IMF, *World Economic Outlook* database appendix, October 2026, "Classification of Economies": <https://data.imf.org/-/media/iData/External-Storage/Documents/C4182C5C54794FC48892DE8F6C74FF82/en/October-2026-WEO-Database-Appendix.pdf>. Read as extracted text on 2026-12-28
