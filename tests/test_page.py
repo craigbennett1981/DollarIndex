@@ -132,11 +132,11 @@ class Built(unittest.TestCase):
         html = page.build(self.files)
         still = html[:html.index("<script")]
         change = page.signed(json.loads(self.files["data/summary.json"])["series"]["dollar"]["periods"]["1M"]["change"])
-        for text in ("(beta)</title>", "This index is experimental", f"<dd>{change}%</dd>", "need JavaScript"):
+        for text in (" (beta): daily", "This index is experimental", f"<dd>{change}%</dd>", "need JavaScript"):
             self.assertIn(text, still)
         self.assertLess(still.index("This index is experimental"), still.index("<h1"))
         self.assertLess(len(html.encode()), 300_000)
-        self.assertEqual(re.findall(r'<(?:script|img|iframe)[^>]*src=|<link[^>]*href="http|@import|url\(', html), [])
+        self.assertEqual(re.findall(r'<(?:script|img|iframe)[^>]*src=|<link(?! rel="canonical")[^>]*href="http|@import|url\(', html), [])
 
     def test_local_links_are_published(self):
         html = page.build(self.files)
@@ -206,12 +206,24 @@ class Built(unittest.TestCase):
 
     def test_the_name_is_the_same_everywhere(self):
         html = page.build(self.files)
-        for text in (f"<title>{NAME} (beta)</title>", f'og:title" content="{NAME} (beta)"', f'<p class="name">{NAME}</p>'):
+        for text in (f"<title>{NAME} (beta): ", f'og:title" content="{NAME} (beta): ', f'<p class="name">{NAME}</p>'):
             self.assertIn(text, html)
         self.assertNotIn("Dollar index", html)  # the name used before
         self.assertEqual(json.loads(self.files["data/summary.json"])["name"], NAME)
         for name, title in (("README.md", f"# {NAME} (beta)"), ("docs/index-spec.md", f"# {NAME} specification")):
             self.assertEqual(cli.read(os.path.join(cli.ROOT, *name.split("/"))).splitlines()[0], title)
+
+    def test_what_search_engines_read(self):
+        html, summary = page.build(self.files), json.loads(self.files["data/summary.json"])
+        title, about = (re.search(p, html)[1] for p in ("<title>(.*?)</title>", 'name="description" content="(.*?)"'))
+        self.assertLessEqual(len(title), 65)
+        self.assertLessEqual(len(about), 160)
+        self.assertEqual(html.count(f'<link rel="canonical" href="{page.ADDRESS}">'), 1)
+        site, dataset = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html)[1])["@graph"]
+        self.assertEqual((site["name"], dataset["dateModified"]), (NAME, summary["data_date"]))
+        self.assertIn("beta", dataset["name"])
+        self.assertIn("not official", dataset["description"])
+        self.assertIn(f"against {len(page.data(self.files)['weights'])} currencies, weighted by trade</p>", html)
 
     def test_mismatched_files_are_refused(self):
         with self.assertRaisesRegex(ValueError, "different dates"):

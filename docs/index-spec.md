@@ -684,7 +684,7 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 
 | Section | Question it answers | Content |
 |---|---|---|
-| Name | What is this? | The index's name, as plain text in the first line |
+| Name | What is this? | The index's name, and one line: the US dollar against 24 currencies, weighted by trade |
 | Beta notice | How far can I trust this? | See [Beta label](#beta-label) |
 | Headline | What happened? | A sentence written from the data, the data date, the index level, and changes over a month, a week and a year. The daily change comes last and smaller |
 | Controls | | Period: 1W, 1M, 1Y, 5Y, All. **1M is the default.** Periods follow the calendar and start from the last rate on or before that date. The controls stay in view and drive every section below |
@@ -705,11 +705,20 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 
 The Fed's index is published later than ours. Draw it only as far as it goes, and compare changes only up to its last date.
 
+### Search engines and link previews
+
+- **Title:** "Open Dollar Index (beta): daily trade-weighted US dollar index", at most 65 characters. **Description:** what the index is, at most 160 characters. It stays the same from day to day; link previews show the day's headline instead.
+- The page names its own address as the main one (`rel="canonical"`), so copies do not compete with it.
+- Structured data (schema.org) describes the site and its dataset: name, dates covered, date of the last figures, version and the beta warning. It says nothing the page does not.
+- The names OpenDollar and Open USD belong to stablecoins. The page and the structured data say that the index has no connection to any stablecoin or other crypto token.
+- The rules on claims apply here too: always beta, never better than the Fed's, never official.
+- There is no sitemap or `robots.txt`. The site is one page, and search engines read `robots.txt` only at the root of `craigbennett1981.github.io`, which this repository does not control.
+
 ### Beta label
 
 While the page is in beta:
 
-- The title is the index's name with "(beta)" after it, and a notice sits above the headline, before any figure. It says the index is experimental, follows the Fed's method closely but is not official, should not be used for decisions, and may have past values changed. It links to the test results.
+- The title has "(beta)" straight after the index's name, and a notice sits above the headline, before any figure. It says the index is experimental, follows the Fed's method closely but is not official, should not be used for decisions, and may have past values changed. It links to the test results.
 - A "Beta" tag stays in the controls bar and links back to the notice.
 - The notice is in the HTML, so it shows without JavaScript.
 - A visitor can dismiss it, and any other notice at the top of the page (Craig, 2026-12-28; this replaces the rule that it could not be dismissed). The browser remembers each dismissed notice by its own words, so a new or changed one still appears. The "Beta" tag stays, and brings the beta notice back.

@@ -23,6 +23,7 @@ OVER = {"1W": "over the past week", "1M": "over the past month", "1Y": "over the
 LITTLE, LITTLE_WEEK = 0.5, 0.3
 BROAD, HALF = 67, 50
 REPO = "https://github.com/craigbennett1981/DollarIndex"
+ADDRESS = "https://craigbennett1981.github.io/DollarIndex/"  # the page itself
 SHOWN_AT = REPO + "/blob/main/site/"  # GitHub shows the data files as tables or text, with a download button
 LINKS = {  # where each source is published: key: (name, address)
     "bank": ("Bank of Canada", "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"),
@@ -259,6 +260,18 @@ def signed(value, digits=1):
     return ("" if not float(size) else "+" if value > 0 else "\u2212") + size
 
 
+def described(summary, about):
+    """What the page holds, in the form search engines read (schema.org). Only facts the page also shows."""
+    return {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebSite", "name": summary["name"], "url": ADDRESS},
+        {"@type": "Dataset", "name": f"{summary['name']} (beta)", "url": ADDRESS, "sameAs": REPO,
+         "description": f"{about} {summary['note']} It is not connected to any stablecoin or other crypto token.",
+         "keywords": ["US dollar index", "trade-weighted dollar", "dollar strength", "exchange rates"],
+         "variableMeasured": f"Strength of the US dollar, {day(summary['base_date'])} = 100",
+         "temporalCoverage": f"{summary['base_date']}/{summary['data_date']}", "dateModified": summary["data_date"],
+         "version": summary["version"], "isAccessibleForFree": True}]}
+
+
 def build(files):
     """The finished page, from the published files: {name in site/: text}."""
     content, summary = data(files), json.loads(files["data/summary.json"])
@@ -269,11 +282,17 @@ def build(files):
              ("day", change("1D", 2), "Day")]
     shown, told = content["periods"][DEFAULT], tested(files["data/tracking.csv"])
     revisions, early = rows(files["data/revisions.csv"]), sooner(files["data/sooner.csv"])
+    count = len(content["weights"])
+    about = (f"A free index of US dollar strength against {count} currencies, weighted by trade. "
+             "Updated every working day, with what moved the dollar.")
     said = notices(summary, revisions, content["fed_to"])
     with open(os.path.join(os.path.dirname(__file__), "page.html"), encoding="utf-8") as file:
         return render(file.read(), {
             "head": escape(shown["head"]), "below": escape(shown["below"]), "date": day(summary["data_date"], True),
             "day": day(summary["data_date"]), "source": escape(summary["source"]), "version": escape(summary["version"]), "name": escape(summary["name"]),
+            "title": escape(f"{summary['name']} (beta): daily trade-weighted US dollar index"), "about": escape(about),
+            "address": ADDRESS, "count": str(count),
+            "described": json.dumps(described(summary, about), separators=(",", ":")).replace("<", "\\u003c"),
             "sources": "".join(f"<tr><td>{escape(what)}</td><td>{where}</td><td>{escape(covers)}</td></tr>"
                                for what, where, covers in sources(summary, content["fed_to"])),
             "files": link("files"), "claim": escape(told[0]), "tests": escape(told[1]),
