@@ -371,6 +371,59 @@ So the test is repeated on the first 26 Fed releases that cover days from 28 Dec
 
 Run `python3 research/sooner.py simulate`, `history` or `live`.
 
+### Would New York rates match daily moves better?
+
+**Question:** does our index follow the Fed's *daily* moves better if its rates are read during the New York day? The Fed reads its rates at noon in New York. The ECB's are set about four hours earlier, and the daily correlation is only 0.69.
+
+This is a study. It changes nothing that is published. These rules were fixed on 2026-12-28, before any index using the new rates was compared with the Fed's. Only their dates, currencies and gaps from the ECB's rates had been looked at.
+
+**The rates.** The Bank of Canada publishes one rate per currency each Canadian working day by 16:30 in New York [39]. Each is the average of quotes taken every minute from 8:00 to 16:00, leaving out the highest and lowest 2.5%. They are in Canadian dollars per unit, so each is divided into the Bank's US dollar rate.
+
+- **Period:** 1 May 2017, when this method became the only one, to 18 December 2026.
+- **Currencies it lacks keep their present source:** the dong, shekel, Philippine peso and Danish krone throughout; the baht and ringgit from January 2020 to April 2026; the zloty before May 2026. So does the rupiah, which the Bank prints to only two figures (0.000078). A move uses the Bank's rates only when it has both of them, so a change of source is never counted as a move.
+
+**A fair comparison.** Both versions use the same days, members and weights: only days on which the ECB, the Bank and the Fed all have a value. Changes run from one such day to the next.
+
+| Measure | Mark |
+|---|---:|
+| **Daily moves** | |
+| Correlation with the Fed's daily changes | At least 0.85 |
+| Gain over the ECB version | At least 0.10 |
+| The same, lower bound | At least 0.05 |
+| Error in daily changes, against the ECB version | At least 25% lower |
+| The same, lower bound | At least 15% lower |
+| Opposite direction, when the Fed's daily change is 0.25 or more | At most 10% |
+| Years in which the daily correlation is higher, 2017 to 2026 | All |
+| **Longer moves** | |
+| Correlation of 5-day and of 21-day changes | No lower than the ECB version |
+| The five [tracking tests](#does-it-track-the-fed), over this period | All pass |
+| **For switching only** | |
+| Error in 21-day changes, against the ECB version | At least 10% lower |
+| The same, lower bound | Above 0% |
+
+Error is the root mean square difference from the Fed's change. Lower bounds are the 5th percentile of 2,000 redrawn samples, made from runs of 21 days (42 for the 21-day error), with both versions redrawn together.
+
+**What each outcome means:**
+
+- **Any daily or longer mark missed:** leave the index as it is.
+- **Those all met, but not the last two:** the rates are worth a second, daily figure, but not a switch, because the page leads with the one-month change.
+- **All met:** the rates are good enough to switch to. That is not yet a reason to switch. Costs the test does not measure can still argue for the second figure or for no change: publishing at about 22:30 Central European Time instead of about 16:30, a history that starts in 2017, Canadian holidays, and rules already fixed around ECB rates.
+
+Reported but not judged: the same comparison with only the currencies the Bank has quoted throughout; with the Fed's own weights; and the error in predicting the Fed's unpublished value for the same day, by the rules [above](#does-it-get-there-sooner).
+
+**Could the test pass, and could it fail?** Checked first, with 300 made-up histories each. All give the ECB version the daily correlation of 0.69 already measured.
+
+| If really | Switch | Second figure | Leave |
+|---|---:|---:|---:|
+| the hour explains all of the gap | 100% | 0% | 0% |
+| the same, with busier New York afternoons | 100% | 0% | 0% |
+| the hour explains about half of the gap | 0% | 0% | 100% |
+| the Bank's rates are as far from noon as the ECB's | 0% | 0% | 100% |
+
+An all-day average is smoother than a noon rate, which alone keeps the daily correlation to about 0.95 at best.
+
+Run `python3 research/new_york.py simulate` or `compare`.
+
 ### Does it explain?
 
 - Contributions add up exactly to the move shown, for every period.
@@ -676,3 +729,4 @@ Read on 2026-12-28 unless noted. Numbers match v0.11, so some are skipped.
 - **[36]** Federal Reserve, H.10 release dates and past releases: <https://www.federalreserve.gov/releases/h10/default.htm>
 - **[37]** Norges Bank, exchange rates: <https://www.norges-bank.no/en/topics/statistics/exchange_rates/?id=VND>. Dong quoted from 4 January 2021: <https://norges-bank.no/en/topics/Statistics/open-data/News-about-api/2021/vietnamese-dong>. Licence: <https://data.norge.no/en/datasets/273857c0-f11a-3a03-9f5a-c0a752997f79>. The address of the data is in `dollarindex/norway.py`; the latest date on 2026-12-28 was 2026-12-23
 - **[38]** National Bank of Poland, table B, weekly: <https://api.nbp.pl/en.html>. Used once, to check [37]
+- **[39]** Bank of Canada, daily exchange rates, method and currency list: <https://www.bankofcanada.ca/rates/exchange/background-information-on-foreign-exchange-rates/>; terms of use: <https://www.bankofcanada.ca/terms/>. Used only in a study
