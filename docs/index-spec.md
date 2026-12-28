@@ -523,6 +523,35 @@ This is compared with gross trade between the two countries *in the same edition
 
 The headline's own average gap from the Fed is 0.22, so a gap under 0.5 is little more than the difference between two ways of building the same index. Points moved are half the sum of the absolute differences in weight. Neither way of counting is more correct, and no result here can show that one measures the dollar better.
 
+**Result, run on 2026-12-28: a one-off note, not a line.** The data is newer than expected: the OECD's 2026 edition [40] covers 83 economies up to 2024, including every one of ours, so today's ratios are one year old.
+
+| Rule for a line | Result | Met? |
+|---|---:|---|
+| Average gap at least 0.5, or largest at least 2.0 | 0.28 and 0.93 | **No** |
+| Check version differs from the main one by less than half the average gap (0.14) | 0.16 | **No** |
+| Ratios one year old misplace less than half the points moved (2.8) | 0.5 | Yes |
+| Ratios for at least 95% of the index | 100% | Yes |
+
+The mark for a note is met: 5.5 points of weight move at the September 2026 review, and Mexico moves by 2.5.
+
+| Currency | Headline | Counted where value is made | Difference |
+|---|---:|---:|---:|
+| Mexican peso | 14.7% | 12.2% | −2.5 |
+| Vietnamese dong | 3.4% | 2.4% | −1.0 |
+| Canadian dollar | 11.8% | 10.9% | −0.9 |
+| Singapore dollar | 2.2% | 1.5% | −0.7 |
+| Japanese yen | 5.0% | 5.7% | +0.7 |
+| Chinese yuan | 7.8% | 9.4% | +1.5 |
+
+- **The weights change; the index hardly does.** Since January 2011 the dollar is up 40.3% on this version and 39.1% on the headline. Over one year it is 5.2% against 5.4%, and over five years 10.3% against 9.3%. The two lines were never more than 1.3% apart.
+- **The shift for Mexico is old and steady,** between 2.3 and 3.2 points at every review. China's gap has grown, from 0.1 points in 2010 to about 2 points in the 2021 to 2025 reviews.
+- **The check version is less certain than it looks.** The OECD's own gross trade shares differ from ours by 8.5 points before any value is moved. Part of that is the year (2024 against 2025), and part is how the OECD makes countries' figures agree. That may explain much of the check's extra difference.
+- **It does not follow the Fed more closely.** It passes the five tests, but its average 250-day difference is 0.42 against the headline's 0.22. That is expected, because the Fed counts gross trade.
+- **Limits.** Gold and military goods stay in the ratios. The figures are the OECD's estimates from national accounts, not direct counts.
+- The guide to the OECD's measures could not be opened. That the activity codes mean the industry adding the value was inferred from the figures themselves.
+
+Run `python3 research/value_added.py compare` to repeat these figures.
+
 ## Lessons from the first design
 
 Full results are in [v0.11](archive/index-spec-v0.11.md#economic-index-result) and in `economic.csv` and `market.csv` in `data/validation/`.
@@ -818,3 +847,4 @@ Read on 2026-12-28 unless noted. Numbers match v0.11, so some are skipped.
 - **[37]** Norges Bank, exchange rates: <https://www.norges-bank.no/en/topics/statistics/exchange_rates/?id=VND>. Dong quoted from 4 January 2021: <https://norges-bank.no/en/topics/Statistics/open-data/News-about-api/2021/vietnamese-dong>. Licence: <https://data.norge.no/en/datasets/273857c0-f11a-3a03-9f5a-c0a752997f79>. The address of the data is in `dollarindex/norway.py`; the latest date on 2026-12-28 was 2026-12-23
 - **[38]** National Bank of Poland, table B, weekly: <https://api.nbp.pl/en.html>. Used once, to check [37]
 - **[39]** Bank of Canada, daily exchange rates, method and currency list: <https://www.bankofcanada.ca/rates/exchange/background-information-on-foreign-exchange-rates/>; terms of use: <https://www.bankofcanada.ca/terms/>. Data: <https://www.bankofcanada.ca/valet/docs>
+- **[40]** OECD, *Trade in Value Added*, 2026 edition, principal indicators (levels), dataflow `DSD_TIVA_MAINLV@DF_MAINLV` version 1.2: <https://www.oecd.org/en/tiva.html>. Reuse terms not yet confirmed: the OECD's terms page could not be read in full
