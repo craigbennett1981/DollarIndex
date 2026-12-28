@@ -719,6 +719,19 @@ If any of these fails, fix it and run them all again before publishing. Only Chr
 
 **Results, 2026-12-28: pass.** The figures are checked by the tests. The code was copied with the page's own button and shown on a page at another address, in 100 layouts: 75 with a light device, and the 25 that follow the device again with a dark one. The chart was never under 152 pixels high, and the lowest text contrast was 5.7 to 1. With the longest headline the rules can write and the late notice together, which the rules above did not ask for, it still fits at 280 pixels. The address was simulated, because the chart is not live yet; check it once on the real address after publishing.
 
+#### With a site owner's own dates
+
+Craig asked on 2026-12-28 for the chart to take a range of dates as well. These rules were written that day, before the code.
+
+1. **The same answer as the page.** For 300 pairs of dates drawn at random with a fixed seed, and 50 more that end on the latest day, the headline, the sentence below it, the dates used and every point of the line are exactly those the main page gives for the same dates.
+2. **Dates it cannot use,** such as one before 2011, one in the future or a pair in the wrong order, and daily figures that fail to load: the chart says so and shows the past month, whose headline names it. It is never blank.
+3. **Rules 2 and 3 above hold** for a range of days, of months, of years, and one that runs to the latest day, at the same widths, in light and dark. "Nothing but itself" becomes nothing but our own files.
+4. **It stays light.** A chart with a set period loads nothing more than before. One with its own dates loads under 80 KB more, as sent.
+5. **Without an end date it keeps updating:** when a day is added to the data, it ends on that day.
+6. Every code that works without dates still works, and shows the same.
+
+If any fails, the page does not offer dates for the chart.
+
 ### Rules for any future "better than the Fed" claim
 
 1. Fix the target, sample, method and pass mark before looking at results.
