@@ -23,7 +23,7 @@ OVER = {"1W": "over the past week", "1M": "over the past month", "1Y": "over the
 LITTLE, LITTLE_WEEK = 0.5, 0.3
 BROAD, HALF = 67, 50
 REPO = "https://github.com/craigbennett1981/DollarIndex"
-ADDRESS = "https://craigbennett1981.github.io/DollarIndex/"  # the page itself
+ADDRESS = "https://opendollarindex.com/"  # the page itself
 SHOWN_AT = REPO + "/blob/main/site/"  # GitHub shows the data files as tables or text, with a download button
 LINKS = {  # where each source is published: key: (name, address)
     "bank": ("Bank of Canada", "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"),

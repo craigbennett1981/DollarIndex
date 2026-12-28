@@ -605,7 +605,7 @@ These use 300 simulated runs for each monthly or quarterly test, and 80 for each
 
 ### Where and how
 
-The page is a static site on GitHub Pages, built from the public `DollarIndex` repository [23]. There is no server, database, login, cookie or analytics. The visitor's browser remembers which notices were dismissed; nothing is sent anywhere. The default address is `craigbennett1981.github.io/DollarIndex`, which shows the account name; a custom domain would avoid that.
+The page is a static site on GitHub Pages, built from the public `DollarIndex` repository [23]. There is no server, database, login, cookie or analytics. The visitor's browser remembers which notices were dismissed; nothing is sent anywhere. The address is `https://opendollarindex.com/`, set as the custom domain in the repository's Pages settings. The old one, `craigbennett1981.github.io/DollarIndex`, redirects to it.
 
 Everything in the repository is public once pushed, including this spec. API keys go in GitHub Actions secrets, never in files.
 
@@ -712,7 +712,7 @@ The Fed's index is published later than ours. Draw it only as far as it goes, an
 - Structured data (schema.org) describes the site and its dataset: name, dates covered, date of the last figures, version and the beta warning. It says nothing the page does not.
 - The names OpenDollar and Open USD belong to stablecoins. The page and the structured data say that the index has no connection to any stablecoin or other crypto token.
 - The rules on claims apply here too: always beta, never better than the Fed's, never official.
-- There is no sitemap or `robots.txt`. The site is one page, and search engines read `robots.txt` only at the root of `craigbennett1981.github.io`, which this repository does not control.
+- There is no sitemap or `robots.txt`. The site is one page with nothing to hide from search engines, so neither would add anything.
 
 ### Beta label
 
@@ -795,7 +795,7 @@ Decided on 2026-12-28:
 - Publish on a public GitHub Pages site, updated daily by a GitHub Action, labelled beta.
 - Add Vietnam from the September 2021 review, using Norges Bank's rate.
 - Switch to the Bank of Canada's rates from May 2017, after a [study](#would-new-york-rates-match-daily-moves-better).
-- Name it the Open Dollar Index. The name changes only what people read: the repository, web address, Python package, data files and series names (`dollar`) keep theirs, so links and the daily update still work. Records from before 2026-12-28 call it the "dollar index".
+- Name it the Open Dollar Index. The name changes only what people read: the repository, Python package, data files and series names (`dollar`) keep theirs, so links and the daily update still work. Records from before 2026-12-28 call it the "dollar index".
 - Credit each data source. Do not seek the ECB's confirmation before launch.
 
 | # | Decision | Draft position |
@@ -807,7 +807,7 @@ Decided on 2026-12-28:
 | 5 | Keep a safe-haven group that is usually only the yen | Yes, and name the currency |
 | 6 | Headline thresholds | 0.5% (0.3% for a week); 67% and 50% |
 | 7 | When the beta label comes off | Six months after launch, if the freshness test passes |
-| 8 | Public web address | Undecided; the default address shows the account name |
+| 8 | Public web address | `opendollarindex.com`; decided by Craig, 2026-12-28 |
 
 ## Build order
 

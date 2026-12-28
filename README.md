@@ -55,7 +55,7 @@ Sources: [ICE methodology](https://www.ice.com/publicdocs/data/ICE_FX_Indexes_Me
 
 ## Status
 
-The page is live at <https://craigbennett1981.github.io/DollarIndex/> and updates every working day. It is built in `site/`.
+The page is live at <https://opendollarindex.com/> and updates every working day. It is built in `site/`.
 
 **An [earlier design](docs/archive/index-spec-v0.11.md) had two indices, Economic and Market, and both failed validation.** The Economic Index matched the Federal Reserve's broad dollar index at explaining US import prices and exports, but did not beat it. The Market Index was worse than the Fed's at tracking financial stress, volatility and credit spreads. For all of these uses, prefer the Fed's index. Their code and results are kept in `docs/archive/first-design.tar.gz` and `data/validation/`, not in the current project.
 
