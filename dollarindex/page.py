@@ -23,6 +23,24 @@ OVER = {"1W": "over the past week", "1M": "over the past month", "1Y": "over the
 LITTLE, LITTLE_WEEK = 0.5, 0.3
 BROAD, HALF = 67, 50
 REPO = "https://github.com/craigbennett1981/DollarIndex"
+SITE = "https://craigbennett1981.github.io/DollarIndex/"
+LINKS = {  # where each source is published: key: (name, address)
+    "ecb": ("European Central Bank", "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"),
+    "taiwan": ("Central Bank of the Republic of China (Taiwan)", "https://data.gov.tw/en/datasets/7232"),
+    "fed": ("Federal Reserve Board, via FRED", "https://fred.stlouisfed.org/series/DTWEXBGS"),
+    "imports": ("US Census Bureau: imports", "https://www.census.gov/foreign-trade/statistics/product/enduse/imports/enduse_imports.xlsx"),
+    "exports": ("US Census Bureau: exports", "https://www.census.gov/foreign-trade/statistics/product/enduse/exports/enduse_exports.xlsx"),
+    "services": ("US Bureau of Economic Analysis, table 2.2", "https://apps.bea.gov/international/bp_web/tables/CSVNEW/IntlServ_T2.2_TotalServ.csv"),
+    "held_abroad": ("US Treasury: US holdings of foreign securities", "https://home.treasury.gov/data/treasury-international-capital-tic-system/tic-forms-instructions/us-claims-on-foreigners-from-holdings-of-foreign-securities"),
+    "held_here": ("foreign holdings of US securities", "https://home.treasury.gov/data/treasury-international-capital-tic-system/us-liabilities-to-foreigners-from-holdings-of-us-securities"),
+    "bank_claims": ("bank claims", "https://home.treasury.gov/data/treasury-international-capital-tic-system/help-files/us-financial-firms-claims-on-foreign-residents/"),
+    "bank_debts": ("bank liabilities", "https://home.treasury.gov/data/treasury-international-capital-tic-system-home-page/tic-forms-instructions/us-financial-firms-liabilities-to-foreign-residents"),
+    "equity": ("Bertaut, Bressler and Curcuru, Federal Reserve Board", "https://www.federalreserve.gov/econres/notes/feds-notes/globalization-and-the-geography-of-capital-flows-20190906.html"),
+    "imf": ("IMF, Annual Report on Exchange Arrangements and Exchange Restrictions", "https://www.imf.org/en/publications/annual-report-on-exchange-arrangements-and-exchange-restrictions/issues/2024/12/19/annual-report-on-exchange-arrangements-and-exchange-restrictions-2023-541890"),
+    "vix": ("Cboe VIX, via FRED", "https://fred.stlouisfed.org/series/VIXCLS"),
+    "files": ("Every trade and holdings file used, with its address and checksum", REPO + "/blob/main/data/inputs/files.csv"),
+}
+IMF_LINKED = 2023  # the report the IMF link above goes to
 LATE_AFTER = 5  # days without new data before the page says so
 REVISED_FOR = 30  # days a revision is mentioned at the top of the page
 SHOWN = 8  # contributions listed before the rest are combined
@@ -134,10 +152,37 @@ def notices(summary, revisions, has_fed):
     recent = [r for r in revisions if datetime.date.fromisoformat(r["found"]) >= today - datetime.timedelta(days=REVISED_FOR)]
     if recent:
         out.append((f"Some past values were revised on {day(recent[-1]['found'])}: {recent[-1]['reason'].rstrip('.')}.",
-                    ("data/revisions.csv", "See what changed")))
+                    (SITE + "data/revisions.csv", "See what changed")))
     if not has_fed:
         out.append(("The Fed's index is not available today, so the page shows ours without it.", None))
     return out
+
+
+def link(key):
+    name, address = LINKS[key]
+    return f'<a href="{escape(address)}">{escape(name)}</a>'
+
+
+def sources(summary, fed_to):
+    """Where every figure on the page comes from: [(figures, source as HTML, what it covers)]."""
+    review, to = summary["currency_groups"]["review"], day(summary["data_date"])
+    trade, flows = summary["missing"]["year"], summary["capital_flows"]["holdings_year"]
+    imf = summary["currency_groups"]["imf_report"]
+    if imf != IMF_LINKED:
+        raise ValueError(f"the groups use the IMF's {imf} report; update its link in page.py")
+    return [
+        ("Exchange rates", link("ecb"), f"Daily, to {to}"),
+        ("Taiwan dollar rate", link("taiwan"), f"Daily, to {to}, or the last one before it"),
+        ("Fed's broad index, and our test results against it", link("fed"),
+         f"Daily, to {fed_to}" if fed_to else "Not available today"),
+        ("Trade in goods, without oil, gold and military goods", f"{link('imports')}; {link('exports')} (Excel files)", str(trade)),
+        ("Trade in services", link("services") + " (CSV file)", str(trade)),
+        ("Capital-flow weights: securities and bank positions",
+         "; ".join(link(k) for k in ("held_abroad", "held_here", "bank_claims", "bank_debts")), f"End of {flows}"),
+        ("Capital-flow weights: shares by company nationality", link("equity") + " (the authors' estimates)", f"End of {flows}"),
+        ("Currency groups: which currencies are managed", link("imf"), f"{imf} report, the newest we hold"),
+        ("Currency groups: links with nervous markets", link("vix"), f"Ten years to July {review}"),
+    ]
 
 
 def data(files):
@@ -171,8 +216,10 @@ def data(files):
         "periods": periods, "review": groups["review"],
         "moved": [{"name": NAMES[m["currency"]], "from": m["from"], "to": m["to"]} for m in groups["moved"]],
         "weights": [[NAMES[c], round(float(r["weight_percent"]), 1),
-                     round(float(now["dollar_capital_flows"].get(c, {"weight_percent": 0})["weight_percent"]), 1), r["group"]]
+                     round(float(now["dollar_capital_flows"].get(c, {"weight_percent": 0})["weight_percent"]), 1), r["group"],
+                     round(float(r["trade_usd_millions"]) / 1000, 1)]
                     for c, r in sorted(now["dollar"].items(), key=lambda p: -float(p[1]["weight_percent"]))],
+        "trade": round(fsum(float(r["trade_usd_millions"]) for r in now["dollar"].values()) / 1000, 1),
         "flows": summary["capital_flows"], "missing": summary["missing"]}
 
 
@@ -190,12 +237,16 @@ def build(files):
              ("", change("1M"), "Month"), ("", change("1W"), "Week"), ("", change("1Y"), "Year"),
              ("day", change("1D", 2), "Day, a European afternoon reading")]
     shown, told = content["periods"][DEFAULT], tested(files["data/tracking.csv"])
-    said = notices(summary, rows(files["data/revisions.csv"]), content["fed_to"])
+    revisions = rows(files["data/revisions.csv"])
+    said = notices(summary, revisions, content["fed_to"])
     with open(os.path.join(os.path.dirname(__file__), "page.html"), encoding="utf-8") as file:
         return render(file.read(), {
             "head": escape(shown["head"]), "below": escape(shown["below"]), "date": day(summary["data_date"], True),
             "day": day(summary["data_date"]), "source": escape(summary["source"]), "version": escape(summary["version"]),
-            "claim": escape(told[0]), "tests": escape(told[1]), "repo": REPO,
+            "sources": "".join(f"<tr><td>{escape(what)}</td><td>{where}</td><td>{escape(covers)}</td></tr>"
+                               for what, where, covers in sources(summary, content["fed_to"])),
+            "files": link("files"), "claim": escape(told[0]), "tests": escape(told[1]), "repo": REPO, "site": SITE,
+            "revisions": "CSV" if revisions else "CSV, none so far",
             "stats": "".join(f'<div class="{c}"><dt>{t}</dt><dd>{v}</dd></div>' for c, v, t in boxes),
             "notices": "".join(f'<p class="warn">{escape(text)}' + (f' <a href="{link[0]}">{link[1]}</a>' if link else "") + "</p>"
                                for text, link in said),

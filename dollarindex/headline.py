@@ -33,12 +33,17 @@ def traded(inputs, year, country):
             + services.get("imports", 0) + services.get("exports", 0))
 
 
-def trade_shares(inputs, year, review):
-    """Each currency's share of trade in `year`, among currencies with an approved daily rate."""
+def trade_amounts(inputs, year, review):
+    """Trade in `year` by currency, in millions of dollars, for currencies with an approved daily rate."""
     totals = {}
     for country in {**EURO, **OWN}:
         add(totals, currency(country, review), traded(inputs, year, country))
-    return normalise(totals)
+    return totals
+
+
+def trade_shares(inputs, year, review):
+    """Each currency's share of that trade."""
+    return normalise(trade_amounts(inputs, year, review))
 
 
 def missing(inputs):

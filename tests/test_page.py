@@ -93,6 +93,41 @@ class Built(unittest.TestCase):
         self.assertAlmostEqual(fsum(w[1] for w in content["weights"]), 100, delta=1)
         self.assertAlmostEqual(fsum(w[2] for w in content["weights"]), 100, delta=1)
 
+    def test_trade_in_dollars_matches_the_weights_and_the_trade_tables(self):
+        content, inputs = page.data(self.files), cli.load_inputs()
+        year = content["review"] - 1
+        shown = {w[0]: w for w in content["weights"]}
+        self.assertAlmostEqual(fsum(w[4] for w in content["weights"]), content["trade"], delta=1.2)
+        for name, weight, _, _, amount in content["weights"]:
+            self.assertAlmostEqual(100 * amount / content["trade"], weight, delta=0.06, msg=name)
+        goods, services = inputs["goods"][year, "mexico"], inputs["services"][year, "mexico"]
+        by_hand = (goods["imports"] - goods["imports_excluded"] + goods["exports"] - goods["exports_excluded"]
+                   + services["imports"] + services["exports"])
+        self.assertAlmostEqual(shown["Mexican peso"][4], by_hand / 1000, delta=0.051)
+
+    def test_every_section_with_figures_names_its_source(self):
+        html = page.build(self.files)
+        body = html[html.index("<header"):html.index('type="application/json"')]
+        parts = re.findall(r"<(?:header|section)\b.*?</(?:header|section)>", body, re.S)
+        self.assertEqual(len(parts), 8)
+        for part in parts:
+            self.assertRegex(part, "Source")
+        self.assertEqual(body.count('href="#sources"'), 8)
+
+    def test_every_source_is_linked(self):
+        summary = json.loads(self.files["data/summary.json"])
+        listed = " ".join(where for _, where, _ in page.sources(summary, "18 Dec 2026"))
+        for key, (_, address) in page.LINKS.items():
+            if key != "files":
+                self.assertIn(f'href="{address}"', listed)
+        self.assertIn(f"{page.LINKS['files'][1]}\"", page.build(self.files))
+
+    def test_a_new_imf_report_needs_a_new_link(self):
+        summary = json.loads(self.files["data/summary.json"])
+        summary["currency_groups"]["imf_report"] += 1
+        with self.assertRaisesRegex(ValueError, "update its link"):
+            page.sources(summary, None)
+
     def test_shown_without_javascript(self):
         html = page.build(self.files)
         still = html[:html.index("<script")]
@@ -104,8 +139,14 @@ class Built(unittest.TestCase):
         self.assertEqual(re.findall(r'<(?:script|img|iframe)[^>]*src=|<link[^>]*href="http|@import|url\(', html), [])
 
     def test_local_links_are_published(self):
-        links = set(re.findall(r'href="([^"#:]+)"', page.build(self.files)))
-        self.assertEqual(links, {n for n in self.files})
+        html = page.build(self.files)
+        self.assertEqual(re.findall(r'href="([^"#:]+)"', html), [])  # full addresses, so a saved copy works too
+        self.assertEqual(set(re.findall(f'href="{page.SITE}([^"]+)"', html)), set(self.files))
+
+    def test_an_empty_revisions_file_is_labelled(self):
+        self.assertIn("Revisions (CSV, none so far)", page.build(self.files))
+        log = cli.to_csv(cli.REVISIONS, [["2020-01-02", "dollar", "2015-01-02", "2015-01-05", 2, "2015-01-02", 1, 2, "x"]])
+        self.assertIn("Revisions (CSV)", page.build({**self.files, "data/revisions.csv": log}))
 
     def test_normal_day_has_no_notices(self):
         self.assertEqual(page.build(self.files).count('<p class="warn"'), 2)  # beta, and the hidden late one

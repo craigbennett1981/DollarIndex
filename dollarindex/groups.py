@@ -17,14 +17,19 @@ UNCLASSIFIED = {"TWD"}  # Taiwan is not an IMF member, so the IMF's reports do n
 YEARS, LIMIT, FEWEST = 10, 2.0, 100
 
 
-def regimes_known(rows, review):
-    """{currency: regime} from the newest IMF report published by 31 July of the review year.
+def edition_known(rows, review):
+    """The newest IMF report published by 31 July of the review year.
 
     The first report we hold came out on 8 October 2010, after the first review but before the
     index's first day, so the 2010 review uses it.
     """
     known = [r for r in rows if r["published"] <= f"{review}-07-31"]
-    newest = max(int(r["edition"]) for r in known) if known else min(int(r["edition"]) for r in rows)
+    return max(int(r["edition"]) for r in known) if known else min(int(r["edition"]) for r in rows)
+
+
+def regimes_known(rows, review):
+    """{currency: regime} from that report."""
+    newest = edition_known(rows, review)
     return {r["currency"]: r["regime"] for r in rows if int(r["edition"]) == newest}
 
 

@@ -261,11 +261,13 @@ def outputs():
         summaries[name], added[name] = summarise(rates, schedule, contributions, levels[name])
     stored, today = groups.by_review(table(path("inputs", "groups.csv"))), rates.dates[-1]
     section, lines = summarise_groups(rates, schedules["dollar"], stored)
+    section["imf_report"] = groups.edition_known(table(path("inputs", "regimes.csv")), section["review"])
     levels.update(lines)
     fed = load_fed()
     if rates.dates[0] in fed:
         levels["fed_broad"] = [100 * fed[d] / fed[rates.dates[0]] if d in fed else None for d in rates.dates]
     flows, review = schedules["dollar_capital_flows"], headline.last_flow_review(held)
+    trade = {d: headline.trade_amounts(held, int(d[:4]) - 1, int(d[:4])) for d in schedules["dollar"].starts}
     summary = {
         "status": "beta",
         "version": VERSION,
@@ -288,8 +290,9 @@ def outputs():
     return {
         "data/series.csv": to_csv(["date", *levels],
                              [(d, *("" if v is None else f"{v:.4f}" for v in row)) for d, row in zip(rates.dates, zip(*levels.values()))]),
-        "data/weights.csv": to_csv(["series", "effective", "currency", "weight_percent", "group"],
-                              [(n, d, c, f"{100 * w:.4f}", stored[int(d[:4])][c] if n == "dollar" else "") for n, s in schedules.items()
+        "data/weights.csv": to_csv(["series", "effective", "currency", "weight_percent", "group", "trade_usd_millions"],
+                              [(n, d, c, f"{100 * w:.4f}", *((stored[int(d[:4])][c], f"{trade[d][c]:.1f}") if n == "dollar" else ("", "")))
+                               for n, s in schedules.items()
                                for d, ws in s.steps for c, w in sorted(ws.items())]),
         "data/summary.json": json.dumps(summary, indent=2) + "\n",
         "data/contributions.json": json.dumps(added, indent=2) + "\n",

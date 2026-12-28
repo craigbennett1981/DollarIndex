@@ -25,6 +25,7 @@ h1{font-size:clamp(31px,5vw,56px);line-height:1.06;margin:8px 0 12px;letter-spac
 .top #below{font-size:clamp(17px,1.7vw,20px);max-width:52ch}
 h2{font-size:clamp(21px,2.3vw,28px);line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
 .sub{color:var(--soft);margin:0 0 18px;max-width:68ch}.note{color:var(--soft);font-size:15px;margin:14px 0 0;max-width:72ch}
+.src{color:var(--soft);font-size:14px;margin:18px 0 0;max-width:90ch}.top .src{color:#c9d5f5;margin-top:22px}.top .src a{color:#fff}#sources td{text-align:left;vertical-align:top}#sources th{text-align:left}#sources td:first-child{width:30%}#sources td:last-child{width:22%}
 .stats{display:flex;flex-wrap:wrap;gap:16px clamp(24px,4.5vw,60px);margin:30px 0 0;align-items:flex-end}
 .stats div{display:flex;flex-direction:column-reverse}.stats dt{color:#c9d5f5;font-size:15px}.stats dd{margin:0;font-weight:650;font-size:clamp(23px,2.6vw,31px);line-height:1.2;font-variant-numeric:tabular-nums}
 .stats .level dd{font-size:clamp(38px,5vw,56px);line-height:1.05;letter-spacing:-.02em}.stats .day dd{font-size:18px;font-weight:500}.stats .day dt{font-size:14px}
@@ -48,7 +49,7 @@ section,#beta{scroll-margin-top:76px}
 .kind b{display:block}.kind small{color:var(--soft);font-size:14px;display:block;line-height:1.4}.kind output{text-align:right;font-variant-numeric:tabular-nums}.kind .m{font-size:20px;font-weight:650}
 .kind.hd{border:0;padding:0 0 6px;color:var(--soft);font-size:14px;align-items:end}.kind.hd span{text-align:right}.kind.hd span:first-child{text-align:left}
 .kind.sum{margin:0;padding:12px 0 0}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:right;font-weight:600;color:var(--soft);vertical-align:bottom}th:first-child,td:first-child,.l{text-align:left!important}th,td{padding:7px 8px;border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:right;font-weight:600;color:var(--soft);vertical-align:bottom}th:first-child,td:first-child,.l{text-align:left!important}th,td{padding:7px 8px;border-bottom:1px solid var(--line)}.all td{font-weight:650}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}summary::before{content:"+";width:1.2em}details[open]>summary::before{content:"\2212"}
 a{color:var(--ours)}.links{display:flex;flex-wrap:wrap;gap:0 24px}.links a{min-height:44px;display:flex;align-items:center}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:8.4em minmax(0,1fr) 3.7em;font-size:14px}.seg button{min-width:44px;padding:0 9px;font-size:15px}
@@ -64,36 +65,45 @@ th,td{padding:7px 5px;font-size:13px}.stats{gap:14px 26px}.stats .level{flex-bas
 <p class="when">Data to {{date}}</p>
 <div aria-live="polite"><h1 id="head">{{head}}</h1><p id="below">{{below}}</p></div>
 <dl class="stats">{{stats}}</dl>
+<p class="src">Source: our calculation from ECB and Taiwan's central bank (exchange rates); US Census Bureau and BEA (trade weights). <a href="#sources">Details</a></p>
 </div></header>
 <nav class="bar" aria-label="Period" data-js hidden><div class="in"><div class="seg" id="per" role="group" aria-label="Period"></div><a class="beta" href="#beta" aria-label="Beta: read what this means">Beta</a></div></nav>
 <main>
-<div class="band" id="plain"><p class="in">The charts and tables on this page need JavaScript, and it has not run. The headline and figures above are complete. You can also download the <a href="data/summary.json">summary</a>, <a href="data/series.csv">daily values</a>, <a href="data/contributions.json">contributions</a> and <a href="data/weights.csv">weights</a>.</p></div>
+<div class="band" id="plain"><p class="in">The charts and tables on this page need JavaScript, and it has not run. The headline and figures above are complete. You can also download the <a href="{{site}}data/summary.json">summary</a>, <a href="{{site}}data/series.csv">daily values</a>, <a href="{{site}}data/contributions.json">contributions</a> and <a href="{{site}}data/weights.csv">weights</a>.</p></div>
 <section class="band" data-js hidden><div class="in">
 <h2>How it got here</h2><p class="sub" id="cs"></p>
 <div class="key"><span><i></i>Dollar index</span><span id="fk"><i class="f"></i>Fed's broad index</span></div>
 <div class="plot"><svg id="chart" height="360" tabindex="0" role="img"></svg><div class="tip" id="tip" role="status" hidden></div></div>
 <details><summary>Show as a table</summary><div class="scroll"><table id="ctab"></table></div></details>
+<p class="src">Source: our calculation from ECB and Taiwan's central bank (exchange rates); US Census Bureau and BEA (trade weights). Fed's index: Federal Reserve Board, via FRED. <a href="#sources">Details</a></p>
 </div></section>
 <section class="band alt" data-js hidden><div class="in two">
-<div><h2>What moved it</h2><p class="sub">Percentage points each currency added to, or took from, the index.</p><div id="bars"></div></div>
-<div><h2>How broad the move was</h2><p class="sub">Share of the basket, by weight, that the dollar rose against.</p><div class="big" id="br"></div><div class="meter" id="meter"></div><div class="ends"><span>Dollar rose</span><span>Dollar fell or flat</span></div></div>
+<div><h2>What moved it</h2><p class="sub">Percentage points each currency added to, or took from, the index.</p><div id="bars"></div><p class="src">Source: our calculation from ECB and Taiwan's central bank (exchange rates); US Census Bureau and BEA (trade weights). <a href="#sources">Details</a></p></div>
+<div><h2>How broad the move was</h2><p class="sub">Share of the basket, by weight, that the dollar rose against.</p><div class="big" id="br"></div><div class="meter" id="meter"></div><div class="ends"><span>Dollar rose</span><span>Dollar fell or flat</span></div><p class="src">Source: as for "What moved it". <a href="#sources">Details</a></p></div>
 </div></section>
 <section class="band" data-js hidden><div class="in">
 <h2>What kind of move it was</h2><p class="sub">Some currencies tend to fall against the dollar when markets are nervous. Others tend to rise, or are held steady by their governments. This shows how the dollar did against each kind.</p>
 <div id="kinds"></div><p class="note" id="kn"></p>
+<p class="src">Source: our calculation from the same rates and weights; groups set using IMF reports and the VIX (Cboe, via FRED). <a href="#sources">Details</a></p>
 </div></section>
 <section class="band alt" id="versus" data-js hidden><div class="in two">
-<div><h2>Does the choice of index matter?</h2><p class="sub" id="cd"></p><div id="cmp"></div></div>
+<div><h2>Does the choice of index matter?</h2><p class="sub" id="cd"></p><div id="cmp"></div><p class="src">Source: our calculation from the same rates; US Census Bureau and BEA (trade); US Treasury and Federal Reserve Board (capital flows); Federal Reserve Board, via FRED (Fed's index). <a href="#sources">Details</a></p></div>
 <div><h2>Reading the three</h2><p><b>Dollar index</b> weights currencies by US trade, as the Fed does, using a European afternoon exchange rate.</p><p><b>Fed's broad index</b> is the official measure. It is published later, so all three are compared up to its latest date.</p><p><b>By capital flows</b> uses our currencies, weighted by who the US invests with instead of who it trades with.</p></div>
 </div></section>
 <section class="band" data-js hidden><div class="in">
-<h2>What is in it</h2><p class="sub">Percent of each basket. The headline uses the trade weights.</p>
+<h2>What is in it</h2><p class="sub" id="ws"></p>
 <div class="scroll"><table id="wt"></table></div>
 <p class="note" id="wn"></p>
+<p class="src">Source: US Census Bureau (goods) and BEA (services) for trade; US Treasury and Federal Reserve Board for capital flows; IMF and the VIX for groups. Shares are our calculation. <a href="#sources">Details</a></p>
 </div></section>
 <section class="band alt" id="tests"><div class="in two">
-<div><h2>Can you trust it?</h2><p><b>{{claim}}</b> {{tests}}</p><p><b>It has not been shown to be better than the Fed's.</b> Daily changes often differ, because the two read the market hours apart.</p><p><b>The history is a reconstruction,</b> made in 2026 from today's revised trade figures.</p><p>The index is relative: if every currency loses value together, it stays flat. It is for information only, not a forecast or investment advice, and not affiliated with any source.</p></div>
-<div><h2>Data and method</h2><div class="links"><a href="{{repo}}/blob/main/docs/index-spec.md">Method, version {{version}}</a><a href="{{repo}}">Code</a><a href="data/tracking.csv">Test results</a><a href="data/series.csv">Daily values</a><a href="data/contributions.json">Contributions</a><a href="data/weights.csv">Weights</a><a href="data/revisions.csv">Revisions</a><a href="data/summary.json">Summary</a></div><p class="note">{{source}} The ECB publishes its rates for information only and discourages using them for transactions. Trade: US Census Bureau and BEA. Holdings: US Treasury and Federal Reserve Board. Currency regimes: IMF. Broad dollar index: Federal Reserve Board, via FRED.</p></div>
+<div><h2>Can you trust it?</h2><p><b>{{claim}}</b> {{tests}} Source: our <a href="{{site}}data/tracking.csv">test results</a>, using the Fed's index via FRED.</p><p><b>It has not been shown to be better than the Fed's.</b> Daily changes often differ, because the two read the market hours apart.</p><p><b>The history is a reconstruction,</b> made in 2026 from today's revised trade figures.</p><p>The index is relative: if every currency loses value together, it stays flat. It is for information only, not a forecast or investment advice, and not affiliated with any source.</p></div>
+<div><h2>Data and method</h2><div class="links"><a href="{{repo}}/blob/main/docs/index-spec.md">Method, version {{version}}</a><a href="{{repo}}">Code</a><a href="{{site}}data/tracking.csv">Test results (CSV)</a><a href="{{site}}data/series.csv">Daily values (CSV)</a><a href="{{site}}data/contributions.json">Contributions (JSON)</a><a href="{{site}}data/weights.csv">Weights (CSV)</a><a href="{{site}}data/revisions.csv">Revisions ({{revisions}})</a><a href="{{site}}data/summary.json">Summary (JSON)</a></div><p class="note">{{source}} The ECB publishes its rates for information only and discourages using them for transactions. <a href="#sources">See the source of every figure.</a></p></div>
+</div></section>
+<section class="band" id="sources"><div class="in">
+<h2>Sources</h2><p class="sub">Where the figures come from. Index values, changes, weights, contributions and shares are our own calculations from these.</p>
+<div class="scroll"><table><tr><th>Used for</th><th>Source</th><th>Covers</th></tr>{{sources}}</table></div>
+<p class="note">{{files}}. The statement that the safe-haven pattern has been weaker since 2019 is our own calculation from the exchange rates and the VIX, set out in the <a href="{{repo}}/blob/main/docs/index-spec.md#currency-groups">method</a>. No source is affiliated with this page or has checked it.</p>
 </div></section>
 </main>
 <script type="application/json" id="data">{{data}}</script>
@@ -133,8 +143,10 @@ $("kinds").innerHTML=`<div class="kind hd"><span>Dollar against</span><span></sp
 const mv=X.moved.map(m=>`${m.name} (from ${m.from} to ${m.to})`).join(" and ");
 $("kn").textContent=`Groups are set by a fixed rule each September. They describe how currencies have behaved, and do not say why the dollar moved. The safe-haven pattern has been weaker since 2019.`+(mv?` Changed at the September ${X.review} review: ${mv}.`:"")+(P.regrouped?" Figures for this period use each group as it was at the time, so they include currencies that have since moved.":"");
 const C=P.compare;$("versus").hidden=!C;if(C){$("cd").textContent=`Percent change, ${C.from} to ${C.to}. The Fed's latest figure is for ${C.to}.`;const R=[["Dollar index",C.ours,"var(--ours)"],["Fed's broad index",C.fed,"var(--soft)"],["By capital flows",C.flows,"var(--soft)"]];s=scale(R.map(r=>r[1]));$("cmp").innerHTML=R.map(r=>`<div class="row"><span>${r[0]}</span>${track(r[1],s,r[2])}<output>${sg(r[1])}%</output></div>`).join("")}}
-$("wt").innerHTML=`<tr><th>Currency</th><th>Trade</th><th>Capital flows</th><th class="l">Group</th></tr>`+X.weights.map(w=>`<tr><td>${w[0]}</td><td>${w[1].toFixed(1)}</td><td>${w[2].toFixed(1)}</td><td class="l">${cap(w[3].replace(" or unclassified",""))}</td></tr>`).join("");
-$("wn").textContent=`Trade weights are from ${X.review-1}, and capital-flow weights from the end of ${X.flows.holdings_year}. The currencies of ${X.missing.countries.slice(0,-1).join(", ")} and ${X.missing.countries.at(-1)} are left out for lack of a suitable daily rate. They were ${X.missing.share}% of trade in ${X.missing.year}. The euro's capital-flow weight is uncertain: it falls to ${X.flows.euro_weight_without_custody_centres.toFixed(1)}% without Belgium, Luxembourg and Ireland, which hold many outsiders' investments.`;
+const usd=v=>v.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1});
+$("wt").innerHTML=`<tr><th>Currency</th><th>US trade, ${X.review-1}, $bn</th><th>Trade weight, %</th><th>Capital-flow weight, %</th><th class="l">Group</th></tr>`+X.weights.map(w=>`<tr><td>${w[0]}</td><td>${usd(w[4])}</td><td>${w[1].toFixed(1)}</td><td>${w[2].toFixed(1)}</td><td class="l">${cap(w[3].replace(" or unclassified",""))}</td></tr>`).join("")+`<tr class="all"><td>Total</td><td>${usd(X.trade)}</td><td>100</td><td>100</td><td></td></tr>`;
+$("ws").textContent=`US trade in ${X.review-1} with the places that use each currency, in billions of dollars, and what share of the basket that makes it. The headline uses the trade weights.`;
+$("wn").textContent=`Trade is imports plus exports of goods and services, without oil, gold and military goods. The euro's figure covers every country that uses it. Imports are counted by country of origin, usually where the product took its final form, so Chinese parts in a car built in Mexico count towards Mexico. Trade weights are from ${X.review-1}, and capital-flow weights from the end of ${X.flows.holdings_year}. The currencies of ${X.missing.countries.slice(0,-1).join(", ")} and ${X.missing.countries.at(-1)} are left out for lack of a suitable daily rate. They were ${X.missing.share}% of trade in ${X.missing.year}. The euro's capital-flow weight is uncertain: it falls to ${X.flows.euro_weight_without_custody_centres.toFixed(1)}% without Belgium, Luxembourg and Ireland, which hold many outsiders' investments.`;
 $("per").addEventListener("click",e=>{const k=e.target.dataset.k;if(k){p=k;history.replaceState(null,"","#period="+k);draw();$("per").querySelector(`[data-k="${k}"]`).focus()}});
 const el=$("chart");el.addEventListener("pointermove",e=>{hov=el.at_(e);chart()});el.addEventListener("pointerdown",e=>{hov=el.at_(e);chart()});for(const t of["pointerleave","blur"])el.addEventListener(t,()=>{hov=null;chart()});
 el.addEventListener("keydown",e=>{const n=X.periods[p].line.dates.length-1,s=Math.max(1,Math.round(n/60));if(e.key=="ArrowLeft"||e.key=="ArrowRight"){e.preventDefault();hov=(hov??n)+(e.key=="ArrowLeft"?-s:s);chart()}});

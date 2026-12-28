@@ -372,7 +372,7 @@ If a deployment fails after the data is saved, the retry finds nothing new, so r
 | `summary.json` | Latest values, changes, breadth, group changes, missing currencies, data date, status and version |
 | `series.csv` | Daily values of the headline, groups, financial comparison, and the Fed's broad index rebased to 100 on the same day |
 | `contributions.json` | Contributions for each period, for the headline and the financial comparison |
-| `weights.csv` | Weights in force, by series, currency and effective date, with each headline currency's group |
+| `weights.csv` | Weights in force, by series, currency and effective date, with each headline currency's group and the US trade behind its weight, in millions of dollars |
 | `tracking.csv` | Results of the Fed tracking tests |
 | `revisions.csv` | For each series revised: the date found, the days affected, the largest change with its old and new values, and the reason |
 
@@ -420,8 +420,11 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 | Breadth | Was it widespread? | One large percentage and a two-part bar |
 | Kind of move | Is this nerves, or everything? | The dollar's change against each group, with the currencies named. If the period began before the last September review, the lists are marked "Now", because the figures use each group as it was at the time |
 | Comparison | Does the choice of index matter? | Changes in our index, the Fed's and the financial comparison, for the same dates |
-| Weights | What is in it? | Every currency's weight, group and financial weight, plus the missing currencies |
-| Method and data | Can I trust it? | Plain explanation, limits, downloads, test results, revisions, sources and code |
+| Weights | What is in it? | US trade in dollars behind each weight, every currency's weight, group and financial weight, a total, plus the missing currencies |
+| Method and data | Can I trust it? | Plain explanation, limits, downloads, test results, revisions and code |
+| Sources | Where do the figures come from? | One table: what each source is used for, a link to it, and the dates it covers |
+
+**Every section that shows figures names its sources** and links to the Sources table, whose dates come from the published files. The IMF link is to one report, so `build` stops if the groups move to a newer one until the link in `dollarindex/page.py` is updated.
 
 The Fed's index is published later than ours. Draw it only as far as it goes, and compare changes only up to its last date.
 
