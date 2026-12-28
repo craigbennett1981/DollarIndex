@@ -47,7 +47,7 @@ section,.fold,#beta{scroll-margin-top:76px}
 :focus-visible{outline:3px solid #f0b400!important;outline-offset:2px}
 .plot{position:relative}svg{display:block;width:100%;overflow:visible}svg text{fill:var(--soft);font-size:13px}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:0 0 10px;color:var(--soft)}.key span{display:flex;align-items:center;gap:7px}.key i{width:22px;height:0;border-top:3px solid var(--ours)}.key .f{border-top:2px dotted var(--soft)}
-.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 11px;border-radius:7px;font-size:13px;white-space:nowrap;line-height:1.5}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 11px;border-radius:7px;font-size:13px;white-space:nowrap;line-height:1.5;z-index:2}.tip p{margin:6px 0 0;white-space:normal}.tip.told{width:min(330px,100%)}.tip .from{opacity:.8}
 .mark text{fill:var(--bg);font-size:12px;font-weight:700}.mark .on{fill:var(--ink);font-weight:600}#moments .sub{margin-bottom:6px}
 #moments ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,56px)}#moments li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
 #moments i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;display:grid;place-items:center}#moments li p{margin:2px 0 0}#moments small{color:var(--soft);font-size:14px}
@@ -186,6 +186,8 @@ const ticks=(lo,hi,n)=>{const r=(hi-lo)/n||1,m=10**Math.floor(Math.log10(r)),s=[
 const scale=v=>{const lo=Math.min(0,...v),hi=Math.max(0,...v),w=hi-lo||1;return{z:-lo/w*100,f:x=>Math.abs(x)/w*100}};
 const track=(v,s,c)=>{const w=s.f(v||0);return`<div class="track" style="--z:${s.z}%" aria-hidden="true"><em style="left:${v<0?s.z-w:s.z}%;width:${w}%;background:${c||(v<0?"var(--down)":"var(--up)")};border-radius:${v<0?"4px 0 0 4px":"0 4px 4px 0"}"></em></div>`};
 const cap=s=>s[0].toUpperCase()+s.slice(1);
+// Where a big moment's note comes from, with or without links.
+const cited=(q,linked)=>"Source: "+q.sources.map(([name,on,to])=>{const s=`${name}, ${on.length>7?fd(on):fm(on)}`;return linked?`<a href="${to}">${s}</a>`:s}).join("; ");
 // A line chart in `el`. The first of `lines` is the main one: marks and labels follow it.
 function plot(el,tip,dates,lines,M,said){el.redraw=()=>plot(el,tip,dates,lines,M,said);const n=dates.length-1,W=el.clientWidth,H=+el.getAttribute("height"),wide=W>=600,m={l:lines.some(L=>L.v.some(v=>v>=1000))?58:44,r:wide?124:10,t:M.length?48:12,b:M.length?72:28};
 const all=lines.flatMap(L=>L.v.filter(v=>v!=null)),lo=Math.min(...all),hi=Math.max(...all),px=i=>m.l+(W-m.l-m.r)*i/(n||1),py=v=>m.t+(H-m.t-m.b)*(hi-v)/(hi-lo||1),[A]=lines;
@@ -194,17 +196,22 @@ let h=ticks(lo,hi,5).map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${py(v)}" y2="$
 const k=Math.min(n,wide?4:2);for(let j=0;j<=k;j++){const i=Math.round(n*j/k);h+=`<text x="${px(i)}" y="${H-6}" text-anchor="${j==0?"start":j==k?"end":"middle"}">${p=="5Y"||p=="All"?fm(dates[i]):fd(dates[i],0)}</text>`}
 h+=[...lines].reverse().map(L=>`<path d="${path(L.v)}" fill="none" stroke="${L.c}" stroke-width="${L.w}" stroke-linejoin="round"${L.dots?' stroke-dasharray="1 5" stroke-linecap="round"':""}/>`).join("");
 // Big moments: numbers match the list below the chart. Highs are marked above the line, lows below it.
-for(const q of M){const x=px(q.i),y=py(A.v[q.i]),s=q.high?-1:1;h+=`<g class="mark"><line x1="${x}" x2="${x}" y1="${y}" y2="${y+s*12}" stroke="var(--ink)"/><circle cx="${x}" cy="${y}" r="3.5" fill="var(--ink)"/><circle cx="${x}" cy="${y+s*21}" r="10" fill="var(--ink)"/><text x="${x}" y="${y+s*21+4}" text-anchor="middle">${q.n}</text>${wide?`<text class="on" x="${x+14}" y="${y+s*21+4}">${fm(q.date)}</text>`:""}</g>`}
+let marks="";for(const q of M){const x=px(q.i),y=py(A.v[q.i]),s=q.high?-1:1;marks+=`<g class="mark"><line x1="${x}" x2="${x}" y1="${y}" y2="${y+s*12}" stroke="var(--ink)"/><circle cx="${x}" cy="${y}" r="3.5" fill="var(--ink)"/><circle cx="${x}" cy="${y+s*21}" r="10" fill="var(--ink)"/><text x="${x}" y="${y+s*21+4}" text-anchor="middle">${q.n}</text>${wide?`<text class="on" x="${x+14}" y="${y+s*21+4}">${fm(q.date)}</text>`:""}</g>`}
 if(wide){const ends=lines.map(L=>L.v.findLast(v=>v!=null)),y=ends.map((v,j)=>v==null?py(ends[0])+40:py(v));if(Math.abs(y[0]-y[1])<17){const c=(y[0]+y[1])/2,u=y[0]<=y[1]?1:-1;y[0]=c-9*u;y[1]=c+9*u}
 h+=lines.map((L,j)=>ends[j]==null?"":`<text x="${W-m.r+10}" y="${y[j]+4}"${j?"":' style="fill:var(--ink);font-weight:600"'}>${L.end} ${sg(ends[j])}%</text>`).join("")}
 if(el.hov!=null){const i=el.hov=Math.max(0,Math.min(n,el.hov)),x=px(i);h+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H-m.b}" stroke="var(--soft)"/>`+lines.map((L,j)=>L.v[i]==null?"":`<circle cx="${x}" cy="${py(L.v[i])}" r="${5-j}" fill="${L.c}" stroke="var(--bg)" stroke-width="2"/>`).join("");
-tip.hidden=false;const q=M.find(q=>q.i==i);tip.innerHTML=`<b>${fd(dates[i])}</b>${q?` (${q.n}: a ${q.high?"high":"low"})`:""}`+lines.filter(L=>!L.off).map(L=>`<br>${L.name} ${L.v[i]==null?"not published yet":sg(L.v[i],L.d||2)+"%"}`).join("");tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x+(x>W/2?-tip.offsetWidth-12:12)))+"px"}else tip.hidden=true;
-el.innerHTML=h;el.setAttribute("aria-label",said);
-el.last=()=>n;el.at_=e=>{const r=el.getBoundingClientRect();return Math.round((e.clientX-r.left-m.l)/(W-m.l-m.r)*n)}}
+tip.hidden=false;const q=M.find(q=>q.i==i);tip.innerHTML=`<b>${fd(dates[i])}</b>${q?` (${q.n}: a ${q.high?"high":"low"})`:""}`+lines.filter(L=>!L.off).map(L=>`<br>${L.name} ${L.v[i]==null?"not published yet":sg(L.v[i],L.d||2)+"%"}`).join("")+(q?`<p>${q.move} ${q.text}</p>${q.sources.length?`<p class="from">${cited(q)}</p>`:""}`:"");
+// Beside the day. A note too wide for that goes under its mark, so the mark stays in view.
+tip.classList.toggle("told",!!q);const w=tip.offsetWidth,left=x+(x>W/2?-w-12:12);tip.style.top=q&&(left<0||left+w>W)?py(A.v[i])+(q.high?12:38)+"px":0;tip.style.left=Math.max(0,Math.min(W-w,left))+"px"}else tip.hidden=true;
+el.innerHTML=h+marks;el.setAttribute("aria-label",said);
+// The day under the pointer. On or near a big moment's number, date or dot, it is that moment's day.
+el.last=()=>n;el.marks=M.map(q=>q.i);el.at_=e=>{const r=el.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top,reach=e.pointerType=="touch"?24:14;
+const near=M.map(q=>{const x=px(q.i),y=py(A.v[q.i]),c=y+(q.high?-21:21),on=wide&&X>=x&&X<=x+78&&Math.abs(Y-c)<=11;return[on?0:Math.min(Math.hypot(X-x,Y-c),Math.hypot(X-x,Y-y)+4),q.i]}).sort((a,b)=>a[0]-b[0])[0];
+return near&&near[0]<=reach?near[1]:Math.round((X-m.l)/(W-m.l-m.r)*n)}}
 const KEYS="Use left and right arrow keys to read values.";
 function chart(){const L=X.periods[p].line,M=X.periods[p].moments.map((k,j)=>({...X.moments[k],n:j+1,i:L.dates.indexOf(X.moments[k].date)})),fed=L.fed.findLast(v=>v!=null);
 plot($("chart"),$("tip"),L.dates,[{v:L.ours,name:"{{name}}",end:"Dollar",c:"var(--ours)",w:2.5},{v:L.fed,name:"Fed",end:"Fed",c:"var(--soft)",w:2,dots:1,off:!X.fed_to}],M,
-`Line chart. {{name}} ${sg(L.ours.at(-1))}% ${fed==null?"":`and Fed ${sg(fed)}% `}since ${fd(L.dates[0])}. ${KEYS}${M.length?" The numbered points are described under Notes on the big moments, below.":""}`)}
+`Line chart. {{name}} ${sg(L.ours.at(-1))}% ${fed==null?"":`and Fed ${sg(fed)}% `}since ${fd(L.dates[0])}. ${KEYS}${M.length?" The arrow keys stop at each numbered point and read its note.":""}`)}
 // One currency, over the chosen period.
 let cur=(location.hash.match(/currency=(\w+)/)||[])[1],picked=!!X.currencies[cur];if(!picked)cur=X.largest;
 const code=n=>Object.keys(X.currencies).find(c=>X.currencies[c].name==n),named=n=>code(n)?`<button type="button" class="pick" data-c="${code(n)}">${n}</button>`:n;
@@ -219,10 +226,10 @@ $("cwt").innerHTML="<tr><th>September review</th><th>Weight</th></tr>"+W.map((w,
 function draw(){const P=X.periods[p],B=P.bars;$("chart").hov=null;
 $("head").textContent=P.head;$("below").innerHTML=P.below;$("size").innerHTML=P.size;
 $("per").innerHTML=names.map(k=>`<button aria-pressed="${k==p}" data-k="${k}">${k}</button>`).join("");
-$("cs").textContent=`Percent change since ${P.from}. Higher means a stronger dollar.`+(p=="5Y"||p=="All"?` Drawn once a week${P.moments.length?", plus the numbered days":""}.`:"")+(X.fed_to?` The Fed's line stops at ${X.fed_to}, its latest figure.`:"");
+$("cs").textContent=`Percent change since ${P.from}. Higher means a stronger dollar.`+(p=="5Y"||p=="All"?` Drawn once a week${P.moments.length?", plus the numbered days":""}.`:"")+(X.fed_to?` The Fed's line stops at ${X.fed_to}, its latest figure.`:"")+(P.moments.length?" Point to or tap a number to see what was happening.":"");
 $("sn").textContent=P.size?`How large the move is: we compare its size, up or down, with the change over the same length of time to every earlier working day since ${X.since}.${p=="1Y"?" That history holds only about "+X.years+" separate years, so read this as a rough guide.":""} It describes the past, not the chance of it happening again.`:"We do not say how unusual a change this long is, because the history is too short to compare it with.";
 const K=P.moments.map(k=>X.moments[k]),opened=$("moments").querySelector("details")?.open;
-$("moments").innerHTML=K.length?`<details${opened?" open":""}><summary>Notes on the big moments</summary><p class="sub">The highs and lows from which the dollar then moved ${X.turn}% or more the other way. The notes say what was happening at the time, not why the dollar turned.</p><ol>`+K.map((q,j)=>`<li><i>${j+1}</i><div><b>${q.high?"High":"Low"}, ${fd(q.date)}</b><p>${q.move} ${q.text}</p>${q.sources.length?`<small>Source: ${q.sources.map(s=>`<a href="${s[2]}">${s[0]}, ${s[1].length>7?fd(s[1]):fm(s[1])}</a>`).join("; ")}</small>`:""}</div></li>`).join("")+"</ol></details>":X.moments.length?`<button type="button">See the big moments since ${X.since.slice(-4)}</button>`:"";
+$("moments").innerHTML=K.length?`<details${opened?" open":""}><summary>Notes on the big moments</summary><p class="sub">The highs and lows from which the dollar then moved ${X.turn}% or more the other way. The notes say what was happening at the time, not why the dollar turned.</p><ol>`+K.map((q,j)=>`<li><i>${j+1}</i><div><b>${q.high?"High":"Low"}, ${fd(q.date)}</b><p>${q.move} ${q.text}</p>${q.sources.length?`<small>${cited(q,1)}</small>`:""}</div></li>`).join("")+"</ol></details>":X.moments.length?`<button type="button">See the big moments since ${X.since.slice(-4)}</button>`:"";
 chart();one();$("ctab").innerHTML=`<tr><th>Date</th><th>{{name}}</th>${X.fed_to?"<th>Fed's broad index</th>":""}</tr>`+P.line.dates.map((d,i)=>`<tr><td>${fd(d)}</td><td>${sg(P.line.ours[i],2)}%</td>${X.fed_to?`<td>${P.line.fed[i]==null?"\u2013":sg(P.line.fed[i],2)+"%"}</td>`:""}</tr>`).reverse().join("");
 let s=scale(B.rows.map(r=>r[1]));$("bars").innerHTML=B.rows.map(([n,v])=>`<div class="row"><span>${named(n)}</span>${track(v,s)}<output>${sg(v,2)}</output></div>`).join("")+`<div class="row sum"><span>Total</span>${track(0,s)}<output>${sg(B.total,2)}%</output></div>`;
 $("br").textContent=P.breadth+"%";$("meter").innerHTML=`<i style="width:${P.breadth}%"></i><i></i>`;$("bn").textContent=P.unrated.length?`Leaves out the ${P.unrated.join(", ")}: our rate for it starts later.`:"";
@@ -244,8 +251,10 @@ $("ws").textContent=`US trade in ${X.review-1} with the places that use each cur
 $("wn").textContent=`Trade is imports plus exports of goods and services, without oil, gold and military goods. The euro's figure covers every country that uses it. Imports are counted by country of origin, usually where the product took its final form, so Chinese parts in a car built in Mexico count towards Mexico. Trade weights are from ${X.review-1}, and capital-flow weights from the end of ${X.flows.holdings_year}. The currencies of ${X.missing.countries.slice(0,-1).join(", ")} and ${X.missing.countries.at(-1)} are left out for lack of a suitable daily rate. They were ${X.missing.share}% of trade in ${X.missing.year}. The euro's capital-flow weight is uncertain: it falls to ${X.flows.euro_weight_without_custody_centres.toFixed(1)}% without Belgium, Luxembourg and Ireland, which hold many outsiders' investments.`;
 $("moments").addEventListener("click",e=>{if(e.target.matches("button")){p="All";keep();draw();$("moments").querySelector("details").open=true;$("chart").focus()}});
 $("per").addEventListener("click",e=>{const k=e.target.dataset.k;if(k){p=k;keep();draw();$("per").querySelector(`[data-k="${k}"]`).focus()}});
-for(const el of[$("chart"),$("cchart")]){const to=i=>{el.hov=i;el.redraw()};for(const t of["pointermove","pointerdown"])el.addEventListener(t,e=>to(el.at_(e)));for(const t of["pointerleave","blur"])el.addEventListener(t,()=>to(null));
-el.addEventListener("keydown",e=>{const n=el.last(),s=Math.max(1,Math.round(n/60));if(e.key=="ArrowLeft"||e.key=="ArrowRight"){e.preventDefault();to((el.hov??n)+(e.key=="ArrowLeft"?-s:s))}})}
+for(const el of[$("chart"),$("cchart")]){const to=i=>{el.hov=i;el.redraw()};for(const t of["pointermove","pointerdown"])el.addEventListener(t,e=>to(el.at_(e)));el.addEventListener("blur",()=>to(null));
+// A tap leaves the figures showing until the next tap somewhere else.
+el.addEventListener("pointerleave",e=>{if(e.pointerType!="touch")to(null)});document.addEventListener("pointerdown",e=>{if(el.hov!=null&&!e.composedPath().includes(el))to(null)});
+el.addEventListener("keydown",e=>{const n=el.last(),s=Math.max(1,Math.round(n/60));if(e.key=="ArrowLeft"||e.key=="ArrowRight"){e.preventDefault();const a=el.hov??n,b=a+(e.key=="ArrowLeft"?-s:s),met=el.marks.filter(i=>b<a?i>=b&&i<a:i>a&&i<=b);to(met.length?b<a?Math.max(...met):Math.min(...met):b)}})}
 $("cc").innerHTML=Object.entries(X.currencies).map(([c,C])=>`<option value="${c}">${C.name}</option>`).join("");
 $("cg").textContent=X.gone.map(([n,a,b])=>`The ${n} was in the index from ${a} to ${b}, and is not listed here.`).join(" ");
 const pick=c=>{cur=c;picked=true;keep();one()};$("cc").addEventListener("change",e=>pick(e.target.value));

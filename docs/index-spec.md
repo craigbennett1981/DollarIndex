@@ -926,7 +926,7 @@ Craig asked on 2026-12-28 for the big moments to be marked on the main chart. **
 3. Sources are official bodies (a central bank, finance ministry, statistics office or the IMF), linked beside the note with their dates. Every figure in the note is on the linked page.
 4. Which event to mention is still a judgement. Other things were happening too.
 
-A day with no note yet is marked with its date and size only, and `build` prints a warning. The marks are numbered on the chart, with the notes in a list below it. The list starts folded (Craig, 2026-12-28); the marks on the chart always show. They show on "5Y" and "All", and on a shorter period only if a marked day falls inside it; otherwise a link opens "All" with the list unfolded. The weekly lines include the marked days, so each is drawn where it was.
+A day with no note yet is marked with its date and size only, and `build` prints a warning. The marks are numbered on the chart, with the notes in a list below it. The list starts folded (Craig, 2026-12-28); the marks on the chart always show. **Pointing to a mark, tapping it or reaching it with the arrow keys shows its note and source names on the chart** (Craig, 2026-12-28), with that day's values in the same box. The links stay in the list, because the box closes when the pointer leaves. The marks show on "5Y" and "All", and on a shorter period only if a marked day falls inside it; otherwise a link opens "All" with the list unfolded. The weekly lines include the marked days, so each is drawn where it was.
 
 ### One currency
 

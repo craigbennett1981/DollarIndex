@@ -240,6 +240,11 @@ class Built(unittest.TestCase):
         html = page.build(self.files)
         self.assertIn('`<details${opened?" open":""}><summary>Notes on the big moments', html)  # open only if the visitor opened it
 
+    def test_a_mark_and_the_list_give_the_same_note(self):
+        html = page.build(self.files)
+        self.assertEqual(html.count("${q.move} ${q.text}"), 2)  # on the chart, and in the list
+        self.assertEqual((html.count("${cited(q)}"), html.count("${cited(q,1)}")), (1, 1))
+
     def test_every_big_moment_has_a_note_and_sources_from_the_time(self):
         for moment in page.data(self.files)["moments"]:
             self.assertIn(moment["date"], moments.NOTES)
