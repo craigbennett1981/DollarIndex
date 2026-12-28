@@ -300,6 +300,13 @@ def summarise(rates, schedule, contributions, index):
     return {"level": round(index[-1], 4), "periods": periods}, added
 
 
+def against_each(rates, schedule):
+    """{currency: the dollar's level against it, 100 on the first day it has a rate}, for every member so far."""
+    members = sorted({c for d, held in schedule.steps if d <= rates.dates[-1] for c in held})
+    first = {c: next(v for v in rates.table[c] if v is not None) for c in members}
+    return {c: [None if v is None else 100 * v / first[c] for v in rates.table[c]] for c in members}
+
+
 def outputs():
     """The published files that can be worked out from stored data alone: {name in site/: text}."""
     held, schedules = load_inputs(), load_schedules()
@@ -325,6 +332,7 @@ def outputs():
             levels.update(parts)  # after the older columns, whose order is kept
     flows, review = schedules["dollar_capital_flows"], headline.last_flow_review(held)
     trade = {d: headline.trade_amounts(held, int(d[:4]) - 1, int(d[:4])) for d in schedules["dollar"].starts}
+    each = against_each(rates, schedules["dollar"])
     summary = {
         "name": NAME,
         "status": "beta",
@@ -350,6 +358,8 @@ def outputs():
     return {
         "data/series.csv": to_csv(["date", *levels],
                              [(d, *("" if v is None else f"{v:.4f}" for v in row)) for d, row in zip(rates.dates, zip(*levels.values()))]),
+        "data/currencies.csv": to_csv(["date", *each],
+                             [(d, *("" if v is None else f"{v:.3f}" for v in row)) for d, row in zip(rates.dates, zip(*each.values()))]),
         "data/weights.csv": to_csv(["series", "effective", "currency", "weight_percent", "group", "trade_usd_millions"],
                               [(n, d, c, f"{100 * w:.4f}", *((stored[int(d[:4])][c], f"{trade[d][c]:.1f}") if n == "dollar" else ("", "")))
                                for n, s in schedules.items()
@@ -400,10 +410,11 @@ def build(reason=None, today=None):
     today, files = today or datetime.date.today().isoformat(), outputs()
     log = published("data/revisions.csv")
     rows = [list(r.values()) for r in table(log)] if os.path.exists(log) else []
-    earlier = published("data/series.csv")
+    earlier, each = published("data/series.csv"), published("data/currencies.csv")
     if os.path.exists(earlier) and json.loads(files["data/summary.json"])["data_date"] < last_published():
         raise ValueError(f"the data would go back from {last_published()}")
-    revised = find_revisions(read(earlier), files["data/series.csv"]) if os.path.exists(earlier) else []
+    revised = [r for name in (earlier, each) if os.path.exists(name)
+               for r in find_revisions(read(name), files["data/" + os.path.basename(name)])]
     if revised:
         reason = reason or source_revised(today)
         if not reason:

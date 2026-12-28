@@ -174,10 +174,10 @@ class Built(unittest.TestCase):
         body = html[html.index("<header"):html.index('type="application/json"')]
         parts = re.findall(r"<(?:header|section)\b.*?</(?:header|section)>", body, re.S)
         folded = re.findall(r'<details class="fold".*?</details>', body, re.S)
-        self.assertEqual((len(parts), len(folded)), (9, 5))
+        self.assertEqual((len(parts), len(folded)), (10, 5))
         for part in parts + folded:
             self.assertRegex(part, "Source")
-        self.assertEqual(body.count('href="#sources"'), 12)
+        self.assertEqual(body.count('href="#sources"'), 13)
 
     def test_every_source_is_linked(self):
         summary = json.loads(self.files["data/summary.json"])

@@ -1,6 +1,6 @@
 # Open Dollar Index specification
 
-Status: draft v1.14, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
+Status: draft v1.15, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
 
 ## Purpose
 
@@ -39,6 +39,7 @@ Out of scope: intraday values, a tradable product and forecasts.
 | Advanced and emerging economies | Daily | The dollar against each part; see [the split](#does-the-split-into-advanced-and-emerging-economies-match-the-feds) |
 | Financial comparison | Daily | Same currencies as the headline, weighted by capital flows |
 | Contributions | Daily | How much each currency added to or took from the headline's move |
+| The dollar against each currency | Daily | The exchange rate, as a level that starts at 100, for every currency that has been in the index |
 | Breadth | Daily | Share of the headline's weight against which the dollar rose |
 
 Every index line equals 100 on 31 January 2011. Higher means a stronger dollar. The first move is on 1 February 2011.
@@ -610,6 +611,8 @@ The page is to show the dollar against one currency at a time, from a new file, 
 
 The second would catch a rate the wrong way round, a wrong currency or a slow drift. It leaves some room because our rates are read at other hours than the Fed's. It cannot check the seven current members that are not in the test file: the dong, shekel, rupiah, lira, Philippine peso, zloty and Danish krone. If either check fails, the section does not go on the page.
 
+**Both passed, on data to 24 December 2026.** The rebuilt index is never more than 0.0004 points from the published one. Beside the Fed's rates, the Mexican peso differs most, by 0.33% on average, then the baht and the real at 0.17%; the euro differs by 0.07%. `python3 -m tests.test_currencies` shows every figure, and the tests repeat both checks before each update is published.
+
 ### Does it explain?
 
 - Contributions add up exactly to the move shown, for every period.
@@ -775,9 +778,10 @@ If a deployment fails after the data is saved, the retry finds nothing new, so r
 | `series.csv` | Daily values of the headline, groups, advanced and emerging parts, financial comparison, and the Fed's broad, advanced and emerging indexes rebased to 100 on the same day |
 | `contributions.json` | Contributions for each period, for the headline and the financial comparison |
 | `weights.csv` | Weights in force, by series, currency and effective date, with each headline currency's group and the US trade behind its weight, in millions of dollars |
+| `currencies.csv` | The dollar's daily level against each currency that has ever been in the index, 100 on 31 January 2011, or on the first day we have a rate (4 January 2021 for the dong) |
 | `tracking.csv` | Results of the Fed tracking tests, for the headline and its advanced and emerging parts |
 | `sooner.csv` | Results of the [test of getting there sooner](#does-it-get-there-sooner) on past data |
-| `revisions.csv` | For each series revised: the date found, the days affected, the largest change with its old and new values, and the reason |
+| `revisions.csv` | For each series or currency revised: the date found, the days affected, the largest change with its old and new values, and the reason |
 
 These files are also the public downloads, so the page and the downloads cannot disagree. Keep column names stable; add columns, never rename them. `status` is "beta" and `version` is the version of this spec.
 
@@ -806,7 +810,7 @@ Do not deploy unless:
 
 ## Page design
 
-The page is `site/index.html`, one file of about 95 KB. `python3 -m dollarindex build` makes it from the [published files](#published-files) and the layout in `dollarindex/page.html`. `dollarindex/page.py` works out every figure and sentence, so they can be tested, and the browser only draws them. The test results, missing currencies and weights also come from those files.
+The page is `site/index.html`, one file of about 225 KB. `python3 -m dollarindex build` makes it from the [published files](#published-files) and the layout in `dollarindex/page.html`. `dollarindex/page.py` works out every figure and sentence, so they can be tested, and the browser only draws them. The test results, missing currencies and weights also come from those files.
 
 One sentence is still typed in by hand: that the safe-haven pattern has been weaker since 2019. Recheck it at each September review with `research/group_record.py`.
 
@@ -823,6 +827,7 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 | Main chart | How did it get here? | The Open Dollar Index and the Fed's index, as change since the start of the period, with the [big moments](#big-moments-on-the-chart) marked |
 | What moved it | Which currencies? | Contributions as bars: the eight largest, the rest combined, and a total that matches the chart |
 | Breadth | Was it widespread? | One large percentage and a two-part bar |
+| One currency | What about the euro, or the peso? | See [One currency](#one-currency) |
 | Advanced or emerging | Is it the euro and yen, or the peso and yuan? | The dollar's change against each part, what each added to the index, the currencies in each, and the same figures beside the Fed's two indexes up to their latest date. It says that the list is the Fed's and that the IMF's differs. `build` stops if a [test of the split](#does-the-split-into-advanced-and-emerging-economies-match-the-feds) fails |
 | Kind of move | Is this nerves, or everything? | The dollar's change against each group, with the currencies named. If the period began before the last September review, the lists are marked "Now", because the figures use each group as it was at the time |
 | Comparison | Does the choice of index matter? | Changes in our index, the Fed's and the financial comparison, for the same dates |
@@ -871,6 +876,23 @@ Craig asked on 2026-12-28 for the big moments to be marked on the main chart. **
 4. Which event to mention is still a judgement. Other things were happening too.
 
 A day with no note yet is marked with its date and size only, and `build` prints a warning. The marks are numbered on the chart, with the notes in a list below it. The list starts folded (Craig, 2026-12-28); the marks on the chart always show. They show on "5Y" and "All", and on a shorter period only if a marked day falls inside it; otherwise a link opens "All" with the list unfolded. The weekly lines include the marked days, so each is drawn where it was.
+
+### One currency
+
+Craig asked on 2026-12-28 for visitors to be able to explore one currency. A list, or a click on a currency's name under "What moved it" or "What is in it", picks it. The section shows, for the chosen period:
+
+- **The dollar's change against it,** as a sentence and a line beside our index over the same dates. Changes are shown, not exchange rates. Up means a stronger dollar, as everywhere on the page.
+- **What it added to the index,** the same figure as under "What moved it", and its place if it is among the ten largest.
+- **Its weight at each September review,** as bars.
+
+Rules:
+
+1. The largest currency shows first. The address records a chosen currency, as in `#period=1Y&currency=MXN`, and opens at this section.
+2. Only today's members are listed. The section names any that have left, with the years.
+3. If a currency joined during the period, say so, because only moves after it joined count towards the index. If our rate for it starts after the period does, both lines start with that rate, and the sentence says so. Today that is only the dong, since 2011.
+4. If the dollar rose against a currency that took from the index, or the reverse, say that its weight changed along the way.
+5. "All" is drawn once every four weeks, not weekly, to keep the page small.
+6. No causes, as everywhere else.
 
 ### Search engines and link previews
 
@@ -923,7 +945,7 @@ The key terms in these sentences are in bold: the kind and size of move, and the
 
 ### Visual rules
 
-- Blue is always our index. The Fed's index is grey and dotted on the chart, and both it and the financial comparison have grey bars, so they read as references.
+- Blue is always our index, or a weight in it. A single currency's line is in the text colour. The Fed's index is grey and dotted on the chart, and both it and the financial comparison have grey bars, so they read as references.
 - Green and orange mean only "added to" and "took from" the index. Neither implies good or bad.
 - Colour never carries meaning alone: lines have labels or a key, and bars have signs and figures.
 - One vertical axis per chart, never two.
@@ -936,7 +958,7 @@ The key terms in these sentences are in bold: the kind and size of move, and the
 - The page works at 360 pixels wide without sideways scrolling, except inside tables.
 - Meet WCAG 2.2 AA for contrast, focus and keyboard use.
 - The headline and latest figures are written into the HTML at build time, so they appear without JavaScript and in link previews.
-- No third-party scripts or fonts. Target under 300 KB for the first load **(proposed)**. The page is about 95 KB with all five periods included, because "5Y" and "All" are drawn from one point a week, plus the marked days. Everything it draws is in the one file, so no data can fail to load separately.
+- No third-party scripts or fonts. Target under 300 KB for the first load **(proposed)**. The page is about 225 KB, or 70 KB as sent, with all five periods included. About half is the lines for single currencies. "5Y" and "All" are drawn from one point a week, plus the marked days. Everything it draws is in the one file, so no data can fail to load separately.
 
 ### States
 

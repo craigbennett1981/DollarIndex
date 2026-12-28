@@ -13,6 +13,7 @@ from html import escape
 from math import fsum
 
 from .calc import period_starts
+from .canada import CURRENCIES as BANK_QUOTES
 from .countries import NAMES
 from .economies import PARTS
 from .moments import NOTES, TURN, turns
@@ -22,6 +23,7 @@ DEFAULT = "1M"
 WEEKLY = ("5Y", "All")  # long periods are drawn from one point a week
 OVER = {"1W": "over the past week", "1M": "over the past month", "1Y": "over the past year",
         "5Y": "over the past five years"}
+SINCE = "since it began"
 EACH = {"1W": "weekly", "1M": "monthly", "1Y": "yearly"}
 LITTLE, LITTLE_WEEK = 0.5, 0.3
 BROAD, HALF = 67, 50
@@ -56,6 +58,8 @@ LINKS = {  # where each source is published: key: (name, address)
 }
 IMF_LINKED = 2023  # the report the IMF link above goes to
 LATE_AFTER = 5  # days without new data before the page says so
+PLACES = ("", "second-", "third-", "fourth-", "fifth-", "sixth-", "seventh-", "eighth-", "ninth-", "tenth-")  # smaller effects get no place
+EVERY = 4  # a single currency's line since the start uses every fourth of the main chart's points, to keep the page small
 SHOWN = 8  # contributions listed before the rest are combined
 
 
@@ -199,6 +203,78 @@ def bars(contributions, change):
     return {"rows": shown, "total": round(change, 2)}
 
 
+def the(currency):
+    """The currency's name inside a sentence."""
+    return "the " + (NAMES[currency] if currency != "EUR" else "euro")
+
+
+def moved_by(change):
+    size = f"{abs(change):.1f}"
+    return ("rose " if change > 0 else "fell ") + size + "%" if float(size) else "hardly moved"
+
+
+def against(currency, change, period, start, late, contributions, whole, joined):
+    """(headline, line below it) for the dollar against one currency.
+
+    `late` says our rate for it began after the period did; `joined` is the month it entered the index, if that was later.
+    """
+    over = OVER.get(period) if not late else None
+    over = over or f"since {datetime.date.fromisoformat(start):%B %Y}" + (", when our rate for it begins" if late else "")
+    size = f"{abs(change):,.1f}"
+    head = (f"The dollar is {'up' if change > 0 else 'down'} {size}% against {the(currency)} {over}" if float(size.replace(",", ""))
+            else f"The dollar has hardly moved against {the(currency)} {over}")
+    points = contributions.get(currency, 0)
+    index = f"the index, which {moved_by(whole)}" + (f" {OVER.get(period, SINCE)}" if late else "")
+    if round(abs(points), 2):
+        rank = 1 + sum(abs(v) > abs(points) for v in contributions.values())
+        way = "added {} percentage points to" if points > 0 else "took {} percentage points from"
+        below = f"This {way.format(f'{abs(points):.2f}')} {index}."
+        if rank <= len(PLACES):
+            below += f" That was the {PLACES[rank - 1]}largest effect of any currency."
+        if not joined and float(size.replace(",", "")) and change * points < 0:
+            below += " The two differ in direction because its weight changed along the way."
+    else:
+        below = f"This made almost no difference to {index}."
+    return head, below + (f" T{the(currency)[1:]} joined the index in {joined}, so only moves since then count here." if joined else "")
+
+
+def rate_from(currency):
+    """Which of RATES says where the currency's rate comes from."""
+    return {"VND": "norway", "TWD": "taiwan"}.get(currency) or ("bank" if currency in ("CAD", *BANK_QUOTES) else "ecb")
+
+
+def one_by_one(dates, levels, held, added, main, lines, ours):
+    """Everything the page shows about each of today's currencies: {code: ...}, in order of name.
+
+    `levels` is {currency: the dollar's level against it}, `held` is {effective date: {currency: weight in %}}, and
+    `lines` is {period: dates to draw}.
+    """
+    at, now, out = {d: i for i, d in enumerate(dates)}, held[max(held)], {}
+    month = lambda date: f"{datetime.date.fromisoformat(date):%B %Y}"
+    for c in sorted(now, key=NAMES.get):
+        entered = min(d for d in held if c in held[d])
+        if entered == max(held):
+            weight = f"It joined in {month(entered)}, and is {now[c]:.1f}% of the index."
+        else:
+            then = "when the index began" if entered <= dates[0] else f"when it joined in {month(entered)}"
+            weight = f"It is {now[c]:.1f}% of the index now, against {held[entered][c]:.1f}% {then}."
+        periods = {}
+        for period in PERIODS:
+            grid = [at[d] for d in lines[period]]
+            points = [i for i in grid if levels[c][i] is not None]
+            start, digits = points[0], 1 if period in WEEKLY else 2
+            head, below = against(c, percent(levels[c], start, points[-1]), period, dates[start], start != grid[0], added[period],
+                                  main["periods"][period]["change"], month(entered) if entered > dates[grid[0]] else None)
+            periods[period] = {"head": head, "below": below, "from": day(dates[start]),
+                               "line": [round(percent(levels[c], start, i), digits) + 0.0 for i in points]}
+            if start != grid[0]:  # it begins later, so the index beside it must too
+                periods[period]["skip"] = grid.index(start)
+                periods[period]["index"] = [round(percent(ours, start, i), 2) + 0.0 for i in points]
+        out[c] = {"name": NAMES[c], "the": the(c), "rate": rate_from(c), "weight": weight, "periods": periods,
+                  "weights": [round(held[d][c], 2) if c in held[d] else None for d in sorted(held)]}
+    return out
+
+
 def rows(text):
     return list(csv.DictReader(io.StringIO(text)))
 
@@ -247,13 +323,10 @@ def beside_dxy(summary, weights, year):
 
     `weights` is {currency: % of the index}, as now in force, from trade in `year`.
     """
-    def moved(change):
-        size = f"{abs(change):.1f}"
-        return ("rose " if change > 0 else "fell ") + size + "%" if float(size) else "hardly moved"
     whole = summary["series"]["dollar"]["periods"]["1Y"]["change"]
     advanced, emerging = (summary["economies"][p]["periods"]["1Y"]["change"] for p in PARTS)
-    example = (f"Over the year to {day(summary['data_date'])}, the dollar {moved(advanced)} against advanced economies and "
-               f"{moved(emerging)} against emerging ones. Our index covers both, and {moved(whole)}.")
+    example = (f"Over the year to {day(summary['data_date'])}, the dollar {moved_by(advanced)} against advanced economies and "
+               f"{moved_by(emerging)} against emerging ones. Our index covers both, and {moved_by(whole)}.")
     table = [("Currencies", len(weights), len(DXY)), ("Euro's weight", f"{weights['EUR']:.1f}%", f"{DXY['EUR']:.1f}%"),
              ("China and Mexico together", f"{weights['CNY'] + weights['MXN']:.1f}%", "Left out"),
              ("Weights based on", f"US trade in {year}", "Main US trading partners in 1973"),
@@ -290,7 +363,7 @@ def sources(summary, fed_to):
         ("Exchange rates before May 2017, on Canadian holidays, and for currencies the Bank of Canada does not quote or rounds too heavily",
          link("ecb"), f"Daily, from January 2011 to {to}"),
         ("Taiwan dollar rate", link("taiwan"), f"Daily, from January 2011 to {to}. Since May 2017, used only when the Bank of Canada has no rate"),
-        ("Vietnamese dong rate", link("norway"), f"Daily, from September 2021 to {to}, or the last one before it"),
+        ("Vietnamese dong rate", link("norway"), f"Daily, from January 2021 to {to}, or the last one before it"),
         ("Fed's broad index, and our test results against it", link("fed"),
          f"Daily, to {fed_to}" if fed_to else "Not available today"),
         ("Fed's indexes for advanced and emerging economies, and which currencies count as advanced",
@@ -311,6 +384,20 @@ def sources(summary, fed_to):
          link("oecd") + " (accessed on 28 December 2026)", "2009 to 2024"),
         ("What the DXY holds and how it is weighted. No DXY values are used on this page", link("ice"), "Version 3.1, April 2021"),
     ]
+
+
+def members_gone(steps):
+    """Currencies that were in the index and have left: [(name, review it joined at, review it left at)]."""
+    reviews = sorted(steps)
+    held = {c: [d for d in reviews if c in steps[d]] for c in {c for s in steps.values() for c in s} - set(steps[reviews[-1]])}
+    return [(NAMES[c], int(d[0][:4]), int(reviews[reviews.index(d[-1]) + 1][:4])) for c, d in sorted(held.items())]
+
+
+def rate_sources():
+    """Where a currency's rate comes from, as HTML, by the key rate_from() gives."""
+    return {"bank": f"{link('bank')} where it has one, from May 2017, converted by us to a rate against the US dollar; otherwise {link('ecb')}",
+            "taiwan": f"{link('bank')} from May 2017, converted by us to a rate against the US dollar; otherwise {link('taiwan')}",
+            "norway": link("norway"), "ecb": link("ecb")}
 
 
 def data(files):
@@ -347,7 +434,21 @@ def data(files):
             "groups": [{"name": name, "members": [NAMES[c] for c in g["members"]],
                         "change": g["periods"][period]["change"], "points": g["periods"][period]["contribution"]}
                        for name, g in groups["groups"].items() if g["members"]]}
+    each, steps = rows(files["data/currencies.csv"]), {}
+    if [r["date"] for r in each] != dates:
+        raise ValueError("series.csv and currencies.csv have different dates")
+    for r in held:
+        if r["series"] == "dollar" and r["effective"] <= dates[-1]:
+            steps.setdefault(r["effective"], {})[r["currency"]] = float(r["weight_percent"])
+    drawn = {}  # which of the main chart's points a single currency's line uses
+    for period, shown in periods.items():
+        count = len(shown["line"]["dates"])
+        drawn[period] = sorted({0, *range(count - 1, 0, -EVERY)}) if period == "All" else list(range(count))
     return {
+        "currencies": one_by_one(dates, {c: column(each, c) for c in now["dollar"]}, steps, added["dollar"], main,
+                                 {k: [periods[k]["line"]["dates"][i] for i in v] for k, v in drawn.items()}, ours),
+        "drawn": {"All": drawn["All"]}, "rate_sources": rate_sources(), "gone": members_gone(steps),
+        "reviews": [int(d[:4]) for d in sorted(steps)], "largest": max(now["dollar"], key=lambda c: steps[max(steps)][c]),
         "date": dates[-1], "default": DEFAULT, "late_after": LATE_AFTER, "fed_to": day(max(fed)) if fed else None,
         "since": f"{datetime.date.fromisoformat(dates[0]):%B %Y}", "years": int(dates[-1][:4]) - int(dates[0][:4]),
         "moments": [m for _, m in moments], "turn": f"{TURN:g}", "periods": periods, "review": groups["review"],
