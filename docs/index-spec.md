@@ -422,6 +422,28 @@ Reported but not judged: the same comparison with only the currencies the Bank h
 
 An all-day average is smoother than a noon rate, which alone keeps the daily correlation to about 0.95 at best.
 
+**Result, run once on 2026-12-28: every mark met, so the rates are good enough to switch to.** It covers 2,330 days, from 2 May 2017 to 18 December 2026.
+
+| Measure | ECB version | Bank of Canada version | Mark |
+|---|---:|---:|---:|
+| Correlation of daily changes | 0.686 | 0.966 | 0.85 |
+| Gain, and its lower bound | | 0.280; 0.254 | 0.10; 0.05 |
+| Error in daily changes, and its lower bound | | 68% lower; 67% | 25%; 15% |
+| Opposite direction on clear days | 13.7% | 0.4% | 10% |
+| Years with a higher daily correlation | | 10 of 10 | All |
+| Correlation of 5-day changes | 0.938 | 0.993 | No lower |
+| Correlation of 21-day changes | 0.985 | 0.997 | No lower |
+| Opposite 21-day changes | 0.3% | 0.0% | 2% |
+| Average 250-day difference | 0.28 | 0.20 | 0.75 |
+| Largest 250-day difference | 1.56 | 0.86 | 2.0 |
+| Error in 21-day changes, and its lower bound | | 58% lower; 55% | 10%; 0% |
+
+- **The hour was the limit, not our weights.** With the Fed's own weights the Bank's rates give 0.968, almost the same as ours. With only the currencies the Bank has quoted throughout, the figure is also 0.968.
+- **It holds every year.** The yearly figure is between 0.958 and 0.971, against 0.62 to 0.77 for the ECB version.
+- **The two versions do not drift apart.** Over the whole period they differ by 0.05 points. They were furthest apart on 10 November 2022, by 1.3 points: US inflation figures came out after the ECB's reading, which showed the dollar up 0.4% that day while the Fed's index fell 1.0%.
+- **It would also be a closer early estimate.** The error in predicting the Fed's unpublished value for the same day, from February 2019, is 0.09 against 0.29. This was not judged, and it leaves out that the Bank publishes six hours later. On Mondays that is just after the Fed's weekly release, not before it.
+- **Closer to the Fed does not mean better than the Fed.** This shows that we would match its reading more closely, nothing more.
+
 Run `python3 research/new_york.py simulate` or `compare`.
 
 ### Does it explain?

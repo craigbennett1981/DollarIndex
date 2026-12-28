@@ -1,0 +1,51 @@
+index,first,last,measure,ecb,bank_of_canada,rule,limit,passes
+our index,2017-05-02,2026-12-18,daily correlation,0.6860,0.9660,at least,0.85,True
+our index,2017-05-02,2026-12-18,gain in daily correlation,,0.2800,at least,0.1,True
+our index,2017-05-02,2026-12-18,"the same, lower bound",,0.2541,at least,0.05,True
+our index,2017-05-02,2026-12-18,"daily error, % lower",,68.3166,at least,25,True
+our index,2017-05-02,2026-12-18,"daily error, lower bound",,66.6579,at least,15,True
+our index,2017-05-02,2026-12-18,"opposite direction on clear days, %",13.6646,0.3727,at most,10,True
+our index,2017-05-02,2026-12-18,"years with a higher daily correlation, %",0.0000,100.0000,at least,100,True
+our index,2017-05-02,2026-12-18,gain in 5-day correlation,,0.0542,at least,0,True
+our index,2017-05-02,2026-12-18,gain in 21-day correlation,,0.0121,at least,0,True
+our index,2017-05-02,2026-12-18,correlation of 5-day changes,0.9383,0.9925,at least,0.9,True
+our index,2017-05-02,2026-12-18,correlation of 21-day changes,0.9853,0.9974,at least,0.98,True
+our index,2017-05-02,2026-12-18,"opposite 21-day changes, %",0.2862,0.0000,at most,2.0,True
+our index,2017-05-02,2026-12-18,average 250-day difference,0.2798,0.2040,at most,0.75,True
+our index,2017-05-02,2026-12-18,largest 250-day difference,1.5630,0.8585,at most,2.0,True
+our index,2017-05-02,2026-12-18,"21-day error, % lower",,57.9631,at least,10,True
+our index,2017-05-02,2026-12-18,"21-day error, lower bound",,55.1878,at least,0,True
+our index,2017-05-02,2026-12-18,answer,,switch,,,
+same currencies only,2017-05-02,2026-12-18,daily correlation,0.6844,0.9682,,,
+same currencies only,2017-05-02,2026-12-18,gain in daily correlation,,0.2838,,,
+same currencies only,2017-05-02,2026-12-18,"the same, lower bound",,0.2575,,,
+same currencies only,2017-05-02,2026-12-18,"daily error, % lower",,70.0106,,,
+same currencies only,2017-05-02,2026-12-18,"daily error, lower bound",,68.2670,,,
+same currencies only,2017-05-02,2026-12-18,"opposite direction on clear days, %",13.6646,0.2484,,,
+same currencies only,2017-05-02,2026-12-18,"years with a higher daily correlation, %",0.0000,100.0000,,,
+same currencies only,2017-05-02,2026-12-18,gain in 5-day correlation,,0.0549,,,
+same currencies only,2017-05-02,2026-12-18,gain in 21-day correlation,,0.0122,,,
+same currencies only,2017-05-02,2026-12-18,correlation of 5-day changes,0.9375,0.9924,,,
+same currencies only,2017-05-02,2026-12-18,correlation of 21-day changes,0.9847,0.9969,,,
+same currencies only,2017-05-02,2026-12-18,"opposite 21-day changes, %",0.3434,0.0000,,,
+same currencies only,2017-05-02,2026-12-18,average 250-day difference,0.2950,0.2231,,,
+same currencies only,2017-05-02,2026-12-18,largest 250-day difference,1.6484,1.0046,,,
+same currencies only,2017-05-02,2026-12-18,"21-day error, % lower",,53.3632,,,
+same currencies only,2017-05-02,2026-12-18,"21-day error, lower bound",,50.2996,,,
+Fed's weights,2017-05-02,2026-12-18,daily correlation,0.6860,0.9675,,,
+Fed's weights,2017-05-02,2026-12-18,gain in daily correlation,,0.2815,,,
+Fed's weights,2017-05-02,2026-12-18,"the same, lower bound",,0.2556,,,
+Fed's weights,2017-05-02,2026-12-18,"daily error, % lower",,69.7906,,,
+Fed's weights,2017-05-02,2026-12-18,"daily error, lower bound",,68.1271,,,
+Fed's weights,2017-05-02,2026-12-18,"opposite direction on clear days, %",13.5404,0.2484,,,
+Fed's weights,2017-05-02,2026-12-18,"years with a higher daily correlation, %",0.0000,100.0000,,,
+Fed's weights,2017-05-02,2026-12-18,gain in 5-day correlation,,0.0550,,,
+Fed's weights,2017-05-02,2026-12-18,gain in 21-day correlation,,0.0123,,,
+Fed's weights,2017-05-02,2026-12-18,correlation of 5-day changes,0.9378,0.9928,,,
+Fed's weights,2017-05-02,2026-12-18,correlation of 21-day changes,0.9853,0.9976,,,
+Fed's weights,2017-05-02,2026-12-18,"opposite 21-day changes, %",0.2862,0.0000,,,
+Fed's weights,2017-05-02,2026-12-18,average 250-day difference,0.3694,0.3198,,,
+Fed's weights,2017-05-02,2026-12-18,largest 250-day difference,2.1582,1.1204,,,
+Fed's weights,2017-05-02,2026-12-18,"21-day error, % lower",,56.5836,,,
+Fed's weights,2017-05-02,2026-12-18,"21-day error, lower bound",,53.5462,,,
+our index,2019-02-05,2026-12-18,error predicting the Fed's unpublished value,0.2931,0.0919,,,

@@ -101,6 +101,7 @@ python3 -m unittest            # run the tests, offline
 | `data/inputs/` | Trade and holdings by country, with the address and checksum of every file used; IMF exchange-rate regimes, entered by hand; the currency groups |
 | `data/ecb/` | ECB rates as published, and a log of any the ECB later changes |
 | `research/sooner.py` | How well the index predicts the Fed's value for the same day, before the Fed publishes it |
+| `research/new_york.py` | Whether rates averaged over the New York day follow the Fed's daily moves better than the ECB's. A study; it feeds nothing on the page |
 | `research/group_record.py` | How the dollar has moved against each group when markets were nervous |
 | `research/flow_choices.py` | How much the capital-flow line depends on choices about the data |
 | `data/taiwan/` | Taiwan dollar daily closes, and a log of any later changes |
