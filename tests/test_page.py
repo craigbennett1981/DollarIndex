@@ -9,10 +9,11 @@ import shutil
 import tempfile
 import unittest
 from math import fsum
+from unittest import mock
 from xml.etree import ElementTree
 
 from dollarindex import __main__ as cli
-from dollarindex import NAME, VERSION, calc, ecb, page
+from dollarindex import NAME, VERSION, calc, ecb, moments, page
 
 
 class Headline(unittest.TestCase):
@@ -104,6 +105,11 @@ class Pieces(unittest.TestCase):
         for fields in ({"a": "1"}, {"a": "1", "b": "2", "c": "3"}):
             with self.assertRaisesRegex(ValueError, "differ"):
                 page.render("{{a}}{{b}}", fields)
+
+    def test_turning_points_by_hand(self):
+        # 100 is a low once 110 is reached. 110 is a high once 101 is reached (down 8.2%); 99 is a low once 107 is (up 8.1%); 112 has not turned yet.
+        self.assertEqual(moments.turns([100, 110, 104, 101, 99, 103, 107, 112, 105]), [(0, False), (1, True), (4, False)])
+        self.assertEqual(moments.turns([100, 107, 100, 107]), [])
 
     def test_long_lines_keep_both_ends(self):
         self.assertEqual(page.thin(3, 14), [3, 4, 9, 14])
@@ -199,7 +205,7 @@ class Built(unittest.TestCase):
 
     def test_local_links_are_published(self):
         html = page.build(self.files)
-        self.assertEqual(re.findall(r'href="([^"#:]+)"', html), [])  # full addresses, so a saved copy works too
+        self.assertEqual(re.findall(r'href="([^"#:$]+)"', html), [])  # full addresses, so a saved copy works too; a $ is filled in by the script
         self.assertEqual(set(re.findall(f'href="{page.SHOWN_AT}([^"]+)"', html)), set(self.files))
 
     def test_addresses_of_sections_keep_working(self):
@@ -215,6 +221,39 @@ class Built(unittest.TestCase):
         for part in re.findall(r'<details class="fold".*?</details>', body, re.S):
             self.assertRegex(part, r"<summary><span><h3>[^<]+</h3><span class=\"short\">[^<]+</span></span></summary>")
         self.assertIn("It has not been shown to be better than the Fed's.</span></span></summary>", body)
+
+    def test_the_big_moments_follow_the_rule(self):
+        content = page.data(self.files)
+        fed = [(r["date"], float(r["fed_broad"])) for r in page.rows(self.files["data/series.csv"]) if r["fed_broad"]]
+        early = [m for m in content["moments"] if m["date"] < "2026"]
+        self.assertEqual(len(early), 8)
+        theirs = [(fed[i][0], high) for i, high in moments.turns([v for _, v in fed])][:8]
+        for ours, (date, high) in zip(early, theirs):  # the Fed's index turned at the same times
+            self.assertEqual(ours["high"], high)
+            self.assertLessEqual(abs((datetime.date.fromisoformat(ours["date"]) - datetime.date.fromisoformat(date)).days), 4)
+        for period in content["periods"].values():
+            for k in period["moments"]:
+                self.assertIn(content["moments"][k]["date"], period["line"]["dates"])
+        self.assertEqual(len(content["periods"]["All"]["moments"]), len(content["moments"]))
+
+    def test_every_big_moment_has_a_note_and_sources_from_the_time(self):
+        for moment in page.data(self.files)["moments"]:
+            self.assertIn(moment["date"], moments.NOTES)
+        for date, (text, sources) in moments.NOTES.items():
+            self.assertTrue(text and sources)
+            self.assertNotRegex(text.lower(), r"\b(because|caused?|drove|led to|due to|thanks to|sent|pushed)\b")
+            for _, on, address in sources:
+                self.assertTrue(address.startswith("https://"))
+                if len(on) == 7:
+                    self.assertLessEqual(abs(int(on[:4]) * 12 + int(on[5:]) - int(date[:4]) * 12 - int(date[5:7])), 1)
+                else:
+                    self.assertLessEqual(abs((datetime.date.fromisoformat(on) - datetime.date.fromisoformat(date)).days), moments.NEAR)
+
+    def test_a_big_moment_without_a_note_is_still_marked(self):
+        with mock.patch.dict(moments.NOTES, clear=True):
+            shown = page.data(self.files)["moments"]
+        self.assertGreaterEqual(len(shown), 8)
+        self.assertTrue(all(m["move"] and m["text"] == "" and m["sources"] == [] for m in shown))
 
     def test_no_link_starts_a_download(self):
         for address in re.findall(r'href="(http[^"]+)"', page.build(self.files)):

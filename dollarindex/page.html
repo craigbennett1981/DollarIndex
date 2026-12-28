@@ -48,6 +48,10 @@ section,.fold,#beta{scroll-margin-top:76px}
 .plot{position:relative}svg{display:block;width:100%;overflow:visible}svg text{fill:var(--soft);font-size:13px}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:0 0 10px;color:var(--soft)}.key span{display:flex;align-items:center;gap:7px}.key i{width:22px;height:0;border-top:3px solid var(--ours)}.key .f{border-top:2px dotted var(--soft)}
 .tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 11px;border-radius:7px;font-size:13px;white-space:nowrap;line-height:1.5}
+.mark text{fill:var(--bg);font-size:12px;font-weight:700}.mark .on{fill:var(--ink);font-weight:600}#moments h3{margin:22px 0 4px}#moments .sub{margin-bottom:6px}
+#moments ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,56px)}#moments li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+#moments i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;display:grid;place-items:center}#moments li p{margin:2px 0 0}#moments small{color:var(--soft);font-size:14px}
+#moments button{font:inherit;min-height:44px;padding:0;border:0;background:none;color:var(--ours);text-decoration:underline;cursor:pointer}
 .two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(30px,5vw,72px)}
 .row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.4em;gap:10px;align-items:center;min-height:31px;font-size:15px}
 .track{position:relative;height:16px}.track::before{content:"";position:absolute;left:var(--z);top:-8px;bottom:-8px;border-left:1px solid var(--soft)}.track em{position:absolute;height:100%}
@@ -64,7 +68,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 .fold{border-top:1px solid var(--line)}.fold:last-child{border-bottom:1px solid var(--line)}.fold>summary{padding:12px 0;font-weight:400}.fold>summary::before{font-size:22px;width:1.3em;flex:none}h3{font-size:clamp(18px,1.7vw,20px);line-height:1.25;margin:0}.short{color:var(--soft)}.fold[open] .short{display:none}.fold>summary~*{margin-bottom:26px}.fold .two p:first-child{margin-top:0}#data-and-method .fold{margin-top:22px}
 .more{font:inherit;font-weight:600;min-height:44px;margin:14px 0 4px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);cursor:pointer}
 a{color:var(--ours)}.links{display:flex;flex-wrap:wrap;gap:0 24px}.links a{min-height:44px;display:flex;align-items:center}
-@media(max-width:760px){h1{text-wrap:balance}.two{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:8.4em minmax(0,1fr) 3.7em;font-size:14px}.seg button{min-width:44px;padding:0 9px;font-size:15px}
+@media(max-width:760px){#moments ol{grid-template-columns:minmax(0,1fr)}h1{text-wrap:balance}.two{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:8.4em minmax(0,1fr) 3.7em;font-size:14px}.seg button{min-width:44px;padding:0 9px;font-size:15px}
 .kind{grid-template-columns:minmax(0,1fr) 5.4em;gap:6px 14px}.kind .track{grid-column:1/-1;grid-row:2;margin:10px 0 6px}.kind .none{display:none}.kind .p{grid-column:1/-1;text-align:left!important;color:var(--soft);font-size:14px}.kind .p::before{content:"Added to the index: "}.kind.hd{display:none}.kind.sum .p::before{content:""}.kind.sum .p,.kind.sum div:empty{display:none}
 th,td{padding:7px 5px;font-size:13px}.stats{gap:14px 26px}.stats .level{flex-basis:100%}}
 </style>
@@ -87,6 +91,7 @@ th,td{padding:7px 5px;font-size:13px}.stats{gap:14px 26px}.stats .level{flex-bas
 <h2>How it got here</h2><p class="sub" id="cs"></p>
 <div class="key"><span><i></i>{{name}}</span><span id="fk"><i class="f"></i>Fed's broad index</span></div>
 <div class="plot"><svg id="chart" height="360" tabindex="0" role="img"></svg><div class="tip" id="tip" role="status" hidden></div></div>
+<div id="moments"></div>
 <details><summary>Show as a table</summary><div class="scroll"><table id="ctab"></table></div></details>
 <p class="note" id="sn"></p>
 <p class="src">Source: our calculation from the Bank of Canada, the ECB and the central banks of Taiwan and Norway (exchange rates); US Census Bureau and BEA (trade weights). Fed's index: Federal Reserve Board, via FRED. <a href="#sources">Details</a></p>
@@ -160,29 +165,34 @@ const $=id=>document.getElementById(id),X=JSON.parse($("data").textContent),name
 let p=(location.hash.match(/period=(\w+)/)||[])[1];if(!X.periods[p])p=X.default;let hov=null;
 const sg=(x,d=1)=>{if(x==null)return"\u2013";const r=Math.abs(x).toFixed(d);return(+r==0?"":x>0?"+":"\u2212")+r};
 const fd=(s,y=1)=>new Date(s+"T00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",...(y?{year:"numeric"}:{}),timeZone:"UTC"});
+const fm=s=>new Date(s.slice(0,7)+"-01T00:00Z").toLocaleDateString("en-GB",{month:"short",year:"numeric",timeZone:"UTC"});
 const ticks=(lo,hi,n)=>{const r=(hi-lo)/n||1,m=10**Math.floor(Math.log10(r)),s=[1,2,5,10].map(x=>x*m).find(x=>x>=r),o=[];for(let v=Math.ceil(lo/s)*s;v<=hi+1e-9;v+=s)o.push(+v.toFixed(6));return o};
 // One bar from a shared zero line. Signs and figures repeat what colour shows.
 const scale=v=>{const lo=Math.min(0,...v),hi=Math.max(0,...v),w=hi-lo||1;return{z:-lo/w*100,f:x=>Math.abs(x)/w*100}};
 const track=(v,s,c)=>{const w=s.f(v||0);return`<div class="track" style="--z:${s.z}%" aria-hidden="true"><em style="left:${v<0?s.z-w:s.z}%;width:${w}%;background:${c||(v<0?"var(--down)":"var(--up)")};border-radius:${v<0?"4px 0 0 4px":"0 4px 4px 0"}"></em></div>`};
 const cap=s=>s[0].toUpperCase()+s.slice(1);
-function chart(){const el=$("chart"),L=X.periods[p].line,n=L.dates.length-1,W=el.clientWidth,H=360,wide=W>=600,m={l:44,r:wide?124:10,t:12,b:28};
+function chart(){const el=$("chart"),L=X.periods[p].line,n=L.dates.length-1,W=el.clientWidth,H=360,wide=W>=600,M=X.periods[p].moments.map((k,j)=>({...X.moments[k],n:j+1,i:L.dates.indexOf(X.moments[k].date)})),m={l:44,r:wide?124:10,t:M.length?48:12,b:M.length?72:28};
 const all=[...L.ours,...L.fed.filter(v=>v!=null)],lo=Math.min(...all),hi=Math.max(...all),px=i=>m.l+(W-m.l-m.r)*i/n,py=v=>m.t+(H-m.t-m.b)*(hi-v)/(hi-lo||1);
 const path=a=>"M"+a.map((v,i)=>v==null?null:px(i).toFixed(1)+","+py(v).toFixed(1)).filter(Boolean).join("L");
 let h=ticks(lo,hi,5).map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${py(v)}" y2="${py(v)}" stroke="${v==0?"var(--soft)":"var(--line)"}"/><text x="${m.l-8}" y="${py(v)+4}" text-anchor="end">${v==0?"0%":sg(v,Math.abs(v%1)>1e-6?1:0)}</text>`).join("");
-const k=Math.min(n,wide?4:2);for(let j=0;j<=k;j++){const i=Math.round(n*j/k);h+=`<text x="${px(i)}" y="${H-6}" text-anchor="${j==0?"start":j==k?"end":"middle"}">${p=="5Y"||p=="All"?new Date(L.dates[i]+"T00:00Z").toLocaleDateString("en-GB",{month:"short",year:"numeric",timeZone:"UTC"}):fd(L.dates[i],0)}</text>`}
+const k=Math.min(n,wide?4:2);for(let j=0;j<=k;j++){const i=Math.round(n*j/k);h+=`<text x="${px(i)}" y="${H-6}" text-anchor="${j==0?"start":j==k?"end":"middle"}">${p=="5Y"||p=="All"?fm(L.dates[i]):fd(L.dates[i],0)}</text>`}
 const fi=L.fed.findLastIndex(v=>v!=null);
 h+=`<path d="${path(L.fed)}" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/><path d="${path(L.ours)}" fill="none" stroke="var(--ours)" stroke-width="2.5" stroke-linejoin="round"/>`;
+// Big moments: numbers match the list below the chart. Highs are marked above the line, lows below it.
+for(const q of M){const x=px(q.i),y=py(L.ours[q.i]),s=q.high?-1:1;h+=`<g class="mark"><line x1="${x}" x2="${x}" y1="${y}" y2="${y+s*12}" stroke="var(--ink)"/><circle cx="${x}" cy="${y}" r="3.5" fill="var(--ink)"/><circle cx="${x}" cy="${y+s*21}" r="10" fill="var(--ink)"/><text x="${x}" y="${y+s*21+4}" text-anchor="middle">${q.n}</text>${wide?`<text class="on" x="${x+14}" y="${y+s*21+4}">${fm(q.date)}</text>`:""}</g>`}
 if(wide){let a=py(L.ours[n]),b=fi<0?a+40:py(L.fed[fi]);if(Math.abs(a-b)<17){const c=(a+b)/2,u=a<=b?1:-1;a=c-9*u;b=c+9*u}
 h+=`<text x="${W-m.r+10}" y="${a+4}" style="fill:var(--ink);font-weight:600">Dollar ${sg(L.ours[n])}%</text>`;if(fi>=0)h+=`<text x="${W-m.r+10}" y="${b+4}">Fed ${sg(L.fed[fi])}%</text>`}
 if(hov!=null){hov=Math.max(0,Math.min(n,hov));const x=px(hov);h+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H-m.b}" stroke="var(--soft)"/><circle cx="${x}" cy="${py(L.ours[hov])}" r="5" fill="var(--ours)" stroke="var(--bg)" stroke-width="2"/>`;if(L.fed[hov]!=null)h+=`<circle cx="${x}" cy="${py(L.fed[hov])}" r="4" fill="var(--soft)" stroke="var(--bg)" stroke-width="2"/>`;
-const t=$("tip");t.hidden=false;t.innerHTML=`<b>${fd(L.dates[hov])}</b><br>{{name}} ${sg(L.ours[hov],2)}%${X.fed_to?`<br>Fed ${L.fed[hov]==null?"not published yet":sg(L.fed[hov],2)+"%"}`:""}`;t.style.left=Math.max(0,Math.min(W-t.offsetWidth,x+(x>W/2?-t.offsetWidth-12:12)))+"px"}else $("tip").hidden=true;
-el.innerHTML=h;el.setAttribute("aria-label",`Line chart. {{name}} ${sg(L.ours[n])}% ${fi<0?"":`and Fed ${sg(L.fed[fi])}% `}since ${fd(L.dates[0])}. Use left and right arrow keys to read values.`);
+const t=$("tip");t.hidden=false;const q=M.find(q=>q.i==hov);t.innerHTML=`<b>${fd(L.dates[hov])}</b>${q?` (${q.n}: a ${q.high?"high":"low"})`:""}<br>{{name}} ${sg(L.ours[hov],2)}%${X.fed_to?`<br>Fed ${L.fed[hov]==null?"not published yet":sg(L.fed[hov],2)+"%"}`:""}`;t.style.left=Math.max(0,Math.min(W-t.offsetWidth,x+(x>W/2?-t.offsetWidth-12:12)))+"px"}else $("tip").hidden=true;
+el.innerHTML=h;el.setAttribute("aria-label",`Line chart. {{name}} ${sg(L.ours[n])}% ${fi<0?"":`and Fed ${sg(L.fed[fi])}% `}since ${fd(L.dates[0])}. Use left and right arrow keys to read values.${M.length?" The numbered points are described in the list below.":""}`);
 el.at_=e=>{const r=el.getBoundingClientRect();return Math.round((e.clientX-r.left-m.l)/(W-m.l-m.r)*n)}}
 function draw(){const P=X.periods[p],B=P.bars;hov=null;
 $("head").textContent=P.head;$("below").innerHTML=P.below;$("size").innerHTML=P.size;
 $("per").innerHTML=names.map(k=>`<button aria-pressed="${k==p}" data-k="${k}">${k}</button>`).join("");
-$("cs").textContent=`Percent change since ${P.from}. Higher means a stronger dollar.`+(p=="5Y"||p=="All"?" Drawn once a week.":"")+(X.fed_to?` The Fed's line stops at ${X.fed_to}, its latest figure.`:"");
+$("cs").textContent=`Percent change since ${P.from}. Higher means a stronger dollar.`+(p=="5Y"||p=="All"?` Drawn once a week${P.moments.length?", plus the numbered days":""}.`:"")+(X.fed_to?` The Fed's line stops at ${X.fed_to}, its latest figure.`:"");
 $("sn").textContent=P.size?`How large the move is: we compare its size, up or down, with the change over the same length of time to every earlier working day since ${X.since}.${p=="1Y"?" That history holds only about "+X.years+" separate years, so read this as a rough guide.":""} It describes the past, not the chance of it happening again.`:"We do not say how unusual a change this long is, because the history is too short to compare it with.";
+const K=P.moments.map(k=>X.moments[k]);
+$("moments").innerHTML=K.length?`<h3>The big moments</h3><p class="sub">The highs and lows from which the dollar then moved ${X.turn}% or more the other way. The notes say what was happening at the time, not why the dollar turned.</p><ol>`+K.map((q,j)=>`<li><i>${j+1}</i><div><b>${q.high?"High":"Low"}, ${fd(q.date)}</b><p>${q.move} ${q.text}</p>${q.sources.length?`<small>Source: ${q.sources.map(s=>`<a href="${s[2]}">${s[0]}, ${s[1].length>7?fd(s[1]):fm(s[1])}</a>`).join("; ")}</small>`:""}</div></li>`).join("")+"</ol>":X.moments.length?`<button type="button">See the big moments since ${X.since.slice(-4)}</button>`:"";
 chart();$("ctab").innerHTML=`<tr><th>Date</th><th>{{name}}</th>${X.fed_to?"<th>Fed's broad index</th>":""}</tr>`+P.line.dates.map((d,i)=>`<tr><td>${fd(d)}</td><td>${sg(P.line.ours[i],2)}%</td>${X.fed_to?`<td>${P.line.fed[i]==null?"\u2013":sg(P.line.fed[i],2)+"%"}</td>`:""}</tr>`).reverse().join("");
 let s=scale(B.rows.map(r=>r[1]));$("bars").innerHTML=B.rows.map(([n,v])=>`<div class="row"><span>${n}</span>${track(v,s)}<output>${sg(v,2)}</output></div>`).join("")+`<div class="row sum"><span>Total</span>${track(0,s)}<output>${sg(B.total,2)}%</output></div>`;
 $("br").textContent=P.breadth+"%";$("meter").innerHTML=`<i style="width:${P.breadth}%"></i><i></i>`;$("bn").textContent=P.unrated.length?`Leaves out the ${P.unrated.join(", ")}: our rate for it starts later.`:"";
@@ -202,6 +212,7 @@ $("wb").textContent=every?`Show only the largest ${TOP}`:`Show all ${W.length} c
 weights();$("wb").onclick=()=>{every=!every;weights()};
 $("ws").textContent=`US trade in ${X.review-1} with the places that use each currency, in billions of dollars, and what share of the basket that makes it. The headline uses the trade weights.`;
 $("wn").textContent=`Trade is imports plus exports of goods and services, without oil, gold and military goods. The euro's figure covers every country that uses it. Imports are counted by country of origin, usually where the product took its final form, so Chinese parts in a car built in Mexico count towards Mexico. Trade weights are from ${X.review-1}, and capital-flow weights from the end of ${X.flows.holdings_year}. The currencies of ${X.missing.countries.slice(0,-1).join(", ")} and ${X.missing.countries.at(-1)} are left out for lack of a suitable daily rate. They were ${X.missing.share}% of trade in ${X.missing.year}. The euro's capital-flow weight is uncertain: it falls to ${X.flows.euro_weight_without_custody_centres.toFixed(1)}% without Belgium, Luxembourg and Ireland, which hold many outsiders' investments.`;
+$("moments").addEventListener("click",e=>{if(e.target.matches("button")){p="All";history.replaceState(null,"","#period=All");draw();$("chart").focus()}});
 $("per").addEventListener("click",e=>{const k=e.target.dataset.k;if(k){p=k;history.replaceState(null,"","#period="+k);draw();$("per").querySelector(`[data-k="${k}"]`).focus()}});
 const el=$("chart");el.addEventListener("pointermove",e=>{hov=el.at_(e);chart()});el.addEventListener("pointerdown",e=>{hov=el.at_(e);chart()});for(const t of["pointerleave","blur"])el.addEventListener(t,()=>{hov=null;chart()});
 el.addEventListener("keydown",e=>{const n=X.periods[p].line.dates.length-1,s=Math.max(1,Math.round(n/60));if(e.key=="ArrowLeft"||e.key=="ArrowRight"){e.preventDefault();hov=(hov??n)+(e.key=="ArrowLeft"?-s:s);chart()}});

@@ -19,7 +19,7 @@ The Open Dollar Index measures the strength of the US dollar every working day. 
 
 **Example:** with weights of 50%, 30% and 20%, and dollar moves of +1%, −2% and 0%, the index goes from 100 to 100 × 1.01^0.5 × 0.98^0.3 × 1.00^0.2 = 99.89.
 
-The same sums show how much each currency added to the move, and what share of the basket the dollar rose against. The page also says how large a move is, by comparing it with every earlier move over the same length of time since 2011. It splits the move between advanced and emerging economies, using the Fed's list, and into risk-sensitive, safe-haven and managed currencies, and shows a second line weighted by capital flows instead of trade. The [spec](docs/index-spec.md) has the full rules.
+The same sums show how much each currency added to the move, and what share of the basket the dollar rose against. The page also says how large a move is, by comparing it with every earlier move over the same length of time since 2011. It splits the move between advanced and emerging economies, using the Fed's list, and into risk-sensitive, safe-haven and managed currencies, and shows a second line weighted by capital flows instead of trade. The main chart marks the highs and lows from which the dollar then moved 8% or more the other way, with a sourced note on what was happening at the time. The [spec](docs/index-spec.md) has the full rules.
 
 ## Compared with the DXY and the Fed's indexes
 

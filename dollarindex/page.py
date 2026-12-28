@@ -15,6 +15,7 @@ from math import fsum
 from .calc import period_starts
 from .countries import NAMES
 from .economies import PARTS
+from .moments import NOTES, TURN, turns
 
 PERIODS = ("1W", "1M", "1Y", "5Y", "All")
 DEFAULT = "1M"
@@ -121,15 +122,34 @@ def thin(first, last):
     return sorted({first, *range(last, first, -5)})
 
 
-def line(dates, ours, fed, start, period):
-    """Change since the period began, for our index and the Fed's. The Fed's stops at its last date."""
+def line(dates, ours, fed, start, period, marked=()):
+    """Change since the period began, for our index and the Fed's. The Fed's stops at its last date.
+
+    Weekly lines also include the `marked` days, so a high or low is drawn where it was.
+    """
     last, fed_dates = len(dates) - 1, sorted(fed)
     values = [fed[d] for d in fed_dates]
     begin = on_or_before(fed_dates, dates[start])
-    points = thin(start, last) if period in WEEKLY else range(start, last + 1)
+    points = sorted({*thin(start, last), *(i for i in marked if i > start)}) if period in WEEKLY else range(start, last + 1)
     return {"dates": [dates[i] for i in points], "ours": [round(percent(ours, start, i), 2) for i in points],
             "fed": [round(percent(values, begin, on_or_before(fed_dates, dates[i])), 2)
                     if fed_dates and dates[i] <= fed_dates[-1] else None for i in points]}
+
+
+def big_moments(dates, ours):
+    """Every turning point: [(position, what the page shows)]. One with no note yet is shown without it."""
+    out, before = [], 0
+    for i, high in turns(ours):
+        text, where = NOTES.get(dates[i], ("", []))
+        change, since = percent(ours, before, i), f"{datetime.date.fromisoformat(dates[before]):%B %Y}"
+        extreme = (max if high else min)(ours) == ours[i]
+        out.append((i, {
+            "date": dates[i], "high": high,
+            "move": f"The dollar had {'risen' if change > 0 else 'fallen'} {abs(change):.1f}% since {since}"
+                    + (f". This is still the {'highest' if high else 'lowest'} point since the index began in {dates[0][:4]}." if extreme else "."),
+            "text": text, "sources": [list(source) for source in where]}))
+        before = i
+    return out
 
 
 def comparison(dates, ours, flows, fed):
@@ -276,6 +296,8 @@ def sources(summary, fed_to):
         ("Fed's indexes for advanced and emerging economies, and which currencies count as advanced",
          "Federal Reserve Board, via FRED: " + "; ".join(link(k) for k in ("fed_advanced", "fed_emerging", "fed_list"))
          + ". The Danish krone is not in the Fed's list; the IMF counts Denmark as advanced", f"Daily, to {fed_to}" if fed_to else "Not available today"),
+        ("What was happening at each of the big moments on the chart", "Linked beside each one: the Federal Reserve, US Treasury, US Bureau "
+         "of Labor Statistics, Bank of England and IMF", "2011 onwards"),
         ("When the Fed published each week's values, for our test of whether we get there sooner", link("h10"),
          "February 2019 to December 2026"),
         ("Trade in goods, without oil, gold and military goods", link("goods") + " (annual imports and exports by country)", str(trade)),
@@ -306,7 +328,7 @@ def data(files):
     for series in ("dollar", "dollar_capital_flows"):
         newest[series] = max(r["effective"] for r in held if r["series"] == series and r["effective"] <= dates[-1])
         now[series] = {r["currency"]: r for r in held if (r["series"], r["effective"]) == (series, newest[series])}
-    periods = {}
+    periods, moments = {}, big_moments(dates, ours)
     for period in PERIODS:
         found = main["periods"][period]
         head, below = sentence(found["change"], found["breadth"], period, found["from"])
@@ -317,7 +339,8 @@ def data(files):
             "breadth": round(found["breadth"]), "regrouped": found["from"] < newest["dollar"],
             "unrated": [NAMES[c] for c in found["breadth_leaves_out"]],
             "bars": bars(added["dollar"][period], found["change"]),
-            "line": line(dates, ours, fed, starts[period], period), "compare": compared.get(period),
+            "line": line(dates, ours, fed, starts[period], period, [i for i, _ in moments]),
+            "moments": [k for k, (i, _) in enumerate(moments) if i > starts[period]], "compare": compared.get(period),
             "economies": [{"name": name, "members": [NAMES[c] for c in e["members"]], "change": e["periods"][period]["change"],
                            "points": e["periods"][period]["contribution"]} for name, e in summary["economies"].items()],
             "beside": split.get(period),
@@ -327,7 +350,7 @@ def data(files):
     return {
         "date": dates[-1], "default": DEFAULT, "late_after": LATE_AFTER, "fed_to": day(max(fed)) if fed else None,
         "since": f"{datetime.date.fromisoformat(dates[0]):%B %Y}", "years": int(dates[-1][:4]) - int(dates[0][:4]),
-        "periods": periods, "review": groups["review"],
+        "moments": [m for _, m in moments], "turn": f"{TURN:g}", "periods": periods, "review": groups["review"],
         "moved": [{"name": NAMES[m["currency"]], "from": m["from"], "to": m["to"]} for m in groups["moved"]],
         "weights": [[NAMES[c], round(float(r["weight_percent"]), 1),
                      round(float(now["dollar_capital_flows"].get(c, {"weight_percent": 0})["weight_percent"]), 1), r["group"],

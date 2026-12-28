@@ -1,6 +1,6 @@
 # Open Dollar Index specification
 
-Status: draft v1.13, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
+Status: draft v1.14, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
 
 ## Purpose
 
@@ -795,7 +795,7 @@ Do not deploy unless:
 
 ## Page design
 
-The page is `site/index.html`, one file of about 60 KB. `python3 -m dollarindex build` makes it from the [published files](#published-files) and the layout in `dollarindex/page.html`. `dollarindex/page.py` works out every figure and sentence, so they can be tested, and the browser only draws them. The test results, missing currencies and weights also come from those files.
+The page is `site/index.html`, one file of about 95 KB. `python3 -m dollarindex build` makes it from the [published files](#published-files) and the layout in `dollarindex/page.html`. `dollarindex/page.py` works out every figure and sentence, so they can be tested, and the browser only draws them. The test results, missing currencies and weights also come from those files.
 
 One sentence is still typed in by hand: that the safe-haven pattern has been weaker since 2019. Recheck it at each September review with `research/group_record.py`.
 
@@ -809,7 +809,7 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 | Beta notice | How far can I trust this? | See [Beta label](#beta-label) |
 | Headline | What happened? | A sentence written from the data, how broad and how large the move is, the data date, the index level, and changes over a month, a week and a year. The daily change comes last and smaller |
 | Controls | | Period: 1W, 1M, 1Y, 5Y, All. **1M is the default.** Periods follow the calendar and start from the last rate on or before that date. The controls stay in view and drive every section below |
-| Main chart | How did it get here? | The Open Dollar Index and the Fed's index, as change since the start of the period |
+| Main chart | How did it get here? | The Open Dollar Index and the Fed's index, as change since the start of the period, with the [big moments](#big-moments-on-the-chart) marked |
 | What moved it | Which currencies? | Contributions as bars: the eight largest, the rest combined, and a total that matches the chart |
 | Breadth | Was it widespread? | One large percentage and a two-part bar |
 | Advanced or emerging | Is it the euro and yen, or the peso and yuan? | The dollar's change against each part, what each added to the index, the currencies in each, and the same figures beside the Fed's two indexes up to their latest date. It says that the list is the Fed's and that the IMF's differs. `build` stops if a [test of the split](#does-the-split-into-advanced-and-emerging-economies-match-the-feds) fails |
@@ -830,6 +830,36 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 **Links open something to read, never a download.** The data files are linked where GitHub shows them as tables or text, and trade sources by their web page, not the file. The exact files used are in `data/inputs/files.csv`.
 
 The Fed's index is published later than ours. Draw it only as far as it goes, and compare changes only up to its last date.
+
+### Big moments on the chart
+
+Craig asked on 2026-12-28 for the big moments to be marked on the main chart. **A fixed rule picks the days, so nobody chooses which moves count.** Only the notes are written by hand, in `dollarindex/moments.py`.
+
+- **Rule:** mark each high from which the index then fell by 8% or more, and each low from which it then rose by 8% or more. A high or low is marked only once that has happened, so a mark never has to be taken back unless past rates are revised.
+- **The 8% was chosen after looking at the history,** as a readable number of marks. It is a choice about display, not a test result. On data to 24 December 2026, 7% marks nine days, 8% marks eight and 9% marks six.
+- **Check against the Fed's index:** the same rule on it gives the same eight turns, seven within a day of ours and July 2023 four days later.
+
+| Marked day | | Change since the one before |
+|---|---|---|
+| 26 July 2011 | Low | −4.9%, since the start on 31 January 2011 |
+| 28 December 2016 | High | +38.9% |
+| 1 February 2018 | Low | −11.0% |
+| 23 March 2020 | High | +17.9% |
+| 1 June 2021 | Low | −12.4% |
+| 27 September 2022 | High | +16.9% |
+| 14 July 2023 | Low | −8.6% |
+| 13 January 2025 | High, and the highest to date | +10.5% |
+
+29 January 2026 is a possible ninth. The index was 7.3% above that low on 24 December 2026. If the rise reaches 8% the mark appears by itself, and its note is already written.
+
+**Rules for the notes:**
+
+1. Say what was happening at the time. Never say or hint that it moved the dollar, and say above the list that the notes do not explain the turn.
+2. Every event and source is within 31 days of the marked day, before or after.
+3. Sources are official bodies (a central bank, finance ministry, statistics office or the IMF), linked beside the note with their dates. Every figure in the note is on the linked page.
+4. Which event to mention is still a judgement. Other things were happening too.
+
+A day with no note yet is marked with its date and size only, and `build` prints a warning. The marks are numbered on the chart, with the notes in a list below it. They show on "5Y" and "All", and on a shorter period only if a marked day falls inside it; otherwise a link opens "All". The weekly lines include the marked days, so each is drawn where it was.
 
 ### Search engines and link previews
 
@@ -876,7 +906,7 @@ Fixed rules write the headline for the chosen period, so nobody chooses the tone
 
 Five years and "All" have no such sentence. A note under the main chart says how the comparison is made, or why there is none.
 
-The last case of the first table matters. In the old Economic Index, 9% of the one-year periods with a clear move went against most of the basket. The thresholds are **(proposed)**, and for one week "little changed" means under 0.3% **(proposed)**. No causes are given, because the data does not show them. The kind-of-move section reports figures and never says that nerves caused a move.
+The last case of the first table matters. In the old Economic Index, 9% of the one-year periods with a clear move went against most of the basket. The thresholds are **(proposed)**, and for one week "little changed" means under 0.3% **(proposed)**. No causes are given, because the data does not show them. The same goes for the notes on the [big moments](#big-moments-on-the-chart). The kind-of-move section reports figures and never says that nerves caused a move.
 
 The key terms in these sentences are in bold: the kind and size of move, and the figures. Link previews carry the same words without it.
 
@@ -895,7 +925,7 @@ The key terms in these sentences are in bold: the kind and size of move, and the
 - The page works at 360 pixels wide without sideways scrolling, except inside tables.
 - Meet WCAG 2.2 AA for contrast, focus and keyboard use.
 - The headline and latest figures are written into the HTML at build time, so they appear without JavaScript and in link previews.
-- No third-party scripts or fonts. Target under 300 KB for the first load **(proposed)**. The page is about 60 KB with all five periods included, because "5Y" and "All" are drawn from one point a week. Everything it draws is in the one file, so no data can fail to load separately.
+- No third-party scripts or fonts. Target under 300 KB for the first load **(proposed)**. The page is about 95 KB with all five periods included, because "5Y" and "All" are drawn from one point a week, plus the marked days. Everything it draws is in the one file, so no data can fail to load separately.
 
 ### States
 

@@ -413,6 +413,9 @@ def build(reason=None, today=None):
     files["data/revisions.csv"] = to_csv(REVISIONS, rows)
     files["index.html"] = page.build(files)
     files.update(page.for_crawlers(files))
+    for moment in page.data(files)["moments"]:
+        if not moment["text"]:
+            print(f"warning: the chart marks {moment['date']} without a note; write one in dollarindex/moments.py", file=sys.stderr)
     for name, text in files.items():
         ecb.write_atomic(published(name), text)
     print(f"built {published('index.html')}; {len(revised)} series revised", file=sys.stderr)
