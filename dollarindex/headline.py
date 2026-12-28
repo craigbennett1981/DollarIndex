@@ -61,9 +61,11 @@ def last_review(inputs):
 
 
 def schedule(inputs):
-    history, members, steps = [], set(), []
+    members, steps = set(), []
     for review in range(FIRST_REVIEW, last_review(inputs) + 1):
-        history.append(trade_shares(inputs, review - 1, review))
+        # Both years are measured among the currencies eligible at this review.
+        years = [review - 1] if review == FIRST_REVIEW else [review - 2, review - 1]
+        history = [trade_shares(inputs, year, review) for year in years]
         members = choose(history, members)
         steps.append((effective_date(review), normalise({c: history[-1][c] for c in members})))
     return Schedule(steps)

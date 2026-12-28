@@ -44,7 +44,7 @@ jobs:
       - name: Trial only - every source must have answered
         if: env.LIVE != 'true'
         run: |
-          for source in "ECB rates to" "Taiwan rates to" "Fed index to"; do
+          for source in "ECB rates to" "Taiwan rates to" "Norwegian rates to" "Fed index to"; do
             grep "^$source" "$RUNNER_TEMP/fetch.log" || { echo "::error::no answer: $source"; failed=1; }
           done
           exit ${failed:-0}

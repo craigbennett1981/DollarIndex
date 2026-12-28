@@ -15,6 +15,11 @@ ONE = HEAD + "2026-01-02,1.25,0.8,N/A,\n2026-01-01,1.2,0.81,N/A,\n"
 TWO = HEAD + "2026-01-05,1.3,0.79,N/A,\n" + ONE[len(HEAD):]
 TAIWAN = '[{"日期":"20260102","NTD_USD":"31.5"},{"日期":"20251231","NTD_USD":"31.4"}]'
 
+NORWAY = """BASE_CUR;QUOTE_CUR;UNIT_MULT;TIME_PERIOD;OBS_VALUE
+USD;NOK;0;2026-01-01;10.0
+USD;NOK;0;2026-01-02;10.1
+VND;NOK;2;2026-01-02;0.0385
+"""
 
 FED = "observation_date,DTWEXBGS\n2025-12-31,120\n2026-01-01,.\n2026-01-02,121\n"
 
@@ -35,7 +40,7 @@ class Fetch(unittest.TestCase):
     def fetch(self, text, today="2026-01-06"):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-            cli.fetch(lambda: text, today, lambda: TAIWAN, lambda: self.fed)
+            cli.fetch(lambda: text, today, lambda: TAIWAN, lambda: self.fed, lambda: NORWAY)
         return out.getvalue()
 
     def stored(self):

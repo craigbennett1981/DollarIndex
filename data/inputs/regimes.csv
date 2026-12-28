@@ -258,6 +258,7 @@ edition,published,currency,regime,basis
 2019,2020-08-10,SGD,not floating,read
 2019,2020-08-10,THB,floating,read
 2019,2020-08-10,TRY,floating,read
+2019,2020-08-10,VND,not floating,inferred
 2019,2020-08-10,ZAR,floating,read
 2020,2021-08-25,AUD,free floating,read
 2020,2021-08-25,BRL,floating,read
@@ -284,6 +285,7 @@ edition,published,currency,regime,basis
 2020,2021-08-25,SGD,not floating,read
 2020,2021-08-25,THB,floating,read
 2020,2021-08-25,TRY,floating,read
+2020,2021-08-25,VND,not floating,inferred
 2020,2021-08-25,ZAR,floating,read
 2021,2022-07-07,AUD,free floating,inferred
 2021,2022-07-07,BRL,floating,inferred
@@ -310,6 +312,7 @@ edition,published,currency,regime,basis
 2021,2022-07-07,SGD,not floating,inferred
 2021,2022-07-07,THB,floating,inferred
 2021,2022-07-07,TRY,floating,inferred
+2021,2022-07-07,VND,not floating,inferred
 2021,2022-07-07,ZAR,floating,inferred
 2022,2023-07-26,AUD,free floating,read
 2022,2023-07-26,BRL,floating,read
@@ -336,6 +339,7 @@ edition,published,currency,regime,basis
 2022,2023-07-26,SGD,not floating,read
 2022,2023-07-26,THB,floating,read
 2022,2023-07-26,TRY,floating,read
+2022,2023-07-26,VND,crawl-like,read
 2022,2023-07-26,ZAR,floating,read
 2023,2024-12-19,AUD,free floating,read
 2023,2024-12-19,BRL,floating,read
@@ -362,4 +366,5 @@ edition,published,currency,regime,basis
 2023,2024-12-19,SGD,not floating,read
 2023,2024-12-19,THB,floating,read
 2023,2024-12-19,TRY,crawl-like,read
+2023,2024-12-19,VND,stabilised,read
 2023,2024-12-19,ZAR,floating,read

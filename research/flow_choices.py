@@ -27,5 +27,5 @@ yearly = [x - y for x, y in zip(headline.changes(a, 250), headline.changes(b, 25
 print(f"250-day changes against the headline: average difference {sum(map(abs, yearly)) / len(yearly):.2f}, "
       f"from {min(yearly):+.2f} to {max(yearly):+.2f}")
 print(f"correlation with the headline: 21-day {headline.correlation(headline.changes(a, 21), headline.changes(b, 21)):.3f}")
-for label, days in cli.period_starts(rates.dates).items():
+for label, days in cli.calc.period_starts(rates.dates).items():
     print(f"  {label}: capital flows {100 * (a[-1] / a[days] - 1):+.2f}%, headline {100 * (b[-1] / b[days] - 1):+.2f}%")

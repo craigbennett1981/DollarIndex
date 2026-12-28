@@ -1,7 +1,6 @@
 """Fetch and read the Taiwan dollar's daily close, from Taiwan's central bank. The ECB does not quote it."""
 import json
 import urllib.request
-from bisect import bisect_right
 
 from .ecb import MAX_BYTES
 
@@ -36,10 +35,5 @@ def parse(text):
     return dict(sorted(rows.items()))
 
 
-def align(rows, dates):
-    """The latest close on or before each date. Taipei closes before the ECB sets that day's rates."""
-    known, out = list(rows), []
-    for date in dates:
-        i = bisect_right(known, date)
-        out.append(float(rows[known[i - 1]]["TWD"]) if i else None)
-    return out
+def per_dollar(day):
+    return float(day["TWD"])

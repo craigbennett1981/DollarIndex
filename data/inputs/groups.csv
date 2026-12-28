@@ -269,6 +269,7 @@ review,currency,group,t,weeks
 2021,THB,risk-sensitive,5.33,521
 2021,TRY,risk-sensitive,4.29,521
 2021,TWD,managed or unclassified,5.97,521
+2021,VND,managed or unclassified,,29
 2022,AUD,risk-sensitive,8.84,520
 2022,BRL,risk-sensitive,4.24,520
 2022,CAD,risk-sensitive,8.54,520
@@ -291,6 +292,7 @@ review,currency,group,t,weeks
 2022,THB,risk-sensitive,5.06,520
 2022,TRY,risk-sensitive,3.62,520
 2022,TWD,managed or unclassified,5.65,520
+2022,VND,managed or unclassified,,81
 2023,AUD,risk-sensitive,8.91,520
 2023,BRL,risk-sensitive,4.50,520
 2023,CAD,risk-sensitive,8.86,520
@@ -313,6 +315,7 @@ review,currency,group,t,weeks
 2023,THB,risk-sensitive,5.05,520
 2023,TRY,risk-sensitive,3.16,520
 2023,TWD,managed or unclassified,5.58,520
+2023,VND,managed or unclassified,-0.90,133
 2024,AUD,risk-sensitive,9.20,520
 2024,BRL,risk-sensitive,4.75,520
 2024,CAD,risk-sensitive,8.73,520
@@ -330,12 +333,12 @@ review,currency,group,t,weeks
 2024,MXN,risk-sensitive,9.12,520
 2024,MYR,risk-sensitive,7.04,520
 2024,PHP,risk-sensitive,3.92,520
-2024,PLN,risk-sensitive,4.90,520
 2024,SEK,risk-sensitive,5.15,520
 2024,SGD,managed or unclassified,5.93,520
 2024,THB,risk-sensitive,5.04,520
 2024,TRY,risk-sensitive,3.05,520
 2024,TWD,managed or unclassified,6.19,520
+2024,VND,managed or unclassified,0.13,185
 2025,AUD,risk-sensitive,10.08,520
 2025,BRL,risk-sensitive,5.19,520
 2025,CAD,risk-sensitive,8.44,520
@@ -359,6 +362,7 @@ review,currency,group,t,weeks
 2025,THB,risk-sensitive,5.19,520
 2025,TRY,managed or unclassified,2.47,520
 2025,TWD,managed or unclassified,5.72,520
+2025,VND,managed or unclassified,0.60,237
 2026,AUD,risk-sensitive,9.90,521
 2026,BRL,risk-sensitive,5.60,521
 2026,CAD,risk-sensitive,7.89,521
@@ -382,3 +386,4 @@ review,currency,group,t,weeks
 2026,THB,risk-sensitive,5.36,521
 2026,TRY,managed or unclassified,1.93,521
 2026,TWD,managed or unclassified,5.25,521
+2026,VND,managed or unclassified,0.73,290

@@ -117,16 +117,24 @@ def period_contributions(contributions, start, end):
 
 
 def breadth(rates, weights, start, end):
-    """Share of weight, in %, against which the dollar rose. Unchanged counts half."""
-    score = []
+    """Share of weight, in %, against which the dollar rose. Unchanged counts half.
+
+    A currency whose rate began after `start` is left out, and the other weights are rescaled.
+    """
+    score, unrated = [], unrated_at(rates, weights, start)
     for currency, weight in weights.items():
-        if weight == 0:
+        if weight == 0 or currency in unrated:
             continue
         before, now = rates.table[currency][start], rates.table[currency][end]
-        if before is None or now is None:
-            raise ValueError(f"{currency}: no rate for {rates.dates[start]} or {rates.dates[end]}")
+        if now is None:
+            raise ValueError(f"{currency}: no rate for {rates.dates[end]}")
         score.append(weight * (1 if now > before else 0.5 if now == before else 0))
-    return 100 * fsum(score)
+    return 100 * fsum(score) / fsum(w for c, w in weights.items() if c not in unrated)
+
+
+def unrated_at(rates, weights, i):
+    """Weighted currencies with no rate yet on that date."""
+    return sorted(c for c, w in weights.items() if w and rates.table[c][i] is None)
 
 
 def months_before(date, months):

@@ -1,79 +1,95 @@
 {
   "status": "beta",
-  "version": "1.6",
+  "version": "1.7",
   "note": "Beta: experimental, not for decisions. It follows the Federal Reserve's method closely but is not official. Past values may change.",
-  "source": "Source: ECB statistics. Dollar rates and indices are our own calculations. Taiwan dollar: Central Bank of the Republic of China (Taiwan).",
+  "source": "Source: ECB statistics. Dollar rates and indices are our own calculations. Taiwan dollar: Central Bank of the Republic of China (Taiwan). Vietnamese dong: Norges Bank.",
   "data_date": "2026-12-24",
   "base_date": "2011-01-31",
   "weights_overdue": false,
   "series": {
     "dollar": {
-      "level": 139.2723,
+      "level": 139.2947,
       "periods": {
         "1D": {
           "from": "2026-12-23",
-          "change": -0.2091,
-          "breadth": 11.54
+          "change": -0.2019,
+          "breadth": 12.86,
+          "breadth_leaves_out": []
         },
         "1W": {
           "from": "2026-12-17",
-          "change": -0.0876,
-          "breadth": 49.2
+          "change": -0.0905,
+          "breadth": 47.5,
+          "breadth_leaves_out": []
         },
         "1M": {
           "from": "2026-11-24",
-          "change": 1.5276,
-          "breadth": 86.86
+          "change": 1.5124,
+          "breadth": 87.32,
+          "breadth_leaves_out": []
         },
         "1Y": {
           "from": "2025-12-24",
-          "change": 5.7786,
-          "breadth": 88.31
+          "change": 5.5397,
+          "breadth": 85.27,
+          "breadth_leaves_out": []
         },
         "5Y": {
           "from": "2021-12-24",
-          "change": 9.3796,
-          "breadth": 75.01
+          "change": 9.4362,
+          "breadth": 75.87,
+          "breadth_leaves_out": []
         },
         "All": {
           "from": "2011-01-31",
-          "change": 39.2723,
-          "breadth": 95.24
+          "change": 39.2947,
+          "breadth": 95.24,
+          "breadth_leaves_out": [
+            "VND"
+          ]
         }
       }
     },
     "dollar_capital_flows": {
-      "level": 136.3024,
+      "level": 136.3162,
       "periods": {
         "1D": {
           "from": "2026-12-23",
-          "change": -0.1274,
-          "breadth": 15.57
+          "change": -0.1273,
+          "breadth": 15.6,
+          "breadth_leaves_out": []
         },
         "1W": {
           "from": "2026-12-17",
-          "change": -0.0963,
-          "breadth": 46.18
+          "change": -0.0964,
+          "breadth": 46.14,
+          "breadth_leaves_out": []
         },
         "1M": {
           "from": "2026-11-24",
-          "change": 1.647,
-          "breadth": 91.18
+          "change": 1.6465,
+          "breadth": 91.19,
+          "breadth_leaves_out": []
         },
         "1Y": {
           "from": "2025-12-24",
-          "change": 5.7648,
-          "breadth": 92.03
+          "change": 5.7587,
+          "breadth": 91.96,
+          "breadth_leaves_out": []
         },
         "5Y": {
           "from": "2021-12-24",
-          "change": 11.0318,
-          "breadth": 89.83
+          "change": 11.0453,
+          "breadth": 89.84,
+          "breadth_leaves_out": []
         },
         "All": {
           "from": "2011-01-31",
-          "change": 36.3024,
-          "breadth": 94.65
+          "change": 36.3162,
+          "breadth": 94.65,
+          "breadth_leaves_out": [
+            "VND"
+          ]
         }
       }
     }
@@ -99,31 +115,31 @@
           "PLN",
           "SEK"
         ],
-        "weight": 73.47,
+        "weight": 70.93,
         "periods": {
           "1D": {
             "change": -0.2316,
-            "contribution": -0.1702
+            "contribution": -0.1643
           },
           "1W": {
             "change": -0.0745,
-            "contribution": -0.0547
+            "contribution": -0.0528
           },
           "1M": {
             "change": 1.6761,
-            "contribution": 1.2305
+            "contribution": 1.188
           },
           "1Y": {
             "change": 6.3424,
-            "contribution": 4.9507
+            "contribution": 4.769
           },
           "5Y": {
-            "change": 8.8088,
-            "contribution": 6.1676
+            "change": 8.8645,
+            "contribution": 5.9916
           },
           "All": {
-            "change": 47.3791,
-            "contribution": 31.2809
+            "change": 47.4545,
+            "contribution": 31.0467
           }
         }
       },
@@ -131,31 +147,31 @@
         "members": [
           "JPY"
         ],
-        "weight": 5.13,
+        "weight": 4.95,
         "periods": {
           "1D": {
             "change": 0.1185,
-            "contribution": 0.0061
+            "contribution": 0.0059
           },
           "1W": {
             "change": 0.4744,
-            "contribution": 0.0243
+            "contribution": 0.0234
           },
           "1M": {
             "change": 1.8122,
-            "contribution": 0.0928
+            "contribution": 0.0896
           },
           "1Y": {
             "change": 3.9328,
-            "contribution": 0.2866
+            "contribution": 0.2782
           },
           "5Y": {
             "change": 37.7491,
-            "contribution": 2.1444
+            "contribution": 2.094
           },
           "All": {
             "change": 90.3266,
-            "contribution": 5.3364
+            "contribution": 5.2724
           }
         }
       },
@@ -163,31 +179,31 @@
         "members": [
           "CHF"
         ],
-        "weight": 3.92,
+        "weight": 3.79,
         "periods": {
           "1D": {
             "change": -0.159,
-            "contribution": -0.0062
+            "contribution": -0.006
           },
           "1W": {
             "change": -0.421,
-            "contribution": -0.0165
+            "contribution": -0.016
           },
           "1M": {
             "change": 3.2426,
-            "contribution": 0.1262
+            "contribution": 0.1218
           },
           "1Y": {
             "change": 8.7176,
-            "contribution": 0.6348
+            "contribution": 0.6152
           },
           "5Y": {
             "change": 3.4824,
-            "contribution": -0.0423
+            "contribution": -0.0465
           },
           "All": {
             "change": null,
-            "contribution": 0.9684
+            "contribution": 0.9386
           }
         }
       },
@@ -195,36 +211,37 @@
         "members": [
           "CNY",
           "TWD",
+          "VND",
           "SGD",
           "HKD",
           "TRY",
           "DKK"
         ],
-        "weight": 17.48,
+        "weight": 20.32,
         "periods": {
           "1D": {
-            "change": -0.2216,
-            "contribution": -0.0387
+            "change": -0.1841,
+            "contribution": -0.0374
           },
           "1W": {
-            "change": -0.2324,
-            "contribution": -0.0407
+            "change": -0.222,
+            "contribution": -0.0451
           },
           "1M": {
-            "change": 0.4448,
-            "contribution": 0.0782
+            "change": 0.5532,
+            "contribution": 0.113
           },
           "1Y": {
-            "change": -0.3372,
-            "contribution": -0.0935
+            "change": -0.5067,
+            "contribution": -0.1227
           },
           "5Y": {
-            "change": 4.8342,
-            "contribution": 1.1099
+            "change": 5.6097,
+            "contribution": 1.3972
           },
           "All": {
-            "change": 4.9588,
-            "contribution": 1.6866
+            "change": 5.891,
+            "contribution": 2.037
           }
         }
       }
@@ -245,9 +262,8 @@
   },
   "missing": {
     "year": 2025,
-    "share": 5.5,
+    "share": 2.2,
     "countries": [
-      "Vietnam",
       "Chile",
       "Colombia",
       "Saudi Arabia",
@@ -258,7 +274,7 @@
   "capital_flows": {
     "holdings_year": 2024,
     "weights_overdue": false,
-    "euro_weight": 28.56,
-    "euro_weight_without_custody_centres": 17.09
+    "euro_weight": 28.54,
+    "euro_weight_without_custody_centres": 17.07
   }
 }

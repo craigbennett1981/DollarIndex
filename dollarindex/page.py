@@ -27,6 +27,7 @@ SHOWN_AT = REPO + "/blob/main/site/"  # GitHub shows the data files as tables or
 LINKS = {  # where each source is published: key: (name, address)
     "ecb": ("European Central Bank", "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"),
     "taiwan": ("Central Bank of the Republic of China (Taiwan)", "https://data.gov.tw/en/datasets/7232"),
+    "norway": ("Norges Bank (Norway's central bank)", "https://www.norges-bank.no/en/topics/statistics/exchange_rates/?id=VND"),
     "fed": ("Federal Reserve Board, via FRED", "https://fred.stlouisfed.org/series/DTWEXBGS"),
     "goods": ("US Census Bureau, End-use Data Page", "https://www.census.gov/foreign-trade/statistics/historical/enduse.html"),
     "services": ("US Bureau of Economic Analysis, International Data", "https://www.bea.gov/itable/international-transactions-services-and-investment-position"),
@@ -172,6 +173,7 @@ def sources(summary, fed_to):
     return [
         ("Exchange rates", link("ecb"), f"Daily, to {to}"),
         ("Taiwan dollar rate", link("taiwan"), f"Daily, to {to}, or the last one before it"),
+        ("Vietnamese dong rate", link("norway"), f"Daily, from September 2021 to {to}, or the last one before it"),
         ("Fed's broad index, and our test results against it", link("fed"),
          f"Daily, to {fed_to}" if fed_to else "Not available today"),
         ("Trade in goods, without oil, gold and military goods", link("goods") + " (annual imports and exports by country)", str(trade)),
@@ -205,6 +207,7 @@ def data(files):
         periods[period] = {
             "head": head, "below": below, "from": day(found["from"]), "change": round(found["change"], 2),
             "breadth": round(found["breadth"]), "regrouped": found["from"] < newest["dollar"],
+            "unrated": [NAMES[c] for c in found["breadth_leaves_out"]],
             "bars": bars(added["dollar"][period], found["change"]),
             "line": line(dates, ours, fed, starts[period], period), "compare": compared.get(period),
             "groups": [{"name": name, "members": [NAMES[c] for c in g["members"]],

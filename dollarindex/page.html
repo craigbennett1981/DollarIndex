@@ -65,7 +65,7 @@ th,td{padding:7px 5px;font-size:13px}.stats{gap:14px 26px}.stats .level{flex-bas
 <p class="when">Data to {{date}}</p>
 <div aria-live="polite"><h1 id="head">{{head}}</h1><p id="below">{{below}}</p></div>
 <dl class="stats">{{stats}}</dl>
-<p class="src">Source: our calculation from ECB and Taiwan's central bank (exchange rates); US Census Bureau and BEA (trade weights). <a href="#sources">Details</a></p>
+<p class="src">Source: our calculation from ECB and the central banks of Taiwan and Norway (exchange rates); US Census Bureau and BEA (trade weights). <a href="#sources">Details</a></p>
 </div></header>
 <nav class="bar" aria-label="Period" data-js hidden><div class="in"><div class="seg" id="per" role="group" aria-label="Period"></div><a class="beta" href="#beta" aria-label="Beta: read what this means">Beta</a></div></nav>
 <main>
@@ -75,11 +75,11 @@ th,td{padding:7px 5px;font-size:13px}.stats{gap:14px 26px}.stats .level{flex-bas
 <div class="key"><span><i></i>Dollar index</span><span id="fk"><i class="f"></i>Fed's broad index</span></div>
 <div class="plot"><svg id="chart" height="360" tabindex="0" role="img"></svg><div class="tip" id="tip" role="status" hidden></div></div>
 <details><summary>Show as a table</summary><div class="scroll"><table id="ctab"></table></div></details>
-<p class="src">Source: our calculation from ECB and Taiwan's central bank (exchange rates); US Census Bureau and BEA (trade weights). Fed's index: Federal Reserve Board, via FRED. <a href="#sources">Details</a></p>
+<p class="src">Source: our calculation from ECB and the central banks of Taiwan and Norway (exchange rates); US Census Bureau and BEA (trade weights). Fed's index: Federal Reserve Board, via FRED. <a href="#sources">Details</a></p>
 </div></section>
 <section class="band alt" data-js hidden><div class="in two">
-<div><h2>What moved it</h2><p class="sub">Percentage points each currency added to, or took from, the index.</p><div id="bars"></div><p class="src">Source: our calculation from ECB and Taiwan's central bank (exchange rates); US Census Bureau and BEA (trade weights). <a href="#sources">Details</a></p></div>
-<div><h2>How broad the move was</h2><p class="sub">Share of the basket, by weight, that the dollar rose against.</p><div class="big" id="br"></div><div class="meter" id="meter"></div><div class="ends"><span>Dollar rose</span><span>Dollar fell or flat</span></div><p class="src">Source: as for "What moved it". <a href="#sources">Details</a></p></div>
+<div><h2>What moved it</h2><p class="sub">Percentage points each currency added to, or took from, the index.</p><div id="bars"></div><p class="src">Source: our calculation from ECB and the central banks of Taiwan and Norway (exchange rates); US Census Bureau and BEA (trade weights). <a href="#sources">Details</a></p></div>
+<div><h2>How broad the move was</h2><p class="sub">Share of the basket, by weight, that the dollar rose against.</p><div class="big" id="br"></div><div class="meter" id="meter"></div><div class="ends"><span>Dollar rose</span><span>Dollar fell or flat</span></div><p class="note" id="bn"></p><p class="src">Source: as for "What moved it". <a href="#sources">Details</a></p></div>
 </div></section>
 <section class="band" data-js hidden><div class="in">
 <h2>What kind of move it was</h2><p class="sub">Some currencies tend to fall against the dollar when markets are nervous. Others tend to rise, or are held steady by their governments. This shows how the dollar did against each kind.</p>
@@ -136,7 +136,7 @@ $("per").innerHTML=names.map(k=>`<button aria-pressed="${k==p}" data-k="${k}">${
 $("cs").textContent=`Percent change since ${P.from}. Higher means a stronger dollar.`+(p=="5Y"||p=="All"?" Drawn once a week.":"")+(X.fed_to?` The Fed's line stops at ${X.fed_to}, its latest figure.`:"");
 chart();$("ctab").innerHTML=`<tr><th>Date</th><th>Dollar index</th>${X.fed_to?"<th>Fed's broad index</th>":""}</tr>`+P.line.dates.map((d,i)=>`<tr><td>${fd(d)}</td><td>${sg(P.line.ours[i],2)}%</td>${X.fed_to?`<td>${P.line.fed[i]==null?"\u2013":sg(P.line.fed[i],2)+"%"}</td>`:""}</tr>`).reverse().join("");
 let s=scale(B.rows.map(r=>r[1]));$("bars").innerHTML=B.rows.map(([n,v])=>`<div class="row"><span>${n}</span>${track(v,s)}<output>${sg(v,2)}</output></div>`).join("")+`<div class="row sum"><span>Total</span>${track(0,s)}<output>${sg(B.total,2)}%</output></div>`;
-$("br").textContent=P.breadth+"%";$("meter").innerHTML=`<i style="width:${P.breadth}%"></i><i></i>`;
+$("br").textContent=P.breadth+"%";$("meter").innerHTML=`<i style="width:${P.breadth}%"></i><i></i>`;$("bn").textContent=P.unrated.length?`Leaves out the ${P.unrated.join(", ")}: our rate for it starts later.`:"";
 const now=P.regrouped?"Now: ":"",G=P.groups,shown=G.filter(g=>g.name!="neither");s=scale(shown.map(g=>g.change||0));
 $("kinds").innerHTML=`<div class="kind hd"><span>Dollar against</span><span></span><span>Change</span><span>Added to the index</span></div>`+shown.map(g=>`<div class="kind"><div><b>${cap(g.name)}</b><small>${now}${g.members.join(", ")}</small></div>${track(g.change,s)}<output class="m">${g.change==null?"\u2013":sg(g.change)+"%"}</output><output class="p">${sg(g.points,2)}</output></div>`).join("")
 +G.filter(g=>g.name=="neither").map(g=>`<div class="kind"><div><b>In no group</b><small>${now}${g.members.join(", ")}</small></div><div class="track none" style="visibility:hidden"></div><output></output><output class="p">${sg(g.points,2)}</output></div>`).join("")+`<div class="kind sum"><div>Whole index</div><div></div><output>${sg(P.change)}%</output><output class="p">${sg(P.bars.total,2)}</output></div>`;

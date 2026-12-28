@@ -9,7 +9,7 @@ EURO = {
     "slovakia": 2009, "estonia": 2011, "latvia": 2014, "lithuania": 2015, "croatia": 2023,
     "bulgaria": 2026,
 }
-# Currencies with an approved daily rate: the ECB's, or for Taiwan its central bank's.
+# Currencies with an approved daily rate: the ECB's, or for Taiwan and Vietnam a central bank's.
 OWN = {
     "australia": "AUD", "brazil": "BRL", "canada": "CAD", "china": "CNY", "czech republic": "CZK",
     "denmark": "DKK", "hong kong": "HKD", "hungary": "HUF", "iceland": "ISK", "india": "INR",
@@ -17,12 +17,14 @@ OWN = {
     "new zealand": "NZD", "norway": "NOK", "philippines": "PHP", "poland": "PLN",
     "romania": "RON", "singapore": "SGD", "south africa": "ZAR", "south korea": "KRW",
     "sweden": "SEK", "switzerland": "CHF", "thailand": "THB", "turkey": "TRY",
-    "united kingdom": "GBP", "taiwan": "TWD",
+    "united kingdom": "GBP", "taiwan": "TWD", "vietnam": "VND",
 }
+# The first review a currency can join, if its rate starts after 2011.
+FIRST_REVIEW = {"VND": 2021}
 # In the Fed's index but without an approved daily rate, so left out of ours.
 UNCOVERED = {
     "argentina": "ARS", "chile": "CLP", "colombia": "COP", "russia": "RUB",
-    "saudi arabia": "SAR", "vietnam": "VND",
+    "saudi arabia": "SAR",
 }
 NAMES = {
     "AUD": "Australian dollar", "BRL": "Brazilian real", "CAD": "Canadian dollar", "CHF": "Swiss franc",
@@ -32,6 +34,7 @@ NAMES = {
     "MXN": "Mexican peso", "MYR": "Malaysian ringgit", "NOK": "Norwegian krone", "NZD": "New Zealand dollar",
     "PHP": "Philippine peso", "PLN": "Polish zloty", "RON": "Romanian leu", "SEK": "Swedish krona",
     "SGD": "Singapore dollar", "THB": "Thai baht", "TRY": "Turkish lira", "TWD": "Taiwan dollar",
+    "VND": "Vietnamese dong",
     "ZAR": "South African rand",
 }
 ALIASES = {
@@ -50,7 +53,8 @@ def canonical(name):
 
 
 def currency(country, year):
-    """The country's currency in `year`, or None if it is outside the index."""
+    """The country's currency in `year`, or None if it was outside the index at that review."""
     if country in EURO:
         return "EUR" if year >= EURO[country] else None
-    return OWN.get(country)
+    name = OWN.get(country)
+    return name if year >= FIRST_REVIEW.get(name, 0) else None

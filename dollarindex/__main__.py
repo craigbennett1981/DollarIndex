@@ -7,7 +7,7 @@ import os
 import sys
 from math import isclose
 
-from . import VERSION, calc, ecb, fred, groups, headline, page, sources, taiwan, weights
+from . import VERSION, calc, ecb, fred, groups, headline, norway, page, sources, taiwan, weights
 
 ROOT = os.environ.get("DOLLARINDEX_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BASE_DATE = "2011-02-01"
@@ -40,29 +40,43 @@ def to_csv(header, rows):
     return out.getvalue()
 
 
-def fetch_taiwan(download, today):
-    """Save new Taiwan rates. If the site cannot be reached, carry on with the stored ones."""
+# Rates the ECB does not quote: {currency: (module, stored file, name in messages, name in revisions)}
+OTHERS = {"TWD": (taiwan, "taiwan/ntd-usd.csv", "Taiwan", "Taiwan's central bank"),
+          "VND": (norway, "norway/vnd-usd.csv", "Norwegian", "Norway's central bank")}
+
+
+def fetch_other(currency, download, today):
+    """Save new rates from another central bank. If its site cannot be reached, carry on with the stored ones."""
+    module, store, name, _ = OTHERS[currency]
     try:
         text = download()
     except OSError as error:
-        print(f"warning: no new Taiwan rates ({error}); the last one is carried forward", file=sys.stderr)
+        print(f"warning: no new {name} rates ({error}); the last one is carried forward", file=sys.stderr)
         return False
-    new, store = taiwan.parse(text), path("taiwan", "ntd-usd.csv")
+    new, old = module.parse(text), load_other(currency)
     if max(new) > today:
-        raise ValueError(f"the Taiwan file is dated {max(new)}, in the future")
-    old = load_taiwan()
-    revised = ecb.compare(old, new, "Taiwan")
-    if revised:
-        save_revisions(path("taiwan", "revisions.csv"), today, revised)
+        raise ValueError(f"the {name} file is dated {max(new)}, in the future")
+    changed = ecb.compare(old, new, name)
+    # A rate that arrives after its day was published replaces the one carried forward, so log it too.
+    late = [(d, c, "", v) for d in new if old and d not in old and d <= last_published() for c, v in new[d].items()]
+    if changed or late:
+        save_revisions(path(os.path.dirname(store), "revisions.csv"), today, changed + late)
     if new != old:
-        ecb.write_atomic(store, to_csv(["date", "TWD"], [(d, r["TWD"]) for d, r in new.items()]))
-    print(f"Taiwan rates to {max(new)}; {len(revised)} revised values", file=sys.stderr)
+        columns = list(new[max(new)])
+        ecb.write_atomic(path(*store.split("/")), to_csv(["date", *columns], [(d, *(r[c] for c in columns)) for d, r in new.items()]))
+    print(f"{name} rates to {max(new)}; {len(changed)} revised values", file=sys.stderr)
     return new != old
 
 
-def load_taiwan():
-    name = path("taiwan", "ntd-usd.csv")
-    return {r["date"]: {"TWD": r["TWD"]} for r in table(name)} if os.path.exists(name) else {}
+def load_other(currency):
+    name = path(*OTHERS[currency][1].split("/"))
+    return {r.pop("date"): r for r in table(name)} if os.path.exists(name) else {}
+
+
+def last_published():
+    """The last date in the published series, or nothing before the first build."""
+    name = published("data/series.csv")
+    return table(name)[-1]["date"] if os.path.exists(name) else ""
 
 
 def fetch_fed(download):
@@ -96,8 +110,8 @@ def save_revisions(log, today, revised):
 
 
 def fetch(download=ecb.download, today=None, download_taiwan=taiwan.download,
-          download_fed=lambda: fred.download(fred.URL + fred.BROAD).decode()):
-    """Save new ECB and Taiwan rates, and the Fed's index. Prints changed=true or changed=false for GitHub Actions."""
+          download_fed=lambda: fred.download(fred.URL + fred.BROAD).decode(), download_norway=norway.download):
+    """Save new ECB, Taiwan and Norwegian rates, and the Fed's index. Prints changed=true or changed=false for GitHub Actions."""
     today = today or datetime.date.today().isoformat()
     text = download()
     new, store = ecb.parse(text), path("ecb", "eurofxref-hist.csv")
@@ -105,7 +119,7 @@ def fetch(download=ecb.download, today=None, download_taiwan=taiwan.download,
         raise ValueError(f"the ECB file is dated {max(new)}, in the future")
     old = ecb.parse(read(store)) if os.path.exists(store) else {}
     revised = ecb.compare(old, new)
-    needed = {c for schedule in load_schedules().values() for c in schedule.steps[-1][1]} - {"EUR", "TWD"} | {"USD"}
+    needed = {c for schedule in load_schedules().values() for c in schedule.steps[-1][1]} - {"EUR", *OTHERS} | {"USD"}
     missing = sorted(needed - set(new[max(new)]))
     if missing:
         raise ValueError(f"no {max(new)} rate for {', '.join(missing)}")
@@ -114,7 +128,8 @@ def fetch(download=ecb.download, today=None, download_taiwan=taiwan.download,
         if revised:
             save_revisions(path("ecb", "revisions.csv"), today, revised)
         ecb.write_atomic(store, text)
-    changed = fetch_taiwan(download_taiwan, today) or changed
+    changed = fetch_other("TWD", download_taiwan, today) or changed
+    changed = fetch_other("VND", download_norway, today) or changed
     changed = fetch_fed(download_fed) or changed
     print(f"changed={'true' if changed else 'false'}")
     print(f"ECB rates to {max(new)}; {len(revised)} revised values", file=sys.stderr)
@@ -179,8 +194,8 @@ def load_schedules():
 def load_rates(schedules):
     currencies = sorted({c for s in schedules.values() for _, w in s.steps for c in w})
     rates = ecb.per_dollar(ecb.parse(read(path("ecb", "eurofxref-hist.csv"))), currencies)
-    if "TWD" in rates.table:
-        rates.table["TWD"] = taiwan.align(load_taiwan(), rates.dates)
+    for currency in set(OTHERS) & set(rates.table):
+        rates.table[currency] = ecb.align(load_other(currency), rates.dates, OTHERS[currency][0].per_dollar)
     return rates.filled()
 
 
@@ -245,6 +260,7 @@ def summarise(rates, schedule, contributions, index):
             "from": rates.dates[start],
             "change": round(change, 4),
             "breadth": round(calc.breadth(rates, now, start, last), 2),
+            "breadth_leaves_out": calc.unrated_at(rates, now, start),
         }
         added[name] = {c: round(v, 4) for c, v in sorted(parts.items(), key=lambda p: -abs(p[1]))}
     return {"level": round(index[-1], 4), "periods": periods}, added
@@ -273,7 +289,7 @@ def outputs():
         "version": VERSION,
         "note": NOTE,
         "source": "Source: ECB statistics. Dollar rates and indices are our own calculations. "
-                  "Taiwan dollar: Central Bank of the Republic of China (Taiwan).",
+                  "Taiwan dollar: Central Bank of the Republic of China (Taiwan). Vietnamese dong: Norges Bank.",
         "data_date": today,
         "base_date": rates.dates[0],
         "weights_overdue": overdue(headline.last_review(held), today),
@@ -326,10 +342,11 @@ def find_revisions(old, new):
 
 def source_revised(today):
     """Why past values changed, if a source's own revision was found today."""
-    for folder, name in (("ecb", "The ECB"), ("taiwan", "Taiwan's central bank")):
+    for folder, name in (("ecb", "The ECB"), *((os.path.dirname(store), name) for _, store, _, name in OTHERS.values())):
         log = path(folder, "revisions.csv")
-        if os.path.exists(log) and any(r["found"] == today for r in table(log)):
-            return f"{name} revised a past rate"
+        found = [r for r in table(log) if r["found"] == today] if os.path.exists(log) else []
+        if found:
+            return f"{name} revised a past rate" if any(r["old"] for r in found) else f"{name} published a rate late"
     return None
 
 

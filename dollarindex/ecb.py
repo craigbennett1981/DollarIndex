@@ -4,6 +4,7 @@ import io
 import os
 import urllib.request
 import zipfile
+from bisect import bisect_right
 
 from .calc import Rates
 
@@ -48,6 +49,15 @@ def per_dollar(rows, currencies):
             values.append(float(quote) / float(rows[date]["USD"]) if quote else None)
         table[currency] = values
     return Rates(dates, table)
+
+
+def align(rows, dates, per_dollar):
+    """Another source's latest rate on or before each date, never a later one."""
+    known, out = list(rows), []
+    for date in dates:
+        i = bisect_right(known, date)
+        out.append(per_dollar(rows[known[i - 1]]) if i else None)
+    return out
 
 
 def compare(old, new, source="ECB"):

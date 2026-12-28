@@ -83,6 +83,12 @@ class Acceptance(unittest.TestCase):
             rates = Rates(D[:2], {"A": [1, now[0]], "B": [1, now[1]]})
             self.assertAlmostEqual(breadth(rates, weights, 0, 1), want)
 
+    def test_breadth_leaves_out_a_currency_with_no_rate_yet(self):
+        rates = Rates(D[:2], {"A": [1, 2], "B": [1, 0.5], "C": [None, 1]})
+        self.assertAlmostEqual(breadth(rates, {"A": 0.6, "B": 0.2, "C": 0.2}, 0, 1), 75)
+        with self.assertRaisesRegex(ValueError, "no rate"):
+            breadth(Rates(D[:2], {"A": [1, None]}), {"A": 1.0}, 0, 1)
+
 
 class Guards(unittest.TestCase):
     def test_holiday_carries_the_last_rate(self):

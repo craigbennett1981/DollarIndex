@@ -1,4 +1,4 @@
-"""The headline index: September reviews, Taiwan's rate, and the Fed tracking measures."""
+"""The headline index: September reviews, the rates of Taiwan and Vietnam, and the Fed tracking measures."""
 import contextlib
 import copy
 import io
@@ -9,7 +9,7 @@ import unittest
 from math import exp, fsum
 
 from dollarindex import __main__ as cli
-from dollarindex import ecb, headline, taiwan
+from dollarindex import ecb, headline, norway, taiwan
 
 
 def row(date, rate):
@@ -40,12 +40,13 @@ class Weights(unittest.TestCase):
 
     def test_members_match_the_spec(self):
         steps = dict((d[:4], set(w)) for d, w in self.schedule.steps)
-        self.assertEqual(len(steps["2026"]), 23)
+        self.assertEqual(len(steps["2026"]), 24)
         self.assertEqual([y for y in steps if "ZAR" in steps[y]], [str(y) for y in range(2012, 2018)])
-        self.assertEqual([y for y in steps if "PLN" in steps[y]], ["2024", "2025", "2026"])
+        self.assertEqual([y for y in steps if "PLN" in steps[y]], ["2025", "2026"])
+        self.assertEqual([y for y in steps if "VND" in steps[y]], [str(y) for y in range(2021, 2027)])
         self.assertTrue(all("TWD" in s for s in steps.values()))
         now = self.schedule.steps[-1][1]
-        for name, want in {"EUR": 22.6, "MXN": 15.3, "CAD": 12.2, "CNY": 8.1, "TWD": 4.6}.items():
+        for name, want in {"EUR": 21.8, "MXN": 14.7, "CAD": 11.8, "CNY": 7.8, "TWD": 4.4, "VND": 3.4}.items():
             self.assertAlmostEqual(100 * now[name], want, delta=0.051)
 
     def test_7_later_data_cannot_change_a_review(self):
@@ -64,7 +65,7 @@ class Taiwan(unittest.TestCase):
         rows = taiwan.parse(json.dumps([row("20260105", "31.6"), row("20260102", "31.5")]))
         self.assertEqual(list(rows), ["2026-01-02", "2026-01-05"])
         # Before the first close: none. Then the latest close on or before each day, never a later one.
-        self.assertEqual(taiwan.align(rows, ["2026-01-01", "2026-01-02", "2026-01-03", "2026-01-05", "2026-01-06"]),
+        self.assertEqual(ecb.align(rows, ["2026-01-01", "2026-01-02", "2026-01-03", "2026-01-05", "2026-01-06"], taiwan.per_dollar),
                          [None, 31.5, 31.5, 31.6, 31.6])
 
     def test_rejects_bad_files(self):
@@ -78,14 +79,54 @@ class Taiwan(unittest.TestCase):
         old = cli.ROOT
         with tempfile.TemporaryDirectory() as cli.ROOT, contextlib.redirect_stderr(io.StringIO()) as said:
             try:
-                self.assertTrue(cli.fetch_taiwan(lambda: json.dumps([row("20260102", "31.5")]), "2026-01-06"))
-                self.assertFalse(cli.fetch_taiwan(outage, "2026-01-06"))
+                self.assertTrue(cli.fetch_other("TWD", lambda: json.dumps([row("20260102", "31.5")]), "2026-01-06"))
+                self.assertFalse(cli.fetch_other("TWD", outage, "2026-01-06"))
                 self.assertIn("carried forward", said.getvalue())
-                self.assertTrue(cli.fetch_taiwan(lambda: json.dumps([row("20260102", "31.7")]), "2026-01-06"))
-                self.assertEqual(cli.load_taiwan(), {"2026-01-02": {"TWD": "31.7"}})
+                self.assertTrue(cli.fetch_other("TWD", lambda: json.dumps([row("20260102", "31.7")]), "2026-01-06"))
+                self.assertEqual(cli.load_other("TWD"), {"2026-01-02": {"TWD": "31.7"}})
                 self.assertEqual(len(cli.table(cli.path("taiwan", "revisions.csv"))), 1)
                 with self.assertRaisesRegex(ValueError, "future"):
-                    cli.fetch_taiwan(lambda: json.dumps([row("20270102", "31")]), "2026-01-06")
+                    cli.fetch_other("TWD", lambda: json.dumps([row("20270102", "31")]), "2026-01-06")
+            finally:
+                cli.ROOT = old
+
+
+def norwegian(*rows):
+    return "BASE_CUR;QUOTE_CUR;UNIT_MULT;TIME_PERIOD;OBS_VALUE\n" + "".join(";".join(r) + "\n" for r in rows)
+
+
+class Norway(unittest.TestCase):
+    USD, VND = ("USD", "NOK", "0"), ("VND", "NOK", "2")
+
+    def test_reads_and_converts(self):
+        rows = norway.parse(norwegian((*self.USD, "2026-01-05", "10.2"), (*self.USD, "2026-01-02", "10"),
+                                      (*self.USD, "2026-01-06", "10"), (*self.VND, "2026-01-02", "0.04"), (*self.VND, "2026-01-05", "0.0408")))
+        self.assertEqual(list(rows), ["2026-01-02", "2026-01-05"])  # a day without both rates is left out
+        self.assertAlmostEqual(norway.per_dollar(rows["2026-01-02"]), 25000)
+
+    def test_rejects_bad_files(self):
+        good = (*self.USD, "2026-01-02", "10")
+        for rows in ([], [good], [good, good], [good, ("VND", "NOK", "0", "2026-01-02", "0.04")],
+                     [good, (*self.VND, "2026-01-02", "0")], [("EUR", "NOK", "0", "2026-01-02", "11")]):
+            with self.subTest(rows), self.assertRaises(ValueError):
+                norway.parse(norwegian(*rows))
+        with self.assertRaises(ValueError):
+            norway.parse("<html>busy</html>\n<p>later</p>\n")
+
+    def test_a_late_rate_is_logged_as_the_reason(self):
+        first = [(*self.USD, "2026-01-02", "10"), (*self.VND, "2026-01-02", "0.04")]
+        late = [(*self.USD, "2026-01-05", "10"), (*self.VND, "2026-01-05", "0.041")]
+        later = [(*self.USD, "2026-01-06", "10"), (*self.VND, "2026-01-06", "0.041")]
+        old = cli.ROOT
+        with tempfile.TemporaryDirectory() as cli.ROOT, contextlib.redirect_stderr(io.StringIO()):
+            try:
+                self.assertTrue(cli.fetch_other("VND", lambda: norwegian(*first), "2026-01-05"))
+                self.assertIsNone(cli.source_revised("2026-01-05"))
+                ecb.write_atomic(cli.published("data/series.csv"), "date,dollar\n2026-01-02,100\n2026-01-05,101\n")
+                self.assertTrue(cli.fetch_other("VND", lambda: norwegian(*first, *late), "2026-01-05"))
+                self.assertEqual(cli.source_revised("2026-01-05"), "Norway's central bank published a rate late")
+                self.assertTrue(cli.fetch_other("VND", lambda: norwegian(*first, *late, *later), "2026-01-06"))
+                self.assertIsNone(cli.source_revised("2026-01-06"))  # a new day is not a revision
             finally:
                 cli.ROOT = old
 

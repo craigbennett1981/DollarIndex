@@ -1,6 +1,6 @@
 # Dollar index specification
 
-Status: draft v1.6, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
+Status: draft v1.7, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
 
 ## Purpose
 
@@ -46,26 +46,26 @@ Every index line equals 100 on 31 January 2011. Higher means a stronger dollar. 
 
 1. The unit is the currency, not the country. Euro area members are combined from the date each joined.
 2. A currency joins when its trade share is at least 0.5% at two consecutive yearly reviews, and leaves when it is below 0.4% at two consecutive reviews. The gap prevents churn. The first review, in 2010, decides alone.
-3. It needs a daily rate from an approved source: the ECB [25]; for the Taiwan dollar, Taiwan's central bank [33]; or for the Vietnamese dong, Norway's central bank [36]. Shares for rule 2 are measured among currencies that pass this rule at the review being made, for both of the years compared.
+3. It needs a daily rate from an approved source: the ECB [25]; for the Taiwan dollar, Taiwan's central bank [33]; or for the Vietnamese dong, Norway's central bank [37]. Shares for rule 2 are measured among currencies that pass this rule at the review being made, for both of the years compared.
    A currency whose approved rate starts after 2011 can first join at the first review by which that rate exists. For the dong, whose rate starts on 4 January 2021, that is the September 2021 review.
 4. Places that use the dollar have no exchange rate to measure and are left out.
 
-**Members today: 23.** These are the weights the September 2026 review gives, from 2025 trade:
+**Members today: 24.** These are the weights the September 2026 review gives, from 2025 trade:
 
 | Currency | Weight | Currency | Weight | Currency | Weight |
 |---|---:|---|---:|---|---:|
-| Euro | 22.6% | Indian rupee | 3.7% | Hong Kong dollar | 1.1% |
-| Mexican peso | 15.3% | Korean won | 3.6% | Israeli shekel | 0.8% |
-| Canadian dollar | 12.2% | Singapore dollar | 2.3% | Indonesian rupiah | 0.8% |
-| Chinese yuan | 8.1% | Brazilian real | 2.0% | Turkish lira | 0.8% |
-| British pound | 5.6% | Thai baht | 1.9% | Philippine peso | 0.7% |
-| Japanese yen | 5.1% | Australian dollar | 1.6% | Polish zloty | 0.6% |
-| Taiwan dollar | 4.6% | Malaysian ringgit | 1.5% | Swedish krona | 0.6% |
-| Swiss franc | 3.9% | | | Danish krone | 0.6% |
+| Euro | 21.8% | Indian rupee | 3.6% | Hong Kong dollar | 1.1% |
+| Mexican peso | 14.7% | Korean won | 3.5% | Israeli shekel | 0.8% |
+| Canadian dollar | 11.8% | Vietnamese dong | 3.4% | Indonesian rupiah | 0.8% |
+| Chinese yuan | 7.8% | Singapore dollar | 2.2% | Turkish lira | 0.7% |
+| British pound | 5.4% | Brazilian real | 1.9% | Philippine peso | 0.7% |
+| Japanese yen | 5.0% | Thai baht | 1.8% | Polish zloty | 0.6% |
+| Taiwan dollar | 4.4% | Australian dollar | 1.5% | Swedish krona | 0.6% |
+| Swiss franc | 3.8% | Malaysian ringgit | 1.5% | Danish krone | 0.6% |
 
-The only changes since 2010 are the South African rand, a member from 2012 to 2018, and the zloty, which joined in 2024.
+The only changes since 2010 are the South African rand, a member from 2012 to 2018; the dong, which joined in 2021; and the zloty, which joined in 2025. Without the dong the zloty would have joined in 2024: a larger total makes every other share slightly smaller.
 
-**Six of the Fed's currencies are still missing:** Vietnam, Chile, Colombia, Saudi Arabia, Argentina and Russia. Together they were 5.5% of 2025 trade with these countries and the eligible ones. The page must say so. Add one when an official, free, daily file with suitable terms is found.
+**Five of the Fed's currencies are still missing:** Chile, Colombia, Saudi Arabia, Argentina and Russia. Together they were 2.2% of 2025 trade with these countries and the eligible ones. The page must say so. Add one when an official, free, daily file with suitable terms is found.
 
 ## Weights
 
@@ -94,7 +94,7 @@ This shows how the picture changes if currencies are weighted by capital flows i
 It uses the headline's members and no cap. The calculation of financial shares is unchanged and is set out in [v0.11](archive/index-spec-v0.11.md#financial-share): US holdings of foreign debt and equity, foreign holdings of US securities, and bank positions. Two differences from the trade weights:
 
 - **It is a year older.** Each September review uses holdings from two calendar years earlier, because Treasury's debt-by-currency tables come out too late. The first two reviews, in 2010 and 2011, therefore use 2008 and 2009.
-- **The euro's weight is uncertain.** Leaving out Belgium, Luxembourg and Ireland, where many outsiders' holdings are kept, cuts it from 28.6% to 17.1%. Show both figures beside the weights; `summary.json` carries them.
+- **The euro's weight is uncertain.** Leaving out Belgium, Luxembourg and Ireland, where many outsiders' holdings are kept, cuts it from 28.5% to 17.1%. Show both figures beside the weights; `summary.json` carries them.
 
 If a year of holdings data is missing, the last weights stay in use and the check prints a warning.
 
@@ -102,22 +102,22 @@ If a year of holdings data is missing, the last weights stay in use and the chec
 
 | Currency | Capital flows | Trade |
 |---|---:|---:|
-| Euro | 28.6% | 22.6% |
-| British pound | 16.3% | 5.6% |
-| Japanese yen | 11.3% | 5.1% |
-| Chinese yuan | 5.6% | 8.1% |
-| Mexican peso | 1.1% | 15.3% |
+| Euro | 28.5% | 21.8% |
+| British pound | 16.3% | 5.4% |
+| Japanese yen | 11.3% | 5.0% |
+| Chinese yuan | 5.6% | 7.8% |
+| Mexican peso | 1.1% | 14.7% |
 
 **What it shows, to 24 December 2026:**
 
 | Period | Capital flows | Headline |
 |---|---:|---:|
 | 1 month | +1.6% | +1.5% |
-| 1 year | +5.8% | +5.8% |
+| 1 year | +5.8% | +5.5% |
 | 5 years | +11.0% | +9.4% |
 | Since 31 January 2011 | +36.3% | +39.3% |
 
-- **Usually the two agree. Sometimes they do not.** Their 250-day changes differ by 1.4 points on average, and by up to 4.5. The lines were furthest apart in April 2020, by 6.3%.
+- **Usually the two agree. Sometimes they do not.** Their 250-day changes differ by 1.4 points on average, and by up to 4.6. The lines were furthest apart in April 2020, by 6.3%.
 - **The weak points in the data matter less than the choice of weights.** Changing the method moves the line by at most 1.5% (leaving out the three custody centres). Leaving out banks' dollar claims moves it by 0.3%, and counting debt or equity by location by 0.5% and 0.4%.
 - Neither line is more correct. They answer different questions: who the US trades with, and who it invests with.
 
@@ -169,6 +169,8 @@ B(s,t) = 100 × sum over i of w(i,t) × d(i)
 d(i) = 1 if FX(i,t) > FX(i,s);  0.5 if equal;  0 if lower
 ```
 
+For a period that begins before a member's first rate, leave that member out and rescale the other weights to 100%. Today this affects only the dong, and only the period since 2011; the page says so beside the figure.
+
 Above 50 means the dollar rose against more than half the basket by weight. In the worked example breadth is 60, although the index fell: the dollar rose against half the basket and was flat against a fifth, but fell further against the rest.
 
 ### Currency groups
@@ -194,20 +196,20 @@ Two details for the record: the first IMF report we hold came out on 8 October 2
 
 | Group | Currencies | Share of the index |
 |---|---|---:|
-| Risk-sensitive | Euro, Mexican peso, Canadian dollar, pound, Indian rupee, won, real, baht, Australian dollar, ringgit, shekel, rupiah, Philippine peso, zloty, krona | 73.5% |
-| Safe haven | Yen | 5.1% |
-| Neither | Swiss franc | 3.9% |
-| Managed or unclassified | Yuan, Taiwan dollar, Singapore dollar, Hong Kong dollar, Turkish lira, Danish krone | 17.5% |
+| Risk-sensitive | Euro, Mexican peso, Canadian dollar, pound, Indian rupee, won, real, baht, Australian dollar, ringgit, shekel, rupiah, Philippine peso, zloty, krona | 70.9% |
+| Safe haven | Yen | 5.0% |
+| Neither | Swiss franc | 3.8% |
+| Managed or unclassified | Yuan, Taiwan dollar, Vietnamese dong, Singapore dollar, Hong Kong dollar, Turkish lira, Danish krone | 20.3% |
 
 - **The yen is the only constant safe haven.** The Swiss franc joins it in 2020 and 2025 only. In other years its link with the VIX is too weak, or the IMF called it managed.
-- **The euro moves in and out** of the risk-sensitive group. It was "neither" from 2020 to 2025, and returned in 2026. At 23% of the index, that changes what the group means, so the page must note every change of group. `summary.json` lists them.
+- **The euro moves in and out** of the risk-sensitive group. It was "neither" from 2020 to 2025, and returned in 2026. At 22% of the index, that changes what the group means, so the page must note every change of group. `summary.json` lists them.
 - **The managed group is not calm by definition.** The Singapore and Taiwan dollars have clear links with the VIX, but the rule puts the IMF's classification first.
 
 **How the groups have behaved.** Each week uses the groups in force at the time, which were set from earlier data only:
 
 | Dollar against | Correlation with the VIX, all 828 weeks | Average move in the tenth of weeks when the VIX rose most | The same, 2011 to 2018 | The same, from 2019 |
 |---|---:|---:|---:|---:|
-| Whole index | +0.30 | +0.36% | +0.27% | +0.44% |
+| Whole index | +0.30 | +0.35% | +0.27% | +0.44% |
 | Risk-sensitive | +0.37 | +0.57% | +0.46% | +0.68% |
 | Safe haven | −0.22 | −0.50% | −0.77% | −0.24% |
 | Managed or unclassified | +0.17 | +0.13% | +0.11% | +0.15% |
@@ -223,7 +225,9 @@ Run `python3 research/group_record.py` to repeat these figures.
 ### Data handling
 
 - **Daily rates come from the ECB,** which sets them together at about 14:10 Central European Time [25]. Each value is a European afternoon reading: it leaves out later New York trading.
-- **Taiwan is the one exception.** Its rate is the Taipei interbank close [33], set several hours earlier the same day. At under 5% of the index, that matters little for a month and a little for a day. If Taiwan's rate is missing on an ECB day, carry the last one forward.
+- **Taiwan and Vietnam are the exceptions.** Taiwan's rate is the Taipei interbank close [33], set several hours earlier the same day. At under 5% of the index, that matters little for a month and a little for a day. If Taiwan's rate is missing on an ECB day, carry the last one forward.
+- **Vietnam's rate** comes from Norges Bank, Norway's central bank [37], as kroner per 100 dong and kroner per dollar, both read at the ECB's fixing time. Dividing one by the other gives dong per dollar. It is a market rate, unlike the central rate Vietnam's own central bank sets, which was about 1.4% lower in mid-December 2026. The dong figure has only three significant digits, so a day's rate can be up to about 0.13% off. That is under 0.01% of the index and does not build up. Norges Bank publishes at about 16:00 Central European Time; carry the last rate forward on days it is closed.
+- **If a rate arrives after its day was published,** the next run replaces the one carried forward and logs it in `revisions.csv`.
 - The index has a value only on ECB working days. On a currency's local holiday, carry its last rate forward.
 - Flag any daily move over 10% **(proposed)** for review. Do not remove it automatically, since devaluations are real.
 - For a redenomination, rescale the earlier rates so the change of unit has no effect.
@@ -242,17 +246,17 @@ Compare the headline with the Fed's published broad index (`DTWEXBGS`) on days b
 | Average absolute difference in 250-day changes | At most 0.75 points |
 | Largest difference in 250-day changes | At most 2.0 points |
 
-**Result, 31 January 2011 to 18 December 2026: all five pass.** This was the first run, and nothing was adjusted.
+**Result, 31 January 2011 to 18 December 2026: all five pass.** This is the index with Vietnam. The first run, without it, also passed all five: 0.937, 0.985, 0.4%, 0.28 and 1.80.
 
 | Measure | Dollar index | Pass mark | Fed's weights on ECB rates |
 |---|---:|---:|---:|
 | Correlation of 5-day changes | 0.937 | 0.90 | 0.937 |
 | Correlation of 21-day changes | 0.985 | 0.98 | 0.985 |
 | Opposite 21-day changes | 0.4% | 2% | 0.4% |
-| Average 250-day difference | 0.28 | 0.75 | 0.34 |
-| Largest 250-day difference | 1.80 | 2.0 | 2.00 |
+| Average 250-day difference | 0.27 | 0.75 | 0.34 |
+| Largest 250-day difference | 1.72 | 2.0 | 2.00 |
 
-- **Two are close to the limit.** The 21-day correlation passes by 0.005, and the largest 250-day difference, in August 2022, by 0.2 points.
+- **Two are close to the limit.** The 21-day correlation passes by 0.005, and the largest 250-day difference, in November 2022, by 0.3 points.
 - **The daily rates look like the main limit, not our weights.** The Fed's own weights, on ECB rates and without the seven currencies the ECB lacks, do no better on any measure, and just miss the last one (2.002).
 - **There is little drift.** Since the start our index is up 39.5% and the Fed's 40.3%, to 18 December 2026.
 - Full results are in `data/validation/tracking.csv`. Run `python3 -m dollarindex track` to repeat them.
@@ -275,9 +279,18 @@ Craig decided on 2026-12-28 to add the Vietnamese dong from the September 2021 r
 1. All five Fed tracking tests above must still pass, with the same pass marks, over the whole period from 31 January 2011.
 2. No published value dated before 1 September 2021 may change, beyond rounding of 0.0001.
 3. No published headline value may change by more than 0.5%.
-4. The rate must agree with the National Bank of Poland's weekly dong rate [37], converted to dollars, to within 0.5% on average and 1.5% at most, on days both exist. **This was already known to hold:** 0.10% on average and 0.51% at most over 310 days.
+4. The rate must agree with the National Bank of Poland's weekly dong rate [38], converted to dollars, to within 0.5% on average and 1.5% at most, on days both exist. **This was already known to hold:** 0.10% on average and 0.51% at most over 310 days.
 
 If any fails, Vietnam is not added, and the result is reported here. These tests check for mistakes. They cannot show that adding Vietnam makes the index better.
+
+**Result, 2026-12-28: all four hold.**
+
+1. All five Fed tests pass, with results shown [above](#does-it-track-the-fed). They barely changed, which was expected of a currency this size.
+2. No value before 1 September 2021 changed.
+3. The headline's largest change is 0.27%, on 7 May 2026. Its latest value changes by 0.02%, and its one-year rise falls from 5.8% to 5.5%.
+4. As above.
+
+The managed group changes more, by up to 1.3%, because Vietnam is a sixth of it. The financial comparison changes by up to 0.02% and the risk-sensitive group by up to 0.06%, the latter because the zloty joins a year later. All are logged in `revisions.csv`.
 
 ### Is it fresher?
 
@@ -398,8 +411,9 @@ These use 300 simulated runs for each monthly or quarterly test, and 80 for each
 
 | Input | Source | Refreshed | How |
 |---|---|---|---|
-| Exchange rates, except Taiwan | ECB [25] | Every working day | Automatic |
+| Exchange rates, except Taiwan and Vietnam | ECB [25] | Every working day | Automatic |
 | Taiwan dollar | Central bank of Taiwan, daily file from January 2008 [33] | Every working day | Automatic |
+| Vietnamese dong | Norges Bank, daily from 4 January 2021 [37] | Every working day | Automatic |
 | VIX, for the groups only | Cboe, via FRED [32] | Once a year | By hand; not republished |
 | Goods trade | Census Bureau, by end use and country [27] | Once a year | Started by hand, reviewed |
 | Services trade | BEA Table 2.2 [28] | Once a year | Started by hand, reviewed |
@@ -410,12 +424,13 @@ These use 300 simulated runs for each monthly or quarterly test, and 80 for each
 **Limits to know about**
 
 - **Taiwan's file** was downloaded and read on 2026-12-28; its latest date was 2026-12-24. The dataset page says it is updated yearly, but the file held the previous working day's rate. If the site cannot be reached, the last rate is carried forward with a warning. A notice on the page after five working days is still to be built.
+- **Vietnam's IMF status** was read for 2022 (crawl-like) and 2023 (stabilised). For 2019 to 2021 it is inferred to be managed. A summary of the 2018 report calls it stabilised, and the US Treasury said in 2020 that the dong had been "tightly managed" since 2016. A currency the report does not cover goes in the same group, so only a floating status would change the result.
 - **IMF reports are old.** The latest confirmed describes April 2023, so the 2025 and 2026 groups both rest on it. Groups can therefore rest on out-of-date classifications.
 - **Four IMF editions** (2010, 2011, 2015 and 2021) could not be read in full, so some entries are inferred from the editions either side, or from the 2012 edition's list of changes since January 2011. The rupiah's status in 2010 is not known, so it counts as unclassified in the 2010 and 2011 reviews. The `basis` column in `data/inputs/regimes.csv` marks all of these.
 - **Goods data** holds ten years per workbook. Earlier years come from Internet Archive copies.
 - **Treasury's data file for the end of 2025** was missing on 2026-12-28. It is first needed for the September 2027 review.
 
-**Terms of use.** The ECB allows free reuse if it is cited and the statistics are not modified [26]. Its policy does not mention derived data; we decided to credit the source and go ahead. Taiwan's file is listed under its Open Government Data License, version 1.0 [33]; read the licence text before launch. Fed material is generally in the public domain [17].
+**Terms of use.** The ECB allows free reuse if it is cited and the statistics are not modified [26]. Its policy does not mention derived data; we decided to credit the source and go ahead. Taiwan's file is listed under its Open Government Data License, version 1.0 [33]; read the licence text before launch. Norges Bank's rates are listed under the Norwegian Licence for Open Government Data 2.0, which allows reuse with credit [37]. Fed material is generally in the public domain [17].
 
 ## Publishing
 
@@ -446,7 +461,7 @@ Weights and groups are never changed by the daily job. They change once a year, 
 
 **The workflow** is [`.github/workflows/update-page.yml`](../.github/workflows/update-page.yml). It needs only Python's standard library, so there is nothing to install.
 
-**It saves and publishes nothing until the repository variable `LIVE` is `true`.** Until then, scheduled runs are skipped. A run started by hand, or by a change to the workflow file, is a trial: it fetches, builds and checks, fails if the ECB, Taiwan or the Fed's index did not answer, and attaches the page to the run. After launch, a run started by hand on `main` publishes even without new data. Before setting `LIVE`, turn on GitHub Pages with GitHub Actions as its source.
+**It saves and publishes nothing until the repository variable `LIVE` is `true`.** Until then, scheduled runs are skipped. A run started by hand, or by a change to the workflow file, is a trial: it fetches, builds and checks, fails if the ECB, Taiwan, Norway or the Fed's index did not answer, and attaches the page to the run. After launch, a run started by hand on `main` publishes even without new data. Before setting `LIVE`, turn on GitHub Pages with GitHub Actions as its source.
 
 If a deployment fails after the data is saved, the retry finds nothing new, so rerun it by hand with "Run workflow". The issue is the prompt to do so.
 
@@ -465,7 +480,7 @@ If a deployment fails after the data is saved, the retry finds nothing new, so r
 
 These files are also the public downloads, so the page and the downloads cannot disagree. Keep column names stable; add columns, never rename them. `status` is "beta" and `version` is the version of this spec.
 
-**Revisions.** One corrected rate can move every later day, so `revisions.csv` has one line per series, not one per day; the full history is in git. If published values would change, `build` stops unless the ECB or Taiwan's central bank revised a rate that day, or a person gives the reason: `python3 -m dollarindex build "the reason"`. Changes of 0.0001 are rounding and do not count. Nor do the Fed's own revisions to its index.
+**Revisions.** One corrected rate can move every later day, so `revisions.csv` has one line per series, not one per day; the full history is in git. If published values would change, `build` stops unless the ECB or the central bank of Taiwan or Norway revised a rate, or published one late, that day, or a person gives the reason: `python3 -m dollarindex build "the reason"`. Changes of 0.0001 are rounding and do not count. Nor do the Fed's own revisions to its index.
 
 ### Publishing checks
 
@@ -595,6 +610,7 @@ Decided on 2026-12-28:
 - One trade-weighted headline index. The Market Index and the gap are dropped, and capital flows become a comparison.
 - Judge it on tracking the Fed, freshness and explanation.
 - Publish on a public GitHub Pages site, updated daily by a GitHub Action, labelled beta.
+- Add Vietnam from the September 2021 review, using Norges Bank's rate.
 - Credit each data source. Do not seek the ECB's confirmation before launch.
 
 | # | Decision | Draft position |
@@ -655,3 +671,5 @@ Read on 2026-12-28 unless noted. Numbers match v0.11, so some are skipped.
 - **[34]** US Census Bureau and BEA, *U.S. International Trade in Goods and Services, Annual Revision*, June 2026: <https://bea.gov/news/2026/us-international-trade-goods-and-services-annual-revision>. The date is from a search summary
 - **[35]** BIS, *Does the financial channel of exchange rates offset the trade channel?*, Quarterly Review, December 2016: <https://www.bis.org/publ/qtrpdf/r_qt1612i.htm>. Read as a search summary only
 - **[36]** Federal Reserve, H.10 release dates and past releases: <https://www.federalreserve.gov/releases/h10/default.htm>
+- **[37]** Norges Bank, exchange rates: <https://www.norges-bank.no/en/topics/statistics/exchange_rates/?id=VND>. Dong quoted from 4 January 2021: <https://norges-bank.no/en/topics/Statistics/open-data/News-about-api/2021/vietnamese-dong>. Licence: <https://data.norge.no/en/datasets/273857c0-f11a-3a03-9f5a-c0a752997f79>. The address of the data is in `dollarindex/norway.py`; the latest date on 2026-12-28 was 2026-12-23
+- **[38]** National Bank of Poland, table B, weekly: <https://api.nbp.pl/en.html>. Used once, to check [37]

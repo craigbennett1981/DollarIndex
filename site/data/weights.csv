@@ -247,141 +247,146 @@ dollar,2020-09-01,SGD,1.9870,managed or unclassified,88402.3
 dollar,2020-09-01,THB,1.1225,risk-sensitive,49940.4
 dollar,2020-09-01,TRY,0.5676,risk-sensitive,25251.8
 dollar,2020-09-01,TWD,2.2214,managed or unclassified,98829.5
-dollar,2021-09-01,AUD,1.3691,risk-sensitive,54605.0
-dollar,2021-09-01,BRL,1.6790,risk-sensitive,66966.1
-dollar,2021-09-01,CAD,13.4851,risk-sensitive,537854.3
-dollar,2021-09-01,CHF,3.4467,neither,137472.1
-dollar,2021-09-01,CNY,15.1746,managed or unclassified,605242.9
-dollar,2021-09-01,DKK,0.7049,managed or unclassified,28114.5
-dollar,2021-09-01,EUR,20.4416,neither,815316.7
-dollar,2021-09-01,GBP,5.1647,risk-sensitive,205995.6
-dollar,2021-09-01,HKD,1.3066,managed or unclassified,52113.0
-dollar,2021-09-01,IDR,0.7140,risk-sensitive,28477.5
-dollar,2021-09-01,ILS,0.8885,risk-sensitive,35439.9
-dollar,2021-09-01,INR,2.8754,risk-sensitive,114687.6
-dollar,2021-09-01,JPY,6.1823,safe haven,246581.1
-dollar,2021-09-01,KRW,3.6254,risk-sensitive,144600.9
-dollar,2021-09-01,MXN,13.6143,risk-sensitive,543009.9
-dollar,2021-09-01,MYR,1.5066,risk-sensitive,60089.0
-dollar,2021-09-01,PHP,0.6319,risk-sensitive,25203.4
-dollar,2021-09-01,SEK,0.5903,risk-sensitive,23542.8
-dollar,2021-09-01,SGD,2.1766,managed or unclassified,86813.5
-dollar,2021-09-01,THB,1.2675,risk-sensitive,50553.4
-dollar,2021-09-01,TRY,0.5873,risk-sensitive,23423.3
-dollar,2021-09-01,TWD,2.5677,managed or unclassified,102413.8
-dollar,2022-09-01,AUD,1.2834,risk-sensitive,60237.1
-dollar,2022-09-01,BRL,1.7594,risk-sensitive,82578.3
-dollar,2022-09-01,CAD,13.7536,risk-sensitive,645523.2
-dollar,2022-09-01,CHF,3.2726,managed or unclassified,153599.8
-dollar,2022-09-01,CNY,15.0455,managed or unclassified,706158.0
-dollar,2022-09-01,DKK,0.7068,managed or unclassified,33174.6
-dollar,2022-09-01,EUR,20.0467,neither,940888.9
-dollar,2022-09-01,GBP,4.8628,risk-sensitive,228236.5
-dollar,2022-09-01,HKD,1.2123,managed or unclassified,56899.1
-dollar,2022-09-01,IDR,0.7708,risk-sensitive,36177.6
-dollar,2022-09-01,ILS,0.9255,risk-sensitive,43437.8
-dollar,2022-09-01,INR,3.1257,risk-sensitive,146704.5
-dollar,2022-09-01,JPY,5.6524,safe haven,265295.7
-dollar,2022-09-01,KRW,3.7332,risk-sensitive,175218.1
-dollar,2022-09-01,MXN,14.1822,risk-sensitive,665640.5
-dollar,2022-09-01,MYR,1.6155,risk-sensitive,75822.0
-dollar,2022-09-01,PHP,0.6574,risk-sensitive,30856.2
-dollar,2022-09-01,SEK,0.5951,risk-sensitive,27930.9
-dollar,2022-09-01,SGD,2.0858,managed or unclassified,97897.8
-dollar,2022-09-01,THB,1.3179,risk-sensitive,61855.7
-dollar,2022-09-01,TRY,0.6461,risk-sensitive,30322.8
-dollar,2022-09-01,TWD,2.7491,managed or unclassified,129030.5
-dollar,2023-09-01,AUD,1.3896,risk-sensitive,74615.8
-dollar,2023-09-01,BRL,1.8067,risk-sensitive,97011.9
-dollar,2023-09-01,CAD,13.9135,risk-sensitive,747113.3
-dollar,2023-09-01,CHF,3.2313,managed or unclassified,173512.6
-dollar,2023-09-01,CNY,13.8745,managed or unclassified,745016.7
-dollar,2023-09-01,DKK,0.6860,managed or unclassified,36838.2
-dollar,2023-09-01,EUR,20.7013,neither,1111597.4
-dollar,2023-09-01,GBP,5.0023,risk-sensitive,268607.2
-dollar,2023-09-01,HKD,1.0080,managed or unclassified,54125.5
-dollar,2023-09-01,IDR,0.8450,risk-sensitive,45374.9
-dollar,2023-09-01,ILS,0.9392,risk-sensitive,50430.6
-dollar,2023-09-01,INR,3.2661,risk-sensitive,175378.5
-dollar,2023-09-01,JPY,5.4605,safe haven,293215.1
-dollar,2023-09-01,KRW,3.7481,risk-sensitive,201263.4
-dollar,2023-09-01,MXN,14.4471,risk-sensitive,775765.7
-dollar,2023-09-01,MYR,1.4247,risk-sensitive,76500.1
-dollar,2023-09-01,PHP,0.6810,risk-sensitive,36567.6
-dollar,2023-09-01,SEK,0.6036,risk-sensitive,32409.5
-dollar,2023-09-01,SGD,1.9904,managed or unclassified,106880.0
-dollar,2023-09-01,THB,1.4194,risk-sensitive,76217.8
-dollar,2023-09-01,TRY,0.7204,risk-sensitive,38683.3
-dollar,2023-09-01,TWD,2.8414,managed or unclassified,152573.7
-dollar,2024-09-02,AUD,1.4959,risk-sensitive,80759.8
-dollar,2024-09-02,BRL,1.8132,risk-sensitive,97890.8
-dollar,2024-09-02,CAD,14.2330,risk-sensitive,768398.4
-dollar,2024-09-02,CHF,2.9390,managed or unclassified,158668.6
-dollar,2024-09-02,CNY,11.5411,managed or unclassified,623066.7
-dollar,2024-09-02,DKK,0.6096,managed or unclassified,32908.3
-dollar,2024-09-02,EUR,21.6366,neither,1168092.7
-dollar,2024-09-02,GBP,5.3320,risk-sensitive,287855.8
-dollar,2024-09-02,HKD,1.0373,managed or unclassified,55999.7
-dollar,2024-09-02,IDR,0.7088,risk-sensitive,38266.7
-dollar,2024-09-02,ILS,0.8941,risk-sensitive,48268.3
-dollar,2024-09-02,INR,3.4099,risk-sensitive,184087.8
-dollar,2024-09-02,JPY,5.4273,safe haven,293004.8
-dollar,2024-09-02,KRW,3.6566,risk-sensitive,197409.4
-dollar,2024-09-02,MXN,15.1020,risk-sensitive,815308.6
-dollar,2024-09-02,MYR,1.3056,risk-sensitive,70487.6
-dollar,2024-09-02,PHP,0.6417,risk-sensitive,34643.7
-dollar,2024-09-02,PLN,0.5580,risk-sensitive,30123.8
-dollar,2024-09-02,SEK,0.6610,risk-sensitive,35686.4
-dollar,2024-09-02,SGD,2.2569,managed or unclassified,121845.2
-dollar,2024-09-02,THB,1.3861,risk-sensitive,74832.9
-dollar,2024-09-02,TRY,0.6925,risk-sensitive,37383.3
-dollar,2024-09-02,TWD,2.6618,managed or unclassified,143703.7
-dollar,2025-09-01,AUD,1.4617,risk-sensitive,83752.7
-dollar,2025-09-01,BRL,1.9439,risk-sensitive,111377.7
-dollar,2025-09-01,CAD,13.2647,risk-sensitive,760023.5
-dollar,2025-09-01,CHF,3.1006,safe haven,177656.0
-dollar,2025-09-01,CNY,11.2813,managed or unclassified,646378.7
-dollar,2025-09-01,DKK,0.6096,managed or unclassified,34925.9
-dollar,2025-09-01,EUR,21.6244,neither,1239006.4
-dollar,2025-09-01,GBP,5.4204,risk-sensitive,310572.0
-dollar,2025-09-01,HKD,1.0968,managed or unclassified,62845.4
-dollar,2025-09-01,IDR,0.7038,risk-sensitive,40327.0
-dollar,2025-09-01,ILS,0.9062,risk-sensitive,51921.4
-dollar,2025-09-01,INR,3.4893,risk-sensitive,199923.9
-dollar,2025-09-01,JPY,5.2951,safe haven,303390.8
-dollar,2025-09-01,KRW,3.7360,risk-sensitive,214060.0
-dollar,2025-09-01,MXN,15.2016,risk-sensitive,871000.7
-dollar,2025-09-01,MYR,1.4787,risk-sensitive,84724.0
-dollar,2025-09-01,PHP,0.6407,risk-sensitive,36712.0
-dollar,2025-09-01,PLN,0.5639,risk-sensitive,32310.9
-dollar,2025-09-01,SEK,0.6421,risk-sensitive,36790.8
-dollar,2025-09-01,SGD,2.2907,managed or unclassified,131250.2
-dollar,2025-09-01,THB,1.4647,risk-sensitive,83922.3
-dollar,2025-09-01,TRY,0.6985,managed or unclassified,40024.2
-dollar,2025-09-01,TWD,3.0850,managed or unclassified,176762.7
-dollar,2026-09-01,AUD,1.5634,risk-sensitive,94031.9
-dollar,2026-09-01,BRL,1.9771,risk-sensitive,118915.8
-dollar,2026-09-01,CAD,12.1976,risk-sensitive,733625.5
-dollar,2026-09-01,CHF,3.9240,neither,236008.5
-dollar,2026-09-01,CNY,8.1035,managed or unclassified,487387.4
-dollar,2026-09-01,DKK,0.5999,managed or unclassified,36079.0
-dollar,2026-09-01,EUR,22.6041,risk-sensitive,1359530.7
-dollar,2026-09-01,GBP,5.5978,risk-sensitive,336680.2
-dollar,2026-09-01,HKD,1.1307,managed or unclassified,68006.2
-dollar,2026-09-01,IDR,0.8006,risk-sensitive,48154.7
-dollar,2026-09-01,ILS,0.8401,risk-sensitive,50527.8
-dollar,2026-09-01,INR,3.7038,risk-sensitive,222768.3
-dollar,2026-09-01,JPY,5.1301,safe haven,308549.4
-dollar,2026-09-01,KRW,3.5858,risk-sensitive,215666.1
-dollar,2026-09-01,MXN,15.2534,risk-sensitive,917422.0
-dollar,2026-09-01,MYR,1.5430,risk-sensitive,92806.2
-dollar,2026-09-01,PHP,0.6770,risk-sensitive,40719.3
-dollar,2026-09-01,PLN,0.6173,risk-sensitive,37126.1
-dollar,2026-09-01,SEK,0.6078,risk-sensitive,36556.2
-dollar,2026-09-01,SGD,2.2905,managed or unclassified,137765.1
-dollar,2026-09-01,THB,1.8975,risk-sensitive,114128.3
-dollar,2026-09-01,TRY,0.7739,managed or unclassified,46546.9
-dollar,2026-09-01,TWD,4.5810,managed or unclassified,275526.8
+dollar,2021-09-01,AUD,1.3382,risk-sensitive,54605.0
+dollar,2021-09-01,BRL,1.6411,risk-sensitive,66966.1
+dollar,2021-09-01,CAD,13.1813,risk-sensitive,537854.3
+dollar,2021-09-01,CHF,3.3691,neither,137472.1
+dollar,2021-09-01,CNY,14.8328,managed or unclassified,605242.9
+dollar,2021-09-01,DKK,0.6890,managed or unclassified,28114.5
+dollar,2021-09-01,EUR,19.9811,neither,815316.7
+dollar,2021-09-01,GBP,5.0484,risk-sensitive,205995.6
+dollar,2021-09-01,HKD,1.2771,managed or unclassified,52113.0
+dollar,2021-09-01,IDR,0.6979,risk-sensitive,28477.5
+dollar,2021-09-01,ILS,0.8685,risk-sensitive,35439.9
+dollar,2021-09-01,INR,2.8107,risk-sensitive,114687.6
+dollar,2021-09-01,JPY,6.0430,safe haven,246581.1
+dollar,2021-09-01,KRW,3.5438,risk-sensitive,144600.9
+dollar,2021-09-01,MXN,13.3076,risk-sensitive,543009.9
+dollar,2021-09-01,MYR,1.4726,risk-sensitive,60089.0
+dollar,2021-09-01,PHP,0.6177,risk-sensitive,25203.4
+dollar,2021-09-01,SEK,0.5770,risk-sensitive,23542.8
+dollar,2021-09-01,SGD,2.1276,managed or unclassified,86813.5
+dollar,2021-09-01,THB,1.2389,risk-sensitive,50553.4
+dollar,2021-09-01,TRY,0.5740,risk-sensitive,23423.3
+dollar,2021-09-01,TWD,2.5099,managed or unclassified,102413.8
+dollar,2021-09-01,VND,2.2527,managed or unclassified,91922.0
+dollar,2022-09-01,AUD,1.2527,risk-sensitive,60237.1
+dollar,2022-09-01,BRL,1.7173,risk-sensitive,82578.3
+dollar,2022-09-01,CAD,13.4244,risk-sensitive,645523.2
+dollar,2022-09-01,CHF,3.1943,managed or unclassified,153599.8
+dollar,2022-09-01,CNY,14.6854,managed or unclassified,706158.0
+dollar,2022-09-01,DKK,0.6899,managed or unclassified,33174.6
+dollar,2022-09-01,EUR,19.5669,neither,940888.9
+dollar,2022-09-01,GBP,4.7465,risk-sensitive,228236.5
+dollar,2022-09-01,HKD,1.1833,managed or unclassified,56899.1
+dollar,2022-09-01,IDR,0.7524,risk-sensitive,36177.6
+dollar,2022-09-01,ILS,0.9033,risk-sensitive,43437.8
+dollar,2022-09-01,INR,3.0509,risk-sensitive,146704.5
+dollar,2022-09-01,JPY,5.5171,safe haven,265295.7
+dollar,2022-09-01,KRW,3.6439,risk-sensitive,175218.1
+dollar,2022-09-01,MXN,13.8428,risk-sensitive,665640.5
+dollar,2022-09-01,MYR,1.5768,risk-sensitive,75822.0
+dollar,2022-09-01,PHP,0.6417,risk-sensitive,30856.2
+dollar,2022-09-01,SEK,0.5809,risk-sensitive,27930.9
+dollar,2022-09-01,SGD,2.0359,managed or unclassified,97897.8
+dollar,2022-09-01,THB,1.2864,risk-sensitive,61855.7
+dollar,2022-09-01,TRY,0.6306,risk-sensitive,30322.8
+dollar,2022-09-01,TWD,2.6833,managed or unclassified,129030.5
+dollar,2022-09-01,VND,2.3932,managed or unclassified,115078.9
+dollar,2023-09-01,AUD,1.3538,risk-sensitive,74615.8
+dollar,2023-09-01,BRL,1.7601,risk-sensitive,97011.9
+dollar,2023-09-01,CAD,13.5553,risk-sensitive,747113.3
+dollar,2023-09-01,CHF,3.1481,managed or unclassified,173512.6
+dollar,2023-09-01,CNY,13.5173,managed or unclassified,745016.7
+dollar,2023-09-01,DKK,0.6684,managed or unclassified,36838.2
+dollar,2023-09-01,EUR,20.1684,neither,1111597.4
+dollar,2023-09-01,GBP,4.8735,risk-sensitive,268607.2
+dollar,2023-09-01,HKD,0.9820,managed or unclassified,54125.5
+dollar,2023-09-01,IDR,0.8233,risk-sensitive,45374.9
+dollar,2023-09-01,ILS,0.9150,risk-sensitive,50430.6
+dollar,2023-09-01,INR,3.1820,risk-sensitive,175378.5
+dollar,2023-09-01,JPY,5.3200,safe haven,293215.1
+dollar,2023-09-01,KRW,3.6516,risk-sensitive,201263.4
+dollar,2023-09-01,MXN,14.0752,risk-sensitive,775765.7
+dollar,2023-09-01,MYR,1.3880,risk-sensitive,76500.1
+dollar,2023-09-01,PHP,0.6635,risk-sensitive,36567.6
+dollar,2023-09-01,SEK,0.5880,risk-sensitive,32409.5
+dollar,2023-09-01,SGD,1.9392,managed or unclassified,106880.0
+dollar,2023-09-01,THB,1.3829,risk-sensitive,76217.8
+dollar,2023-09-01,TRY,0.7019,risk-sensitive,38683.3
+dollar,2023-09-01,TWD,2.7682,managed or unclassified,152573.7
+dollar,2023-09-01,VND,2.5744,managed or unclassified,141889.1
+dollar,2024-09-02,AUD,1.4691,risk-sensitive,80759.8
+dollar,2024-09-02,BRL,1.7808,risk-sensitive,97890.8
+dollar,2024-09-02,CAD,13.9783,risk-sensitive,768398.4
+dollar,2024-09-02,CHF,2.8864,managed or unclassified,158668.6
+dollar,2024-09-02,CNY,11.3345,managed or unclassified,623066.7
+dollar,2024-09-02,DKK,0.5987,managed or unclassified,32908.3
+dollar,2024-09-02,EUR,21.2494,neither,1168092.7
+dollar,2024-09-02,GBP,5.2365,risk-sensitive,287855.8
+dollar,2024-09-02,HKD,1.0187,managed or unclassified,55999.7
+dollar,2024-09-02,IDR,0.6961,risk-sensitive,38266.7
+dollar,2024-09-02,ILS,0.8781,risk-sensitive,48268.3
+dollar,2024-09-02,INR,3.3488,risk-sensitive,184087.8
+dollar,2024-09-02,JPY,5.3302,safe haven,293004.8
+dollar,2024-09-02,KRW,3.5912,risk-sensitive,197409.4
+dollar,2024-09-02,MXN,14.8317,risk-sensitive,815308.6
+dollar,2024-09-02,MYR,1.2823,risk-sensitive,70487.6
+dollar,2024-09-02,PHP,0.6302,risk-sensitive,34643.7
+dollar,2024-09-02,SEK,0.6492,risk-sensitive,35686.4
+dollar,2024-09-02,SGD,2.2166,managed or unclassified,121845.2
+dollar,2024-09-02,THB,1.3613,risk-sensitive,74832.9
+dollar,2024-09-02,TRY,0.6801,risk-sensitive,37383.3
+dollar,2024-09-02,TWD,2.6142,managed or unclassified,143703.7
+dollar,2024-09-02,VND,2.3376,managed or unclassified,128497.3
+dollar,2025-09-01,AUD,1.4233,risk-sensitive,83752.7
+dollar,2025-09-01,BRL,1.8928,risk-sensitive,111377.7
+dollar,2025-09-01,CAD,12.9162,risk-sensitive,760023.5
+dollar,2025-09-01,CHF,3.0192,safe haven,177656.0
+dollar,2025-09-01,CNY,10.9849,managed or unclassified,646378.7
+dollar,2025-09-01,DKK,0.5935,managed or unclassified,34925.9
+dollar,2025-09-01,EUR,21.0562,neither,1239006.4
+dollar,2025-09-01,GBP,5.2780,risk-sensitive,310572.0
+dollar,2025-09-01,HKD,1.0680,managed or unclassified,62845.4
+dollar,2025-09-01,IDR,0.6853,risk-sensitive,40327.0
+dollar,2025-09-01,ILS,0.8824,risk-sensitive,51921.4
+dollar,2025-09-01,INR,3.3976,risk-sensitive,199923.9
+dollar,2025-09-01,JPY,5.1560,safe haven,303390.8
+dollar,2025-09-01,KRW,3.6378,risk-sensitive,214060.0
+dollar,2025-09-01,MXN,14.8022,risk-sensitive,871000.7
+dollar,2025-09-01,MYR,1.4398,risk-sensitive,84724.0
+dollar,2025-09-01,PHP,0.6239,risk-sensitive,36712.0
+dollar,2025-09-01,PLN,0.5491,risk-sensitive,32310.9
+dollar,2025-09-01,SEK,0.6252,risk-sensitive,36790.8
+dollar,2025-09-01,SGD,2.2305,managed or unclassified,131250.2
+dollar,2025-09-01,THB,1.4262,risk-sensitive,83922.3
+dollar,2025-09-01,TRY,0.6802,managed or unclassified,40024.2
+dollar,2025-09-01,TWD,3.0040,managed or unclassified,176762.7
+dollar,2025-09-01,VND,2.6275,managed or unclassified,154610.4
+dollar,2026-09-01,AUD,1.5095,risk-sensitive,94031.9
+dollar,2026-09-01,BRL,1.9090,risk-sensitive,118915.8
+dollar,2026-09-01,CAD,11.7771,risk-sensitive,733625.5
+dollar,2026-09-01,CHF,3.7887,neither,236008.5
+dollar,2026-09-01,CNY,7.8242,managed or unclassified,487387.4
+dollar,2026-09-01,DKK,0.5792,managed or unclassified,36079.0
+dollar,2026-09-01,EUR,21.8249,risk-sensitive,1359530.7
+dollar,2026-09-01,GBP,5.4048,risk-sensitive,336680.2
+dollar,2026-09-01,HKD,1.0917,managed or unclassified,68006.2
+dollar,2026-09-01,IDR,0.7730,risk-sensitive,48154.7
+dollar,2026-09-01,ILS,0.8111,risk-sensitive,50527.8
+dollar,2026-09-01,INR,3.5762,risk-sensitive,222768.3
+dollar,2026-09-01,JPY,4.9532,safe haven,308549.4
+dollar,2026-09-01,KRW,3.4622,risk-sensitive,215666.1
+dollar,2026-09-01,MXN,14.7276,risk-sensitive,917422.0
+dollar,2026-09-01,MYR,1.4898,risk-sensitive,92806.2
+dollar,2026-09-01,PHP,0.6537,risk-sensitive,40719.3
+dollar,2026-09-01,PLN,0.5960,risk-sensitive,37126.1
+dollar,2026-09-01,SEK,0.5868,risk-sensitive,36556.2
+dollar,2026-09-01,SGD,2.2116,managed or unclassified,137765.1
+dollar,2026-09-01,THB,1.8321,risk-sensitive,114128.3
+dollar,2026-09-01,TRY,0.7472,managed or unclassified,46546.9
+dollar,2026-09-01,TWD,4.4231,managed or unclassified,275526.8
+dollar,2026-09-01,VND,3.4470,managed or unclassified,214723.1
 dollar_capital_flows,2010-09-01,AUD,1.8579,,
 dollar_capital_flows,2010-09-01,BRL,2.1474,,
 dollar_capital_flows,2010-09-01,CAD,6.0872,,
@@ -630,138 +635,143 @@ dollar_capital_flows,2020-09-01,SGD,1.9089,,
 dollar_capital_flows,2020-09-01,THB,0.4711,,
 dollar_capital_flows,2020-09-01,TRY,0.2097,,
 dollar_capital_flows,2020-09-01,TWD,2.9417,,
-dollar_capital_flows,2021-09-01,AUD,2.3402,,
-dollar_capital_flows,2021-09-01,BRL,2.1583,,
-dollar_capital_flows,2021-09-01,CAD,8.2535,,
-dollar_capital_flows,2021-09-01,CHF,4.6746,,
-dollar_capital_flows,2021-09-01,CNY,8.5261,,
-dollar_capital_flows,2021-09-01,DKK,0.8676,,
-dollar_capital_flows,2021-09-01,EUR,27.4541,,
-dollar_capital_flows,2021-09-01,GBP,15.4482,,
-dollar_capital_flows,2021-09-01,HKD,2.5369,,
-dollar_capital_flows,2021-09-01,IDR,0.3287,,
-dollar_capital_flows,2021-09-01,ILS,0.6669,,
-dollar_capital_flows,2021-09-01,INR,1.4832,,
-dollar_capital_flows,2021-09-01,JPY,14.3177,,
-dollar_capital_flows,2021-09-01,KRW,2.2418,,
-dollar_capital_flows,2021-09-01,MXN,0.9729,,
-dollar_capital_flows,2021-09-01,MYR,0.2815,,
-dollar_capital_flows,2021-09-01,PHP,0.2710,,
-dollar_capital_flows,2021-09-01,SEK,1.5153,,
-dollar_capital_flows,2021-09-01,SGD,1.9173,,
-dollar_capital_flows,2021-09-01,THB,0.5347,,
-dollar_capital_flows,2021-09-01,TRY,0.1283,,
-dollar_capital_flows,2021-09-01,TWD,3.0814,,
-dollar_capital_flows,2022-09-01,AUD,2.2888,,
-dollar_capital_flows,2022-09-01,BRL,1.7489,,
-dollar_capital_flows,2022-09-01,CAD,8.3014,,
-dollar_capital_flows,2022-09-01,CHF,4.5631,,
-dollar_capital_flows,2022-09-01,CNY,8.8762,,
-dollar_capital_flows,2022-09-01,DKK,0.9876,,
-dollar_capital_flows,2022-09-01,EUR,26.8865,,
-dollar_capital_flows,2022-09-01,GBP,15.3857,,
-dollar_capital_flows,2022-09-01,HKD,2.4978,,
-dollar_capital_flows,2022-09-01,IDR,0.2792,,
-dollar_capital_flows,2022-09-01,ILS,0.7699,,
-dollar_capital_flows,2022-09-01,INR,1.5397,,
-dollar_capital_flows,2022-09-01,JPY,14.6578,,
-dollar_capital_flows,2022-09-01,KRW,2.4324,,
-dollar_capital_flows,2022-09-01,MXN,0.8873,,
-dollar_capital_flows,2022-09-01,MYR,0.2794,,
-dollar_capital_flows,2022-09-01,PHP,0.2553,,
-dollar_capital_flows,2022-09-01,SEK,1.5123,,
-dollar_capital_flows,2022-09-01,SGD,1.9272,,
-dollar_capital_flows,2022-09-01,THB,0.4717,,
-dollar_capital_flows,2022-09-01,TRY,0.0894,,
-dollar_capital_flows,2022-09-01,TWD,3.3626,,
-dollar_capital_flows,2023-09-01,AUD,2.4985,,
-dollar_capital_flows,2023-09-01,BRL,1.3959,,
-dollar_capital_flows,2023-09-01,CAD,9.5059,,
-dollar_capital_flows,2023-09-01,CHF,4.9575,,
-dollar_capital_flows,2023-09-01,CNY,7.0408,,
-dollar_capital_flows,2023-09-01,DKK,1.1807,,
-dollar_capital_flows,2023-09-01,EUR,28.4364,,
-dollar_capital_flows,2023-09-01,GBP,15.5517,,
-dollar_capital_flows,2023-09-01,HKD,2.2496,,
-dollar_capital_flows,2023-09-01,IDR,0.2607,,
-dollar_capital_flows,2023-09-01,ILS,0.8940,,
-dollar_capital_flows,2023-09-01,INR,1.6379,,
-dollar_capital_flows,2023-09-01,JPY,12.9256,,
-dollar_capital_flows,2023-09-01,KRW,2.4494,,
-dollar_capital_flows,2023-09-01,MXN,0.8746,,
-dollar_capital_flows,2023-09-01,MYR,0.2659,,
-dollar_capital_flows,2023-09-01,PHP,0.2376,,
-dollar_capital_flows,2023-09-01,SEK,1.7280,,
-dollar_capital_flows,2023-09-01,SGD,2.2404,,
-dollar_capital_flows,2023-09-01,THB,0.3702,,
-dollar_capital_flows,2023-09-01,TRY,0.0792,,
-dollar_capital_flows,2023-09-01,TWD,3.2196,,
-dollar_capital_flows,2024-09-02,AUD,2.9443,,
-dollar_capital_flows,2024-09-02,BRL,1.4914,,
-dollar_capital_flows,2024-09-02,CAD,9.4365,,
-dollar_capital_flows,2024-09-02,CHF,4.6153,,
-dollar_capital_flows,2024-09-02,CNY,6.8098,,
-dollar_capital_flows,2024-09-02,DKK,1.0787,,
-dollar_capital_flows,2024-09-02,EUR,27.8974,,
-dollar_capital_flows,2024-09-02,GBP,16.3624,,
-dollar_capital_flows,2024-09-02,HKD,2.1693,,
+dollar_capital_flows,2021-09-01,AUD,2.3379,,
+dollar_capital_flows,2021-09-01,BRL,2.1562,,
+dollar_capital_flows,2021-09-01,CAD,8.2455,,
+dollar_capital_flows,2021-09-01,CHF,4.6700,,
+dollar_capital_flows,2021-09-01,CNY,8.5178,,
+dollar_capital_flows,2021-09-01,DKK,0.8668,,
+dollar_capital_flows,2021-09-01,EUR,27.4274,,
+dollar_capital_flows,2021-09-01,GBP,15.4331,,
+dollar_capital_flows,2021-09-01,HKD,2.5344,,
+dollar_capital_flows,2021-09-01,IDR,0.3283,,
+dollar_capital_flows,2021-09-01,ILS,0.6663,,
+dollar_capital_flows,2021-09-01,INR,1.4817,,
+dollar_capital_flows,2021-09-01,JPY,14.3038,,
+dollar_capital_flows,2021-09-01,KRW,2.2396,,
+dollar_capital_flows,2021-09-01,MXN,0.9719,,
+dollar_capital_flows,2021-09-01,MYR,0.2812,,
+dollar_capital_flows,2021-09-01,PHP,0.2707,,
+dollar_capital_flows,2021-09-01,SEK,1.5139,,
+dollar_capital_flows,2021-09-01,SGD,1.9154,,
+dollar_capital_flows,2021-09-01,THB,0.5341,,
+dollar_capital_flows,2021-09-01,TRY,0.1282,,
+dollar_capital_flows,2021-09-01,TWD,3.0784,,
+dollar_capital_flows,2021-09-01,VND,0.0974,,
+dollar_capital_flows,2022-09-01,AUD,2.2864,,
+dollar_capital_flows,2022-09-01,BRL,1.7471,,
+dollar_capital_flows,2022-09-01,CAD,8.2926,,
+dollar_capital_flows,2022-09-01,CHF,4.5583,,
+dollar_capital_flows,2022-09-01,CNY,8.8668,,
+dollar_capital_flows,2022-09-01,DKK,0.9865,,
+dollar_capital_flows,2022-09-01,EUR,26.8578,,
+dollar_capital_flows,2022-09-01,GBP,15.3692,,
+dollar_capital_flows,2022-09-01,HKD,2.4951,,
+dollar_capital_flows,2022-09-01,IDR,0.2789,,
+dollar_capital_flows,2022-09-01,ILS,0.7691,,
+dollar_capital_flows,2022-09-01,INR,1.5381,,
+dollar_capital_flows,2022-09-01,JPY,14.6422,,
+dollar_capital_flows,2022-09-01,KRW,2.4298,,
+dollar_capital_flows,2022-09-01,MXN,0.8863,,
+dollar_capital_flows,2022-09-01,MYR,0.2791,,
+dollar_capital_flows,2022-09-01,PHP,0.2550,,
+dollar_capital_flows,2022-09-01,SEK,1.5106,,
+dollar_capital_flows,2022-09-01,SGD,1.9251,,
+dollar_capital_flows,2022-09-01,THB,0.4711,,
+dollar_capital_flows,2022-09-01,TRY,0.0893,,
+dollar_capital_flows,2022-09-01,TWD,3.3590,,
+dollar_capital_flows,2022-09-01,VND,0.1068,,
+dollar_capital_flows,2023-09-01,AUD,2.4955,,
+dollar_capital_flows,2023-09-01,BRL,1.3943,,
+dollar_capital_flows,2023-09-01,CAD,9.4946,,
+dollar_capital_flows,2023-09-01,CHF,4.9516,,
+dollar_capital_flows,2023-09-01,CNY,7.0324,,
+dollar_capital_flows,2023-09-01,DKK,1.1793,,
+dollar_capital_flows,2023-09-01,EUR,28.4025,,
+dollar_capital_flows,2023-09-01,GBP,15.5332,,
+dollar_capital_flows,2023-09-01,HKD,2.2469,,
+dollar_capital_flows,2023-09-01,IDR,0.2604,,
+dollar_capital_flows,2023-09-01,ILS,0.8929,,
+dollar_capital_flows,2023-09-01,INR,1.6360,,
+dollar_capital_flows,2023-09-01,JPY,12.9102,,
+dollar_capital_flows,2023-09-01,KRW,2.4465,,
+dollar_capital_flows,2023-09-01,MXN,0.8735,,
+dollar_capital_flows,2023-09-01,MYR,0.2655,,
+dollar_capital_flows,2023-09-01,PHP,0.2373,,
+dollar_capital_flows,2023-09-01,SEK,1.7260,,
+dollar_capital_flows,2023-09-01,SGD,2.2377,,
+dollar_capital_flows,2023-09-01,THB,0.3697,,
+dollar_capital_flows,2023-09-01,TRY,0.0791,,
+dollar_capital_flows,2023-09-01,TWD,3.2157,,
+dollar_capital_flows,2023-09-01,VND,0.1191,,
+dollar_capital_flows,2024-09-02,AUD,2.9450,,
+dollar_capital_flows,2024-09-02,BRL,1.4917,,
+dollar_capital_flows,2024-09-02,CAD,9.4388,,
+dollar_capital_flows,2024-09-02,CHF,4.6164,,
+dollar_capital_flows,2024-09-02,CNY,6.8114,,
+dollar_capital_flows,2024-09-02,DKK,1.0790,,
+dollar_capital_flows,2024-09-02,EUR,27.9041,,
+dollar_capital_flows,2024-09-02,GBP,16.3663,,
+dollar_capital_flows,2024-09-02,HKD,2.1698,,
 dollar_capital_flows,2024-09-02,IDR,0.3000,,
-dollar_capital_flows,2024-09-02,ILS,0.7403,,
-dollar_capital_flows,2024-09-02,INR,1.7089,,
-dollar_capital_flows,2024-09-02,JPY,12.9544,,
-dollar_capital_flows,2024-09-02,KRW,2.4273,,
-dollar_capital_flows,2024-09-02,MXN,0.9401,,
-dollar_capital_flows,2024-09-02,MYR,0.2963,,
+dollar_capital_flows,2024-09-02,ILS,0.7405,,
+dollar_capital_flows,2024-09-02,INR,1.7094,,
+dollar_capital_flows,2024-09-02,JPY,12.9575,,
+dollar_capital_flows,2024-09-02,KRW,2.4279,,
+dollar_capital_flows,2024-09-02,MXN,0.9403,,
+dollar_capital_flows,2024-09-02,MYR,0.2964,,
 dollar_capital_flows,2024-09-02,PHP,0.2341,,
-dollar_capital_flows,2024-09-02,PLN,0.1519,,
-dollar_capital_flows,2024-09-02,SEK,1.6099,,
-dollar_capital_flows,2024-09-02,SGD,2.4125,,
-dollar_capital_flows,2024-09-02,THB,0.3904,,
+dollar_capital_flows,2024-09-02,SEK,1.6103,,
+dollar_capital_flows,2024-09-02,SGD,2.4131,,
+dollar_capital_flows,2024-09-02,THB,0.3905,,
 dollar_capital_flows,2024-09-02,TRY,0.0862,,
-dollar_capital_flows,2024-09-02,TWD,2.9427,,
-dollar_capital_flows,2025-09-01,AUD,2.8329,,
-dollar_capital_flows,2025-09-01,BRL,1.4578,,
-dollar_capital_flows,2025-09-01,CAD,9.9385,,
-dollar_capital_flows,2025-09-01,CHF,4.5800,,
-dollar_capital_flows,2025-09-01,CNY,5.9083,,
-dollar_capital_flows,2025-09-01,DKK,1.1678,,
-dollar_capital_flows,2025-09-01,EUR,28.2761,,
-dollar_capital_flows,2025-09-01,GBP,16.9049,,
-dollar_capital_flows,2025-09-01,HKD,2.1213,,
-dollar_capital_flows,2025-09-01,IDR,0.3062,,
-dollar_capital_flows,2025-09-01,ILS,0.7597,,
-dollar_capital_flows,2025-09-01,INR,1.8498,,
-dollar_capital_flows,2025-09-01,JPY,12.1205,,
-dollar_capital_flows,2025-09-01,KRW,2.4396,,
-dollar_capital_flows,2025-09-01,MXN,0.9793,,
-dollar_capital_flows,2025-09-01,MYR,0.2767,,
-dollar_capital_flows,2025-09-01,PHP,0.1972,,
-dollar_capital_flows,2025-09-01,PLN,0.1883,,
-dollar_capital_flows,2025-09-01,SEK,1.6379,,
-dollar_capital_flows,2025-09-01,SGD,2.5959,,
-dollar_capital_flows,2025-09-01,THB,0.3753,,
-dollar_capital_flows,2025-09-01,TRY,0.1071,,
-dollar_capital_flows,2025-09-01,TWD,2.9789,,
-dollar_capital_flows,2026-09-01,AUD,3.0048,,
-dollar_capital_flows,2026-09-01,BRL,1.2890,,
-dollar_capital_flows,2026-09-01,CAD,10.4812,,
-dollar_capital_flows,2026-09-01,CHF,4.4046,,
-dollar_capital_flows,2026-09-01,CNY,5.6040,,
-dollar_capital_flows,2026-09-01,DKK,1.2443,,
-dollar_capital_flows,2026-09-01,EUR,28.5622,,
-dollar_capital_flows,2026-09-01,GBP,16.2866,,
-dollar_capital_flows,2026-09-01,HKD,1.9728,,
-dollar_capital_flows,2026-09-01,IDR,0.3097,,
-dollar_capital_flows,2026-09-01,ILS,0.9440,,
-dollar_capital_flows,2026-09-01,INR,1.8670,,
-dollar_capital_flows,2026-09-01,JPY,11.3045,,
-dollar_capital_flows,2026-09-01,KRW,2.3646,,
-dollar_capital_flows,2026-09-01,MXN,1.1114,,
-dollar_capital_flows,2026-09-01,MYR,0.2866,,
-dollar_capital_flows,2026-09-01,PHP,0.2117,,
-dollar_capital_flows,2026-09-01,PLN,0.1751,,
-dollar_capital_flows,2026-09-01,SEK,1.7505,,
-dollar_capital_flows,2026-09-01,SGD,3.0770,,
-dollar_capital_flows,2026-09-01,THB,0.3811,,
-dollar_capital_flows,2026-09-01,TRY,0.1165,,
-dollar_capital_flows,2026-09-01,TWD,3.2509,,
+dollar_capital_flows,2024-09-02,TWD,2.9434,,
+dollar_capital_flows,2024-09-02,VND,0.1278,,
+dollar_capital_flows,2025-09-01,AUD,2.8300,,
+dollar_capital_flows,2025-09-01,BRL,1.4563,,
+dollar_capital_flows,2025-09-01,CAD,9.9282,,
+dollar_capital_flows,2025-09-01,CHF,4.5753,,
+dollar_capital_flows,2025-09-01,CNY,5.9022,,
+dollar_capital_flows,2025-09-01,DKK,1.1666,,
+dollar_capital_flows,2025-09-01,EUR,28.2469,,
+dollar_capital_flows,2025-09-01,GBP,16.8874,,
+dollar_capital_flows,2025-09-01,HKD,2.1192,,
+dollar_capital_flows,2025-09-01,IDR,0.3058,,
+dollar_capital_flows,2025-09-01,ILS,0.7589,,
+dollar_capital_flows,2025-09-01,INR,1.8478,,
+dollar_capital_flows,2025-09-01,JPY,12.1079,,
+dollar_capital_flows,2025-09-01,KRW,2.4371,,
+dollar_capital_flows,2025-09-01,MXN,0.9783,,
+dollar_capital_flows,2025-09-01,MYR,0.2764,,
+dollar_capital_flows,2025-09-01,PHP,0.1970,,
+dollar_capital_flows,2025-09-01,PLN,0.1881,,
+dollar_capital_flows,2025-09-01,SEK,1.6362,,
+dollar_capital_flows,2025-09-01,SGD,2.5933,,
+dollar_capital_flows,2025-09-01,THB,0.3749,,
+dollar_capital_flows,2025-09-01,TRY,0.1070,,
+dollar_capital_flows,2025-09-01,TWD,2.9759,,
+dollar_capital_flows,2025-09-01,VND,0.1035,,
+dollar_capital_flows,2026-09-01,AUD,3.0024,,
+dollar_capital_flows,2026-09-01,BRL,1.2879,,
+dollar_capital_flows,2026-09-01,CAD,10.4726,,
+dollar_capital_flows,2026-09-01,CHF,4.4010,,
+dollar_capital_flows,2026-09-01,CNY,5.5994,,
+dollar_capital_flows,2026-09-01,DKK,1.2433,,
+dollar_capital_flows,2026-09-01,EUR,28.5388,,
+dollar_capital_flows,2026-09-01,GBP,16.2733,,
+dollar_capital_flows,2026-09-01,HKD,1.9711,,
+dollar_capital_flows,2026-09-01,IDR,0.3095,,
+dollar_capital_flows,2026-09-01,ILS,0.9432,,
+dollar_capital_flows,2026-09-01,INR,1.8655,,
+dollar_capital_flows,2026-09-01,JPY,11.2952,,
+dollar_capital_flows,2026-09-01,KRW,2.3626,,
+dollar_capital_flows,2026-09-01,MXN,1.1105,,
+dollar_capital_flows,2026-09-01,MYR,0.2864,,
+dollar_capital_flows,2026-09-01,PHP,0.2115,,
+dollar_capital_flows,2026-09-01,PLN,0.1750,,
+dollar_capital_flows,2026-09-01,SEK,1.7491,,
+dollar_capital_flows,2026-09-01,SGD,3.0745,,
+dollar_capital_flows,2026-09-01,THB,0.3808,,
+dollar_capital_flows,2026-09-01,TRY,0.1164,,
+dollar_capital_flows,2026-09-01,TWD,3.2483,,
+dollar_capital_flows,2026-09-01,VND,0.0817,,
