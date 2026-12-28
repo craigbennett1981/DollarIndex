@@ -109,10 +109,10 @@ class Built(unittest.TestCase):
         html = page.build(self.files)
         body = html[html.index("<header"):html.index('type="application/json"')]
         parts = re.findall(r"<(?:header|section)\b.*?</(?:header|section)>", body, re.S)
-        self.assertEqual(len(parts), 9)
+        self.assertEqual(len(parts), 10)
         for part in parts:
             self.assertRegex(part, "Source")
-        self.assertEqual(body.count('href="#sources"'), 9)
+        self.assertEqual(body.count('href="#sources"'), 10)
 
     def test_every_source_is_linked(self):
         summary = json.loads(self.files["data/summary.json"])

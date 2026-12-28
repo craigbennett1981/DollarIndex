@@ -40,6 +40,7 @@ LINKS = {  # where each source is published: key: (name, address)
     "equity": ("Bertaut, Bressler and Curcuru, Federal Reserve Board", "https://www.federalreserve.gov/econres/notes/feds-notes/globalization-and-the-geography-of-capital-flows-20190906.html"),
     "imf": ("IMF, Annual Report on Exchange Arrangements and Exchange Restrictions", "https://www.imf.org/en/publications/annual-report-on-exchange-arrangements-and-exchange-restrictions/issues/2024/12/19/annual-report-on-exchange-arrangements-and-exchange-restrictions-2023-541890"),
     "vix": ("Cboe VIX, via FRED", "https://fred.stlouisfed.org/series/VIXCLS"),
+    "oecd": ("OECD (2026), Trade in Value Added (TiVA) 2026 edition: Principal Indicators, levels", "https://www.oecd.org/en/tiva.html"),
     "files": ("Every trade and holdings file used, with its address and checksum", REPO + "/blob/main/data/inputs/files.csv"),
 }
 IMF_LINKED = 2023  # the report the IMF link above goes to
@@ -209,6 +210,8 @@ def sources(summary, fed_to):
         ("Capital-flow weights: shares by company nationality", link("equity") + " (the authors' estimates)", f"End of {flows}"),
         ("Currency groups: which currencies are managed", link("imf"), f"{imf} report, the newest we hold"),
         ("Currency groups: links with nervous markets", link("vix"), f"Ten years to July {review}"),
+        ("What if trade were counted where value is made: share of trade that is value added in each country",
+         link("oecd") + " (accessed on 28 December 2026)", "2009 to 2024"),
     ]
 
 

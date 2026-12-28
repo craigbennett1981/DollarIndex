@@ -104,6 +104,8 @@ python3 -m unittest            # run the tests, offline
 | `data/ecb/` | ECB rates as published, and a log of any the ECB later changes |
 | `research/sooner.py` | How well the index predicts the Fed's value for the same day, before the Fed publishes it |
 | `research/new_york.py` | Whether rates averaged over the New York day follow the Fed's daily moves better than the ECB's. The study behind the switch |
+| `research/value_added.py` | How different the index would be if trade were counted where value is made |
+| `data/value-added/` | The OECD figures that study uses, with their credit and terms |
 | `research/group_record.py` | How the dollar has moved against each group when markets were nervous |
 | `research/flow_choices.py` | How much the capital-flow line depends on choices about the data |
 | `data/taiwan/` | Taiwan dollar daily closes, and a log of any later changes |
@@ -113,4 +115,4 @@ python3 -m unittest            # run the tests, offline
 
 ## Sources
 
-Exchange rates: Bank of Canada, from May 2017, converted by us to rates against the US dollar. Source: ECB statistics. Dollar rates and indices are our own calculations. Taiwan dollar: Central Bank of the Republic of China (Taiwan). Vietnamese dong: Norges Bank. Trade: US Census Bureau and Bureau of Economic Analysis. Holdings and bank positions: US Treasury. Equity by nationality: Bertaut, Bressler and Curcuru, Federal Reserve Board. Test weights, test rates and the broad dollar index: Board of Governors of the Federal Reserve System, the rates and index via FRED. Exchange-rate regimes: IMF. VIX: Cboe, via FRED. The first design also used BIS turnover, and data from the Kansas City Fed, BLS, BEA, IMF and Moody's via FRED.
+Exchange rates: Bank of Canada, from May 2017, converted by us to rates against the US dollar. Source: ECB statistics. Dollar rates and indices are our own calculations. Taiwan dollar: Central Bank of the Republic of China (Taiwan). Vietnamese dong: Norges Bank. Trade: US Census Bureau and Bureau of Economic Analysis. Trade in value added, for one study: OECD (2026), [Trade in Value Added (TiVA) 2026 edition](https://www.oecd.org/en/tiva.html), adapted. Holdings and bank positions: US Treasury. Equity by nationality: Bertaut, Bressler and Curcuru, Federal Reserve Board. Test weights, test rates and the broad dollar index: Board of Governors of the Federal Reserve System, the rates and index via FRED. Exchange-rate regimes: IMF. VIX: Cboe, via FRED. The first design also used BIS turnover, and data from the Kansas City Fed, BLS, BEA, IMF and Moody's via FRED.

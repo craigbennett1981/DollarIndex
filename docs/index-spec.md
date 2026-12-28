@@ -1,6 +1,6 @@
 # Dollar index specification
 
-Status: draft v1.8, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
+Status: draft v1.9, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
 
 ## Purpose
 
@@ -496,7 +496,7 @@ The other lines change more: the safe-haven group by up to 2.6%, the financial c
 
 **Question:** a phone shipped from Vietnam may hold Korean chips and American software. If US trade were counted by the country where each part of the value was added, how would the weights change, and how different would the index have been?
 
-This is a study. It does not change the headline. **These rules were fixed on 2026-12-28, before any value-added figures were downloaded.**
+This is a study. It does not change the headline. Craig chose on 2026-12-28 to publish its result as a [note on the page](#layout-top-to-bottom). **These rules were fixed on 2026-12-28, before any value-added figures were downloaded.**
 
 **Measure.** From the OECD's Trade in Value Added data, latest edition, for each country and year:
 
@@ -694,6 +694,7 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 | Comparison | Does the choice of index matter? | Changes in our index, the Fed's and the financial comparison, for the same dates |
 | Before the Fed | Do we get there sooner? | How close our figure came to the Fed's for the same day, against assuming no change; the worst miss; that this is past data and the check since launch is still running; that the index tested used ECB rates and did not include Vietnam; and that the check since launch uses the new rates. The scaled DXY is only in the linked results. Update this section when the check since launch ends, whatever its result |
 | Weights | What is in it? | US trade in dollars behind each weight, every currency's weight, group and financial weight, a total, plus the missing currencies |
+| Where value is made | Would counting trade differently change the answer? | A one-off note on the [study](#what-if-trade-were-counted-where-value-is-made): the largest changes in weight, and the dollar's change both ways. Its figures are dated and fixed, so they are not updated each day |
 | Method and data | Can I trust it? | Plain explanation, limits, downloads, test results, revisions and code |
 | Sources | Where do the figures come from? | One table: what each source is used for, a link to it, and the dates it covers |
 
@@ -847,4 +848,4 @@ Read on 2026-12-28 unless noted. Numbers match v0.11, so some are skipped.
 - **[37]** Norges Bank, exchange rates: <https://www.norges-bank.no/en/topics/statistics/exchange_rates/?id=VND>. Dong quoted from 4 January 2021: <https://norges-bank.no/en/topics/Statistics/open-data/News-about-api/2021/vietnamese-dong>. Licence: <https://data.norge.no/en/datasets/273857c0-f11a-3a03-9f5a-c0a752997f79>. The address of the data is in `dollarindex/norway.py`; the latest date on 2026-12-28 was 2026-12-23
 - **[38]** National Bank of Poland, table B, weekly: <https://api.nbp.pl/en.html>. Used once, to check [37]
 - **[39]** Bank of Canada, daily exchange rates, method and currency list: <https://www.bankofcanada.ca/rates/exchange/background-information-on-foreign-exchange-rates/>; terms of use: <https://www.bankofcanada.ca/terms/>. Data: <https://www.bankofcanada.ca/valet/docs>
-- **[40]** OECD, *Trade in Value Added*, 2026 edition, principal indicators (levels), dataflow `DSD_TIVA_MAINLV@DF_MAINLV` version 1.2: <https://www.oecd.org/en/tiva.html>. Reuse terms not yet confirmed: the OECD's terms page could not be read in full
+- **[40]** OECD, *Trade in Value Added*, 2026 edition, principal indicators (levels), dataflow `DSD_TIVA_MAINLV@DF_MAINLV` version 1.2: <https://www.oecd.org/en/tiva.html>. Reuse is free, commercial use included, with credit in the OECD's format, and anyone reusing work made from it must be asked to do the same: <https://www.oecd.org/en/about/terms-conditions.html>, read on 2026-12-28
