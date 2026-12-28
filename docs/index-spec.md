@@ -599,6 +599,17 @@ The wrong part was named on 0.5% of days when the Fed's two clearly differed.
 
 `python3 -m dollarindex track` repeats the tests. The rule and marks are in `dollarindex/economies.py`.
 
+### Do the single-currency figures add up?
+
+The page is to show the dollar against one currency at a time, from a new file, `currencies.csv`. These rules were written on 2026-12-28, before the file was made or any result seen. They check that the new figures are right. They say nothing about whether the index is a good one.
+
+| Check | Pass mark |
+|---|---|
+| Rebuild the headline index from `currencies.csv` and `weights.csv` alone, and compare it with `series.csv` | Largest difference on any day at most 0.01 index points |
+| Compare the dollar's level against each currency with the Fed's own H.10 noon rates, for the 17 currencies in the test file, on every shared day since 4 February 2019. Both start at 100 on that day | For every currency, average difference, ignoring sign, at most 0.5% |
+
+The second would catch a rate the wrong way round, a wrong currency or a slow drift. It leaves some room because our rates are read at other hours than the Fed's. It cannot check the seven current members that are not in the test file: the dong, shekel, rupiah, lira, Philippine peso, zloty and Danish krone. If either check fails, the section does not go on the page.
+
 ### Does it explain?
 
 - Contributions add up exactly to the move shown, for every period.
