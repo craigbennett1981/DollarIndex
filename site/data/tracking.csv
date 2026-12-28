@@ -9,3 +9,14 @@ fed_weights,2011-01-31,2026-12-18,correlation of 21-day changes,0.9920,at least,
 fed_weights,2011-01-31,2026-12-18,"opposite 21-day changes, %",0.2044,at most,2.0,True
 fed_weights,2011-01-31,2026-12-18,average 250-day difference,0.3052,at most,0.75,True
 fed_weights,2011-01-31,2026-12-18,largest 250-day difference,1.4368,at most,2.0,True
+advanced,2011-01-31,2026-12-18,correlation of 5-day changes,0.9607,at least,0.9,True
+advanced,2011-01-31,2026-12-18,correlation of 21-day changes,0.9899,at least,0.98,True
+advanced,2011-01-31,2026-12-18,"opposite 21-day changes, %",0.3318,at most,2.0,True
+advanced,2011-01-31,2026-12-18,average 250-day difference,0.1821,at most,0.75,True
+advanced,2011-01-31,2026-12-18,largest 250-day difference,1.6415,at most,2.5,True
+emerging,2011-01-31,2026-12-18,correlation of 5-day changes,0.9715,at least,0.9,True
+emerging,2011-01-31,2026-12-18,correlation of 21-day changes,0.9914,at least,0.98,True
+emerging,2011-01-31,2026-12-18,"opposite 21-day changes, %",0.2163,at most,2.0,True
+emerging,2011-01-31,2026-12-18,average 250-day difference,0.3303,at most,1.25,True
+emerging,2011-01-31,2026-12-18,largest 250-day difference,1.6803,at most,4.0,True
+split,2011-01-31,2026-12-18,"wrong part named as rising more, 21 days, %",0.4520,at most,3.0,True

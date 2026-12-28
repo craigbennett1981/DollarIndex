@@ -14,6 +14,7 @@ from math import fsum
 
 from .calc import period_starts
 from .countries import NAMES
+from .economies import PARTS
 
 PERIODS = ("1W", "1M", "1Y", "5Y", "All")
 DEFAULT = "1M"
@@ -33,6 +34,9 @@ LINKS = {  # where each source is published: key: (name, address)
     "taiwan": ("Central Bank of the Republic of China (Taiwan)", "https://data.gov.tw/en/datasets/7232"),
     "norway": ("Norges Bank (Norway's central bank)", "https://www.norges-bank.no/en/topics/statistics/exchange_rates/?id=VND"),
     "fed": ("Federal Reserve Board, via FRED", "https://fred.stlouisfed.org/series/DTWEXBGS"),
+    "fed_advanced": ("Fed's advanced index", "https://fred.stlouisfed.org/series/DTWEXAFEGS"),
+    "fed_emerging": ("emerging index", "https://fred.stlouisfed.org/series/DTWEXEMEGS"),
+    "fed_list": ("its list of advanced economies", "https://www.federalreserve.gov/releases/h10/weights/"),
     "h10": ("Federal Reserve Board, H.10 release dates", "https://www.federalreserve.gov/releases/h10/default.htm"),
     "goods": ("US Census Bureau, End-use Data Page", "https://www.census.gov/foreign-trade/statistics/historical/enduse.html"),
     "services": ("US Bureau of Economic Analysis, International Data", "https://www.bea.gov/itable/international-transactions-services-and-investment-position"),
@@ -130,6 +134,29 @@ def comparison(dates, ours, flows, fed):
     return out
 
 
+def beside(dates, ours, fed):
+    """Both parts of our index and of the Fed's over identical dates: each period, ending on the Fed's latest date.
+
+    `ours` and `fed` are lists of levels aligned to `dates`, one for each of PARTS.
+    """
+    common = [i for i in range(len(dates)) if all(series[i] is not None for series in fed)]
+    out = {}
+    for period, begin in period_starts([dates[i] for i in common]).items() if common else ():
+        if period in PERIODS:
+            a, b = common[begin], common[-1]
+            out[period] = {"from": day(dates[a]), "to": day(dates[b]), "ours": [round(percent(s, a, b), 2) for s in ours],
+                           "fed": [round(percent(s, a, b), 2) for s in fed]}
+    return out
+
+
+def split_tested(text):
+    """What the results let the page claim about the split into advanced and emerging economies."""
+    found = [r for r in rows(text) if r["index"] in (*PARTS, "split")]
+    if not found or any(r["passes"] != "True" for r in found):
+        raise ValueError("the split into advanced and emerging economies missed a test; take it off the page")
+    return f"The split passed all {len(found)} tests, set in advance, against the Fed's own two indexes."
+
+
 def bars(contributions, change):
     """The largest contributions, the rest combined, and a total equal to the change shown."""
     ordered = sorted(contributions.items(), key=lambda p: -abs(p[1]))
@@ -215,6 +242,9 @@ def sources(summary, fed_to):
         ("Vietnamese dong rate", link("norway"), f"Daily, from September 2021 to {to}, or the last one before it"),
         ("Fed's broad index, and our test results against it", link("fed"),
          f"Daily, to {fed_to}" if fed_to else "Not available today"),
+        ("Fed's indexes for advanced and emerging economies, and which currencies count as advanced",
+         "Federal Reserve Board, via FRED: " + "; ".join(link(k) for k in ("fed_advanced", "fed_emerging", "fed_list"))
+         + ". The Danish krone is not in the Fed's list; the IMF counts Denmark as advanced", f"Daily, to {fed_to}" if fed_to else "Not available today"),
         ("When the Fed published each week's values, for our test of whether we get there sooner", link("h10"),
          "February 2019 to December 2026"),
         ("Trade in goods, without oil, gold and military goods", link("goods") + " (annual imports and exports by country)", str(trade)),
@@ -239,6 +269,7 @@ def data(files):
     if dates[-1] != summary["data_date"]:
         raise ValueError("series.csv and summary.json end on different dates")
     compared = comparison(dates, ours, flows, fed) if fed else {}
+    split = beside(dates, *([column(table, f"{whose}_{p}") for p in PARTS] for whose in ("dollar", "fed")))
     newest, now = {}, {}
     for series in ("dollar", "dollar_capital_flows"):
         newest[series] = max(r["effective"] for r in held if r["series"] == series and r["effective"] <= dates[-1])
@@ -254,6 +285,9 @@ def data(files):
             "unrated": [NAMES[c] for c in found["breadth_leaves_out"]],
             "bars": bars(added["dollar"][period], found["change"]),
             "line": line(dates, ours, fed, starts[period], period), "compare": compared.get(period),
+            "economies": [{"name": name, "members": [NAMES[c] for c in e["members"]], "change": e["periods"][period]["change"],
+                           "points": e["periods"][period]["contribution"]} for name, e in summary["economies"].items()],
+            "beside": split.get(period),
             "groups": [{"name": name, "members": [NAMES[c] for c in g["members"]],
                         "change": g["periods"][period]["change"], "points": g["periods"][period]["contribution"]}
                        for name, g in groups["groups"].items() if g["members"]]}
@@ -311,6 +345,7 @@ def build(files):
             "sources": "".join(f"<tr><td>{escape(what)}</td><td>{where}</td><td>{escape(covers)}</td></tr>"
                                for what, where, covers in sources(summary, content["fed_to"])),
             "files": link("files"), "claim": escape(told[0]), "tests": escape(told[1]),
+            "split_tests": escape(split_tested(files["data/tracking.csv"])),
             "sooner": escape(early[0]), "sooner_misses": escape(early[1]), "sooner_bars": early[2], "repo": REPO, "shown_at": SHOWN_AT,
             "revisions": "Revisions" if revisions else "Revisions (none so far)",
             "stats": "".join(f'<div class="{c}"><dt>{t}</dt><dd>{v}</dd></div>' for c, v, t in boxes),

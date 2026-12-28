@@ -1,6 +1,6 @@
 # Open Dollar Index specification
 
-Status: draft v1.12, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
+Status: draft v1.13, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
 
 ## Purpose
 
@@ -36,6 +36,7 @@ Out of scope: intraday values, a tradable product and forecasts.
 |---|---|---|
 | **Open Dollar Index** (headline) | Daily | Trade weights, all eligible currencies |
 | Risk-sensitive, safe-haven and managed groups | Daily | The dollar against each group; see [Currency groups](#currency-groups) |
+| Advanced and emerging economies | Daily | The dollar against each part; see [the split](#does-the-split-into-advanced-and-emerging-economies-match-the-feds) |
 | Financial comparison | Daily | Same currencies as the headline, weighted by capital flows |
 | Contributions | Daily | How much each currency added to or took from the headline's move |
 | Breadth | Daily | Share of the headline's weight against which the dollar rose |
@@ -570,6 +571,34 @@ If any fails, the split does not go on the page, and the result is reported here
 
 So the test catches a large currency on the wrong side, but cannot tell the Fed's list from the IMF's. A pass shows that the split is built correctly. It does not show that this is the best way to divide the currencies.
 
+**Result, run on 2026-12-28: all 11 marks met,** from 31 January 2011 to 18 December 2026, so the split is on the page.
+
+| Measure | Advanced | Emerging |
+|---|---:|---:|
+| Correlation of 5-day changes | 0.961 | 0.972 |
+| Correlation of 21-day changes | 0.990 | 0.991 |
+| Opposite 21-day changes | 0.3% | 0.2% |
+| Average 250-day difference | 0.18 | 0.33 |
+| Largest 250-day difference | 1.64 | 1.68 |
+
+The wrong part was named on 0.5% of days when the Fed's two clearly differed.
+
+**What it shows, to 24 December 2026:**
+
+| Period | Against advanced | Against emerging | Headline |
+|---|---:|---:|---:|
+| 1 month | +1.9% | +0.8% | +1.4% |
+| 1 year | +7.5% | +3.3% | +5.4% |
+| 5 years | +10.6% | +8.0% | +9.3% |
+| Since 31 January 2011 | +38.0% | +40.1% | +39.1% |
+
+- **Each part is about half the index:** 50.4% advanced and 49.6% emerging at the September 2026 review.
+- **The two end up close but take different paths.** They were furthest apart on 10 April 2015, when the dollar's rise since 2011 was 27% against advanced economies and 12% against emerging ones.
+- **The emerging part has drifted a little from the Fed's.** To 18 December 2026 ours is up 40.8% and the Fed's 42.6%. The currencies we lack are a likely cause, but this was not tested. For the advanced part it is 38.4% and 38.1%.
+- **Daily moves,** reported but not judged: since May 2017 the correlation with the Fed's is 0.945 for advanced and 0.953 for emerging economies.
+
+`python3 -m dollarindex track` repeats the tests. The rule and marks are in `dollarindex/economies.py`.
+
 ### Does it explain?
 
 - Contributions add up exactly to the move shown, for every period.
@@ -679,7 +708,7 @@ These use 300 simulated runs for each monthly or quarterly test, and 80 for each
 | Services trade | BEA Table 2.2 [28] | Once a year | Started by hand, reviewed |
 | Holdings and bank positions, for the comparison | Treasury [3, 4, 8, 10, 22]; equity by nationality [29] | Once a year | Started by hand, reviewed |
 | Exchange-rate regimes, for the groups | IMF annual reports [6, 30] | Once a year | Entered by hand |
-| The Fed's broad index, for comparison and tests | Federal Reserve, via FRED [32] | Weekly | Automatic |
+| The Fed's broad, advanced and emerging indexes, for comparison and tests | Federal Reserve, via FRED [32] | Weekly | Automatic |
 
 **Limits to know about**
 
@@ -731,11 +760,11 @@ If a deployment fails after the data is saved, the retry finds nothing new, so r
 
 | File | Contents |
 |---|---|
-| `summary.json` | Latest values, changes, breadth, how many earlier moves were smaller, group changes, missing currencies, data date, name, status and version |
-| `series.csv` | Daily values of the headline, groups, financial comparison, and the Fed's broad index rebased to 100 on the same day |
+| `summary.json` | Latest values, changes, breadth, how many earlier moves were smaller, group changes, advanced and emerging changes, missing currencies, data date, name, status and version |
+| `series.csv` | Daily values of the headline, groups, advanced and emerging parts, financial comparison, and the Fed's broad, advanced and emerging indexes rebased to 100 on the same day |
 | `contributions.json` | Contributions for each period, for the headline and the financial comparison |
 | `weights.csv` | Weights in force, by series, currency and effective date, with each headline currency's group and the US trade behind its weight, in millions of dollars |
-| `tracking.csv` | Results of the Fed tracking tests |
+| `tracking.csv` | Results of the Fed tracking tests, for the headline and its advanced and emerging parts |
 | `sooner.csv` | Results of the [test of getting there sooner](#does-it-get-there-sooner) on past data |
 | `revisions.csv` | For each series revised: the date found, the days affected, the largest change with its old and new values, and the reason |
 
@@ -782,6 +811,7 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 | Main chart | How did it get here? | The Open Dollar Index and the Fed's index, as change since the start of the period |
 | What moved it | Which currencies? | Contributions as bars: the eight largest, the rest combined, and a total that matches the chart |
 | Breadth | Was it widespread? | One large percentage and a two-part bar |
+| Advanced or emerging | Is it the euro and yen, or the peso and yuan? | The dollar's change against each part, what each added to the index, the currencies in each, and the same figures beside the Fed's two indexes up to their latest date. It says that the list is the Fed's and that the IMF's differs. `build` stops if a [test of the split](#does-the-split-into-advanced-and-emerging-economies-match-the-feds) fails |
 | Kind of move | Is this nerves, or everything? | The dollar's change against each group, with the currencies named. If the period began before the last September review, the lists are marked "Now", because the figures use each group as it was at the time |
 | Comparison | Does the choice of index matter? | Changes in our index, the Fed's and the financial comparison, for the same dates |
 | Before the Fed | Do we get there sooner? | How close our figure came to the Fed's for the same day, against assuming no change; the worst miss; that this is past data and the check since launch is still running; that the index tested used ECB rates and did not include Vietnam; and that the check since launch uses the new rates. The scaled DXY is only in the linked results. Update this section when the check since launch ends, whatever its result |
@@ -890,6 +920,7 @@ All are built and tested.
 13. The debt-by-currency inputs, plus dollar debt and debt in currencies the tables do not identify, equal Treasury's published total within rounding, except in 2010, when Treasury's file leaves out small issuers worth $0.8 billion.
 14. Our trade shares, rescaled to the Fed's 26 currencies, closely match the Fed's published weights for the same year. Pass marks: average absolute difference at most 0.10 points, largest at most 0.75. **Result, 2007 to 2024:** 0.014 and 0.11. Pass.
 15. The share of earlier moves that were smaller matches a case worked out by hand, counts falls and rises alike, and uses only periods with a full history behind them.
+16. Every member is in exactly one of the advanced and emerging parts, and the two changes, multiplied by their weights, add up to the headline's log change on every day.
 
 Test 9 treats "neither" as a group.
 
@@ -958,7 +989,7 @@ Read on 2026-12-28 unless noted. Numbers match v0.11, so some are skipped.
 - **[28]** Bureau of Economic Analysis, Table 2.2, services trade by country: <https://apps.bea.gov/international/bp_web/tables/CSVNEW/IntlServ_T2.2_TotalServ.csv>. The file read is marked as released on 7 July 2026
 - **[29]** Bertaut, Bressler and Curcuru, *Globalization and the Geography of Capital Flows*, FEDS Notes, 6 September 2019, with data updated since: <https://www.federalreserve.gov/econres/notes/feds-notes/globalization-and-the-geography-of-capital-flows-20190906.html>. These are the authors' estimates.
 - **[30]** IMF, *Annual Report on Exchange Arrangements and Exchange Restrictions*, overviews: 2012 to 2014 and 2016 to 2019 editions (some read from Internet Archive copies); 2020 edition: <https://www.elibrary.imf.org/supplemental/book/9781513556567/9781513556567.xml/AEIEA2020001-S001.pdf>. The 2022 and 2023 tables were read as reprinted by the Bundesbank: <https://www.bundesbank.de/resource/blob/929662/9827fe95ff5db9f9271b0d193b58eb1e/mL/2024-04-15-11-19-48-wechselkursstatistik-data.pdf>. Swiss franc, 2010: <https://www.imf.org/external/pubs/ft/scr/2010/cr10140.pdf>. Swiss franc, 2020 to 2022: search summaries of the IMF's 2021 and 2024 country reports, not read directly
-- **[32]** Federal Reserve Bank of St. Louis, FRED series `KCFSI`, `VIXCLS` (Cboe), `BAA10Y`, `DTWEXBGS`, `IREXFUELS`, `EXPGSC1` and `PNFUELINDEXM`: <https://fred.stlouisfed.org/>
+- **[32]** Federal Reserve Bank of St. Louis, FRED series `KCFSI`, `VIXCLS` (Cboe), `BAA10Y`, `DTWEXBGS`, `DTWEXAFEGS`, `DTWEXEMEGS`, `IREXFUELS`, `EXPGSC1` and `PNFUELINDEXM`: <https://fred.stlouisfed.org/>
 - **[33]** Central Bank of the Republic of China (Taiwan), closing rate of the New Taiwan dollar against the US dollar in the interbank market, from Taipei Forex Inc. Dataset page and licence: <https://data.gov.tw/en/datasets/7232>. Daily file: <https://cpx.cbc.gov.tw/api/OpenData/FTDOpenData_Day>
 - **[34]** US Census Bureau and BEA, *U.S. International Trade in Goods and Services, Annual Revision*, June 2026: <https://bea.gov/news/2026/us-international-trade-goods-and-services-annual-revision>. The date is from a search summary
 - **[35]** BIS, *Does the financial channel of exchange rates offset the trade channel?*, Quarterly Review, December 2016: <https://www.bis.org/publ/qtrpdf/r_qt1612i.htm>. Read as a search summary only

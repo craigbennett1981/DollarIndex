@@ -1,7 +1,7 @@
 {
   "name": "Open Dollar Index",
   "status": "beta",
-  "version": "1.12",
+  "version": "1.13",
   "note": "Beta: experimental, not for decisions. It follows the Federal Reserve's method closely but is not official. Past values may change.",
   "source": "Sources: Bank of Canada, from May 2017, converted by us to rates against the US dollar; ECB statistics. Dollar rates and indices are our own calculations. Taiwan dollar: Central Bank of the Republic of China (Taiwan). Vietnamese dong: Norges Bank.",
   "data_date": "2026-12-24",
@@ -272,6 +272,94 @@
       }
     ],
     "imf_report": 2023
+  },
+  "economies": {
+    "advanced": {
+      "members": [
+        "EUR",
+        "CAD",
+        "GBP",
+        "JPY",
+        "CHF",
+        "AUD",
+        "SEK",
+        "DKK"
+      ],
+      "weight": 50.42,
+      "periods": {
+        "1D": {
+          "change": -0.2714,
+          "contribution": -0.1369
+        },
+        "1W": {
+          "change": -0.232,
+          "contribution": -0.1169
+        },
+        "1M": {
+          "change": 1.922,
+          "contribution": 0.9665
+        },
+        "1Y": {
+          "change": 7.5235,
+          "contribution": 3.7514
+        },
+        "5Y": {
+          "change": 10.561,
+          "contribution": 5.3055
+        },
+        "All": {
+          "change": 38.0427,
+          "contribution": 19.6169
+        }
+      }
+    },
+    "emerging": {
+      "members": [
+        "MXN",
+        "CNY",
+        "TWD",
+        "INR",
+        "KRW",
+        "VND",
+        "SGD",
+        "BRL",
+        "THB",
+        "MYR",
+        "HKD",
+        "ILS",
+        "IDR",
+        "TRY",
+        "PHP",
+        "PLN"
+      ],
+      "weight": 49.58,
+      "periods": {
+        "1D": {
+          "change": -0.2126,
+          "contribution": -0.1054
+        },
+        "1W": {
+          "change": -0.281,
+          "contribution": -0.1393
+        },
+        "1M": {
+          "change": 0.7949,
+          "contribution": 0.3952
+        },
+        "1Y": {
+          "change": 3.3415,
+          "contribution": 1.6648
+        },
+        "5Y": {
+          "change": 7.9844,
+          "contribution": 3.9873
+        },
+        "All": {
+          "change": 40.095,
+          "contribution": 19.5024
+        }
+      }
+    }
   },
   "missing": {
     "year": 2025,

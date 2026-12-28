@@ -74,6 +74,14 @@ class Pieces(unittest.TestCase):
         self.assertEqual((got["from"], got["to"]), ("2 Jan 2026", "9 Jan 2026"))
         self.assertEqual((got["ours"], got["fed"]), (round(700 / 101, 2), round(700 / 51, 2)))
 
+    def test_the_two_parts_use_the_same_dates_as_the_feds(self):
+        dates = [f"2026-01-{d:02d}" for d in range(1, 11)]
+        ours, late = [100 + i for i in range(10)], [100 + 2 * i for i in range(9)] + [None]
+        got = page.beside(dates, [ours, ours], [ours, late])["1W"]
+        self.assertEqual((got["from"], got["to"]), ("2 Jan 2026", "9 Jan 2026"))
+        self.assertEqual((got["ours"][0], got["fed"]), (round(700 / 101, 2), [round(700 / 101, 2), round(1400 / 102, 2)]))
+        self.assertEqual(page.beside(dates, [ours, ours], [ours, [None] * 10]), {})
+
     def test_template_and_values_must_match(self):
         self.assertEqual(page.render("{{a}} {{b}} {{a}}", {"a": "{{b}}", "b": "2"}), "{{b}} 2 {{b}}")
         for fields in ({"a": "1"}, {"a": "1", "b": "2", "c": "3"}):
@@ -109,6 +117,7 @@ class Built(unittest.TestCase):
             self.assertAlmostEqual(shown["bars"]["total"], published, delta=0.0051)
             self.assertAlmostEqual(fsum(v for _, v in shown["bars"]["rows"]), published, delta=0.06)
             self.assertAlmostEqual(fsum(g["points"] for g in shown["groups"]), published, delta=0.001)
+            self.assertAlmostEqual(fsum(e["points"] for e in shown["economies"]), published, delta=0.001)
         self.assertAlmostEqual(fsum(w[1] for w in content["weights"]), 100, delta=1)
         self.assertAlmostEqual(fsum(w[2] for w in content["weights"]), 100, delta=1)
 
@@ -141,10 +150,10 @@ class Built(unittest.TestCase):
         html = page.build(self.files)
         body = html[html.index("<header"):html.index('type="application/json"')]
         parts = re.findall(r"<(?:header|section)\b.*?</(?:header|section)>", body, re.S)
-        self.assertEqual(len(parts), 10)
+        self.assertEqual(len(parts), 11)
         for part in parts:
             self.assertRegex(part, "Source")
-        self.assertEqual(body.count('href="#sources"'), 10)
+        self.assertEqual(body.count('href="#sources"'), 11)
 
     def test_every_source_is_linked(self):
         summary = json.loads(self.files["data/summary.json"])
@@ -211,6 +220,7 @@ class Built(unittest.TestCase):
         html, content = page.build(files), page.data(files)
         self.assertIn("Fed&#x27;s index is not available today", html)
         self.assertIsNone(content["fed_to"])
+        self.assertTrue(all(p["beside"] for p in content["periods"].values()))  # the Fed's two parts are separate files
         self.assertTrue(all(p["compare"] is None and not any(p["line"]["fed"]) for p in content["periods"].values()))
 
     def test_the_claim_follows_the_results(self):
@@ -219,6 +229,21 @@ class Built(unittest.TestCase):
         head, below = page.tested(failed)
         self.assertIn("does not track", head)
         self.assertIn("missed 1 of the five tests set in advance: correlation of 5-day changes.", below)
+
+    def test_the_split_is_shown_only_if_it_passed(self):
+        text = self.files["data/tracking.csv"]
+        self.assertIn("passed all 11 tests", page.build(self.files))
+        with self.assertRaisesRegex(ValueError, "take it off the page"):
+            page.split_tested(text.replace(",2.5,True", ",2.5,False"))
+        with self.assertRaisesRegex(ValueError, "take it off the page"):
+            page.split_tested("\n".join(line for line in text.splitlines() if line.startswith(("index", "dollar"))))
+
+    def test_without_the_feds_two_parts(self):
+        table = page.rows(self.files["data/series.csv"])
+        columns = [c for c in table[0] if c not in ("fed_advanced", "fed_emerging")]
+        files = {**self.files, "data/series.csv": cli.to_csv(columns, [[r[c] for c in columns] for r in table])}
+        self.assertTrue(all(p["beside"] is None and p["compare"] for p in page.data(files)["periods"].values()))
+        page.build(files)
 
     def test_the_sooner_section_follows_its_results(self):
         text = self.files["data/sooner.csv"]

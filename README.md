@@ -19,7 +19,7 @@ The Open Dollar Index measures the strength of the US dollar every working day. 
 
 **Example:** with weights of 50%, 30% and 20%, and dollar moves of +1%, −2% and 0%, the index goes from 100 to 100 × 1.01^0.5 × 0.98^0.3 × 1.00^0.2 = 99.89.
 
-The same sums show how much each currency added to the move, and what share of the basket the dollar rose against. The page also says how large a move is, by comparing it with every earlier move over the same length of time since 2011. The page also splits the move into risk-sensitive, safe-haven and managed currencies, and shows a second line weighted by capital flows instead of trade. The [spec](docs/index-spec.md) has the full rules.
+The same sums show how much each currency added to the move, and what share of the basket the dollar rose against. The page also says how large a move is, by comparing it with every earlier move over the same length of time since 2011. It splits the move between advanced and emerging economies, using the Fed's list, and into risk-sensitive, safe-haven and managed currencies, and shows a second line weighted by capital flows instead of trade. The [spec](docs/index-spec.md) has the full rules.
 
 ## Compared with the DXY and the Fed's indexes
 
@@ -64,7 +64,7 @@ The page is live at <https://opendollarindex.com/> and updates every working day
 Needs Python 3.9 or later and nothing else.
 
 ```sh
-python3 -m dollarindex fetch   # download new ECB, Canadian, Taiwan and Norwegian rates, and the Fed's index
+python3 -m dollarindex fetch   # download new ECB, Canadian, Taiwan and Norwegian rates, and the Fed's indexes
 python3 -m dollarindex inputs  # yearly: download trade and holdings data, rebuild data/inputs/
 python3 -m dollarindex groups  # yearly: put each currency in a group, using the VIX
 python3 -m dollarindex build   # write the page and its data to site/
@@ -86,11 +86,12 @@ python3 -m unittest            # run the tests, offline
 | `dollarindex/calc.py` | Index, contributions and breadth |
 | `dollarindex/headline.py` | The headline index: September reviews, trade weights, the capital-flow comparison and Fed tracking tests |
 | `dollarindex/groups.py` | Risk-sensitive, safe-haven and managed currencies |
+| `dollarindex/economies.py` | Advanced and emerging economies, and their tests against the Fed's two indexes |
 | `dollarindex/page.py` | The page's wording and figures, from the published files |
 | `dollarindex/page.html` | The page's layout |
 | `site/` | The finished page, and the files it offers for download |
 | `docs/share-picture.html` | The picture shown with shared links. `site/share.png` is a 1200 by 630 screenshot of it |
-| `data/fed/` | The Fed's broad index, for comparison |
+| `data/fed/` | The Fed's broad, advanced and emerging indexes, for comparison |
 | `dollarindex/taiwan.py` | Taiwan dollar download and parsing |
 | `dollarindex/norway.py` | Vietnamese dong download and parsing, from Norway's central bank |
 | `dollarindex/canada.py` | Bank of Canada download, parsing, and joining its rates to the others |

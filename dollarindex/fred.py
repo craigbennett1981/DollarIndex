@@ -7,6 +7,7 @@ from math import fsum
 
 URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id="
 BROAD, VIX = "DTWEXBGS", "VIXCLS"  # the Fed's broad dollar index; expected US share-price swings
+ADVANCED, EMERGING = "DTWEXAFEGS", "DTWEXEMEGS"  # the Fed's two parts of that index
 
 
 def download(url):

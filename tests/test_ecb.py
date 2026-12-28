@@ -42,7 +42,7 @@ class Fetch(unittest.TestCase):
     def fetch(self, text, today="2026-01-06"):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-            cli.fetch(lambda: text, today, lambda: TAIWAN, lambda: self.fed, lambda: NORWAY, lambda: CANADA)
+            cli.fetch(lambda: text, today, lambda: TAIWAN, lambda series: self.fed, lambda: NORWAY, lambda: CANADA)
         return out.getvalue()
 
     def stored(self):

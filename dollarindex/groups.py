@@ -85,26 +85,26 @@ def by_review(rows):
     return out
 
 
-def check_members(schedule, stored):
+def check_members(schedule, stored, names=GROUPS):
     for date, held in schedule.steps:
         found = stored.get(int(date[:4]), {})
-        if set(found) != set(held) or not set(found.values()) <= set(GROUPS):
+        if set(found) != set(held) or not set(found.values()) <= set(names):
             raise ValueError(f"the groups for {date[:4]} do not match the members; run the groups command")
 
 
-def daily(rates, schedule, stored):
+def daily(rates, schedule, stored, names=GROUPS):
     """For each date after the first: {group: (contribution to the headline, group weight)}.
 
     Dividing the first by the second gives the dollar's log move against the group.
     """
-    check_members(schedule, stored)
+    check_members(schedule, stored, names)
     out = []
     for date, parts in zip(rates.dates[1:], daily_contributions(rates, schedule)):
         start = schedule.starts[bisect_right(schedule.starts, date) - 1]
         group, held = stored[int(start[:4])], schedule.on(date)
         out.append({g: (fsum(v for c, v in parts.items() if group[c] == g),
                         fsum(w for c, w in held.items() if group[c] == g))
-                    for g in GROUPS if g in group.values()})
+                    for g in names if g in group.values()})
     return out
 
 
@@ -120,12 +120,12 @@ def levels(days, group, base=100.0):
     return out
 
 
-def period(days, start):
+def period(days, start, names=GROUPS):
     """{group: (dollar's % change against it, points added to the headline's % change)} since `start`.
 
     The change is None if the group was empty on any day of the period.
     """
-    logged = {g: [d[g][0] for d in days[start:] if g in d] for g in GROUPS}
+    logged = {g: [d[g][0] for d in days[start:] if g in d] for g in names}
     whole = fsum(v for values in logged.values() for v in values)
     scale = 100 * (exp(whole / 100) - 1) / whole if abs(whole) > 1e-12 else 1.0
     out = {}

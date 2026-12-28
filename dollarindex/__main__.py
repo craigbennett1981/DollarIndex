@@ -8,7 +8,7 @@ import sys
 from bisect import bisect_right
 from math import isclose
 
-from . import NAME, VERSION, calc, canada, ecb, fred, groups, headline, norway, page, sources, taiwan, weights
+from . import NAME, VERSION, calc, canada, ecb, economies, fred, groups, headline, norway, page, sources, taiwan, weights
 
 ROOT = os.environ.get("DOLLARINDEX_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BASE_DATE = "2011-02-01"
@@ -82,27 +82,34 @@ def last_published():
     return table(name)[-1]["date"] if os.path.exists(name) else ""
 
 
-def fetch_fed(download):
-    """Save the Fed's broad index. It is only a comparison, so a bad or missing file never stops an update."""
-    store = path("fed", "broad-index.csv")
+# The Fed's index and its two parts: {name: (FRED series, stored file, name in messages)}
+FED = {"broad": (fred.BROAD, "broad-index.csv", "Fed index"),
+       economies.ADVANCED: (fred.ADVANCED, "advanced-index.csv", "Fed advanced index"),
+       economies.EMERGING: (fred.EMERGING, "emerging-index.csv", "Fed emerging index")}
+
+
+def fetch_fed(download, which="broad"):
+    """Save one of the Fed's indexes. They are only comparisons, so a bad or missing file never stops an update."""
+    series, file, name = FED[which]
+    store = path("fed", file)
     try:
-        text = download()
-        new, old = fred.parse(text), load_fed()
+        text = download(series)
+        new, old = fred.parse(text), load_fed(which)
         if len(new) < len(old) or max(new) < max(old, default=""):
             raise ValueError("it has less data than the stored one")
         if min(new.values()) <= 0:
             raise ValueError("it has values that are not positive")
     except (OSError, ValueError, IndexError) as error:
-        print(f"warning: no new Fed index ({error}); the stored one is still in use", file=sys.stderr)
+        print(f"warning: no new {name} ({error}); the stored one is still in use", file=sys.stderr)
         return False
     if new != old:
         ecb.write_atomic(store, text)
-    print(f"Fed index to {max(new)}", file=sys.stderr)
+    print(f"{name} to {max(new)}", file=sys.stderr)
     return new != old
 
 
-def load_fed():
-    name = path("fed", "broad-index.csv")
+def load_fed(which="broad"):
+    name = path("fed", FED[which][1])
     return fred.parse(read(name)) if os.path.exists(name) else {}
 
 
@@ -113,8 +120,8 @@ def save_revisions(log, today, revised):
 
 
 def fetch(download=ecb.download, today=None, download_taiwan=taiwan.download,
-          download_fed=lambda: fred.download(fred.URL + fred.BROAD).decode(), download_norway=norway.download, download_canada=canada.download):
-    """Save new ECB, Canadian, Taiwan and Norwegian rates, and the Fed's index. Prints changed=true or changed=false for GitHub Actions."""
+          download_fed=lambda series: fred.download(fred.URL + series).decode(), download_norway=norway.download, download_canada=canada.download):
+    """Save new ECB, Canadian, Taiwan and Norwegian rates, and the Fed's indexes. Prints changed=true or changed=false for GitHub Actions."""
     today = today or datetime.date.today().isoformat()
     text = download()
     new, store = ecb.parse(text), path("ecb", "eurofxref-hist.csv")
@@ -134,7 +141,8 @@ def fetch(download=ecb.download, today=None, download_taiwan=taiwan.download,
     changed = fetch_other(BANK, download_canada, today) or changed
     changed = fetch_other("TWD", download_taiwan, today) or changed
     changed = fetch_other("VND", download_norway, today) or changed
-    changed = fetch_fed(download_fed) or changed
+    for which in FED:
+        changed = fetch_fed(download_fed, which) or changed
     print(f"changed={'true' if changed else 'false'}")
     print(f"ECB rates to {max(new)}; {len(revised)} revised values", file=sys.stderr)
     return changed
@@ -264,6 +272,18 @@ def summarise_groups(rates, schedule, stored):
     return section, lines
 
 
+def summarise_economies(rates, schedule):
+    """(section for summary.json, {series name: levels}) for advanced and emerging economies."""
+    days = groups.daily(rates, schedule, economies.by_review(schedule), economies.PARTS)
+    held, section = schedule.on(rates.dates[-1]), {}
+    found = {name: groups.period(days, start, economies.PARTS) for name, start in calc.period_starts(rates.dates).items()}
+    for p in economies.PARTS:
+        members = sorted((c for c in held if economies.part(c) == p), key=lambda c: -held[c])
+        section[p] = {"members": members, "weight": round(100 * sum(held[c] for c in members), 2),
+                      "periods": {name: {"change": round(f[p][0], 4), "contribution": round(f[p][1], 4)} for name, f in found.items()}}
+    return section, {"dollar_" + p: groups.levels(days, p) for p in economies.PARTS}
+
+
 def summarise(rates, schedule, contributions, index):
     """({level, change and breadth by period}, {period: contributions}) for one series."""
     last, now = len(index) - 1, schedule.on(rates.dates[-1])
@@ -296,9 +316,13 @@ def outputs():
     section, lines = summarise_groups(rates, schedules["dollar"], stored)
     section["imf_report"] = groups.edition_known(table(path("inputs", "regimes.csv")), section["review"])
     levels.update(lines)
-    fed = load_fed()
-    if rates.dates[0] in fed:
-        levels["fed_broad"] = [100 * fed[d] / fed[rates.dates[0]] if d in fed else None for d in rates.dates]
+    split, parts = summarise_economies(rates, schedules["dollar"])
+    for which in FED:
+        fed = load_fed(which)
+        if rates.dates[0] in fed:
+            levels["fed_" + which] = [100 * fed[d] / fed[rates.dates[0]] if d in fed else None for d in rates.dates]
+        if which == "broad":
+            levels.update(parts)  # after the older columns, whose order is kept
     flows, review = schedules["dollar_capital_flows"], headline.last_flow_review(held)
     trade = {d: headline.trade_amounts(held, int(d[:4]) - 1, int(d[:4])) for d in schedules["dollar"].starts}
     summary = {
@@ -314,6 +338,7 @@ def outputs():
         "weights_overdue": overdue(headline.last_review(held), today),
         "series": summaries,
         "currency_groups": section,
+        "economies": split,
         "missing": headline.missing(held),
         "capital_flows": {
             "holdings_year": review - headline.FLOW_LAG,
@@ -347,7 +372,7 @@ REVISIONS = ["found", "series", "first_date", "last_date", "days", "largest_on",
 def find_revisions(old, new):
     """Published values of ours that would change: [series, first, last, days, date of largest, old, new]."""
     old, new = ({r["date"]: r for r in csv.DictReader(io.StringIO(text))} for text in (old, new))
-    found, series = [], [c for c in next(iter(old.values())) if c not in ("date", "fed_broad")]
+    found, series = [], [c for c in next(iter(old.values())) if c != "date" and not c.startswith("fed_")]
     for name in series:
         gaps = {}
         for date, row in old.items():
@@ -422,6 +447,12 @@ def check():
         total = sum(g["periods"].get(name, {"contribution": 0})["contribution"] for g in parts)
         if not isclose(total, whole["change"], abs_tol=1e-3):
             raise ValueError(f"{name}: the groups do not add up to the index change")
+    split = summary["economies"].values()
+    if not isclose(sum(p["weight"] for p in split), 100, abs_tol=0.05):
+        raise ValueError("the weights of advanced and emerging economies do not add up to 100%")
+    for name, whole in summary["series"]["dollar"]["periods"].items():
+        if not isclose(sum(p["periods"][name]["contribution"] for p in split), whole["change"], abs_tol=1e-3):
+            raise ValueError(f"{name}: advanced and emerging economies do not add up to the index change")
     if summary["capital_flows"]["weights_overdue"]:
         print("warning: the capital-flow weights are overdue; the last ones are still in use", file=sys.stderr)
     if summary["weights_overdue"]:
@@ -430,7 +461,7 @@ def check():
 
 
 def track():
-    """Does the headline track the Fed's index? Writes data/validation/tracking.csv."""
+    """Do the headline and its two parts track the Fed's indexes? Writes data/validation/tracking.csv."""
     fed = load_fed()
     schedules = {"dollar": load_schedules()["dollar"], "fed_weights": fed_weights()}
     rates, rows, passed = before(load_rates(schedules), BASE_DATE), [], True
@@ -444,9 +475,18 @@ def track():
                          "at least" if at_least else "at most", limit, good])
             if name == "dollar":
                 print(f"{'pass' if good else 'FAIL'}  {measure}: {value:.4f} ({rows[-1][5]} {limit})")
+    split = summarise_economies(rates, schedules["dollar"])[1]
+    ours = {p: dict(zip(rates.dates, split["dollar_" + p])) for p in economies.PARTS}
+    theirs = {p: load_fed(p) for p in economies.PARTS}
+    matched = True
+    for name, measure, value, limit, at_least, good in economies.results(ours, theirs):
+        matched, rule = matched and good, "at least" if at_least else "at most"
+        rows.append([name, rates.dates[0], min(rates.dates[-1], *(max(f) for f in theirs.values())), measure, f"{value:.4f}", rule, limit, good])
+        print(f"{'pass' if good else 'FAIL'}  {name}: {measure}: {value:.4f} ({rule} {limit})")
     ecb.write_atomic(path("validation", "tracking.csv"),
                      to_csv(["index", "first", "last", "measure", "result", "rule", "limit", "passes"], rows))
     print("Tracks the Fed:", "PASS" if passed else "FAIL")
+    print("Split matches the Fed's:", "PASS" if matched else "FAIL")
 
 
 def main(arguments):
