@@ -13,7 +13,7 @@ from unittest import mock
 from xml.etree import ElementTree
 
 from dollarindex import __main__ as cli
-from dollarindex import NAME, VERSION, calc, ecb, moments, page, tradingview
+from dollarindex import NAME, VERSION, calc, ecb, moments, page
 
 
 class Headline(unittest.TestCase):
@@ -206,7 +206,7 @@ class Built(unittest.TestCase):
     def test_local_links_are_published(self):
         html = page.build(self.files)
         self.assertEqual(re.findall(r'href="([^"#:$]+)"', html), [])  # full addresses, so a saved copy works too; a $ is filled in by the script
-        self.assertEqual(set(re.findall(f'href="{page.SHOWN_AT}([^"]+)"', html)), set(self.files) - {tradingview.FILE})  # reached through the guide
+        self.assertEqual(set(re.findall(f'href="{page.SHOWN_AT}([^"]+)"', html)), set(self.files))
 
     def test_addresses_of_sections_keep_working(self):
         html = page.build(self.files)

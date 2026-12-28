@@ -176,7 +176,7 @@ A source can correct a past rate, and we can improve the method. One corrected r
 
 The weights change each September, and a copy you have pasted keeps the old ones. The script says so on the chart once they are out of date.
 
-**Status:** its arithmetic reproduces our index when run on our own rates. It has not yet been checked on TradingView itself.
+**Checked on TradingView on 28 December 2026.** From mid-2019 to then, its line was about 0.2% from ours on average, measured from screenshots.
 
 ## Reusing the data
 

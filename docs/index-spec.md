@@ -646,7 +646,15 @@ If any of these fails, do not publish it on TradingView until the cause is known
 
 1. **The arithmetic: pass.** The tests reproduce the index from all 17 starting points. The indicator's own code, run in PineTS 0.13.2, a separate program that runs TradingView's language, was never more than 0.0002 from the published index over 4,071 days. PineTS is not TradingView, so this does not show that TradingView accepts the script.
 2. **Other rates.** Since May 2017, when the published index left ECB rates, the index on ECB rates alone is 0.11% from it on average, 1.3% at most (11 November 2022), and 0.13% on 24 December 2026. A single day's change differs by 0.15 points on average and 1.3 at most.
-3. **On TradingView: not yet done.**
+3. **On TradingView: pass.** Craig ran it on a daily EURUSD chart (ICE rates) on 2026-12-28. It gave no error and named no missing currency. The chart could not be zoomed in far enough to point at the three days, so their levels were measured from the height of the line in his screenshots. TradingView did not display them.
+
+   | Day | Indicator, measured | Published | Gap |
+   |---|---:|---:|---:|
+   | 24 December 2026 | 139.3 | 139.12 | 0.1% |
+   | 24 December 2025 | 132.2 | 131.97 | 0.1% |
+   | 24 December 2021 | 127.4 | 127.29 | 0.1% |
+
+   Each pixel is worth less than 0.06 points, so the measurement is much finer than the 1% mark. The last row comes from a screenshot whose axis labels were cut off; its scale was worked out from the gridlines and the level shown. The one published day TradingView did display, 9 January 2023, read 132.95 against our 132.77. Across the 1,937 days in the longest screenshot, from mid-2019, the line was 0.2% from ours on average.
 
 ### Rules for any future "better than the Fed" claim
 
