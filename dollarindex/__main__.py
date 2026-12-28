@@ -5,9 +5,10 @@ import io
 import json
 import os
 import sys
+from bisect import bisect_right
 from math import isclose
 
-from . import VERSION, calc, ecb, fred, groups, headline, norway, page, sources, taiwan, weights
+from . import VERSION, calc, canada, ecb, fred, groups, headline, norway, page, sources, taiwan, weights
 
 ROOT = os.environ.get("DOLLARINDEX_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BASE_DATE = "2011-02-01"
@@ -43,22 +44,24 @@ def to_csv(header, rows):
 # Rates the ECB does not quote: {currency: (module, stored file, name in messages, name in revisions)}
 OTHERS = {"TWD": (taiwan, "taiwan/ntd-usd.csv", "Taiwan", "Taiwan's central bank"),
           "VND": (norway, "norway/vnd-usd.csv", "Norwegian", "Norway's central bank")}
+BANK = "Bank of Canada"  # not a currency: rates for most members, over the New York day, from May 2017
+STORES = {**OTHERS, BANK: (canada, "canada/cad-rates.csv", "Canadian", "The Bank of Canada")}
 
 
-def fetch_other(currency, download, today):
+def fetch_other(key, download, today):
     """Save new rates from another central bank. If its site cannot be reached, carry on with the stored ones."""
-    module, store, name, _ = OTHERS[currency]
+    module, store, name, _ = STORES[key]
     try:
         text = download()
     except OSError as error:
         print(f"warning: no new {name} rates ({error}); the last one is carried forward", file=sys.stderr)
         return False
-    new, old = module.parse(text), load_other(currency)
+    new, old = module.parse(text), load_other(key)
     if max(new) > today:
         raise ValueError(f"the {name} file is dated {max(new)}, in the future")
     changed = ecb.compare(old, new, name)
     # A rate that arrives after its day was published replaces the one carried forward, so log it too.
-    late = [(d, c, "", v) for d in new if old and d not in old and d <= last_published() for c, v in new[d].items()]
+    late = [(d, c, "", v) for d in new if old and d not in old and d <= last_published() for c, v in new[d].items() if v]
     if changed or late:
         save_revisions(path(os.path.dirname(store), "revisions.csv"), today, changed + late)
     if new != old:
@@ -68,8 +71,8 @@ def fetch_other(currency, download, today):
     return new != old
 
 
-def load_other(currency):
-    name = path(*OTHERS[currency][1].split("/"))
+def load_other(key):
+    name = path(*STORES[key][1].split("/"))
     return {r.pop("date"): r for r in table(name)} if os.path.exists(name) else {}
 
 
@@ -110,8 +113,8 @@ def save_revisions(log, today, revised):
 
 
 def fetch(download=ecb.download, today=None, download_taiwan=taiwan.download,
-          download_fed=lambda: fred.download(fred.URL + fred.BROAD).decode(), download_norway=norway.download):
-    """Save new ECB, Taiwan and Norwegian rates, and the Fed's index. Prints changed=true or changed=false for GitHub Actions."""
+          download_fed=lambda: fred.download(fred.URL + fred.BROAD).decode(), download_norway=norway.download, download_canada=canada.download):
+    """Save new ECB, Canadian, Taiwan and Norwegian rates, and the Fed's index. Prints changed=true or changed=false for GitHub Actions."""
     today = today or datetime.date.today().isoformat()
     text = download()
     new, store = ecb.parse(text), path("ecb", "eurofxref-hist.csv")
@@ -128,6 +131,7 @@ def fetch(download=ecb.download, today=None, download_taiwan=taiwan.download,
         if revised:
             save_revisions(path("ecb", "revisions.csv"), today, revised)
         ecb.write_atomic(store, text)
+    changed = fetch_other(BANK, download_canada, today) or changed
     changed = fetch_other("TWD", download_taiwan, today) or changed
     changed = fetch_other("VND", download_norway, today) or changed
     changed = fetch_fed(download_fed) or changed
@@ -191,12 +195,22 @@ def load_schedules():
     return {"dollar": headline.schedule(held), "dollar_capital_flows": headline.capital_flows(held)}
 
 
-def load_rates(schedules):
+def load_rates(schedules, new_york=True):
+    """Units per dollar on ECB days. From May 2017 the Bank of Canada's rates are used where it has them, and the
+    dates stop at its last one: a later day waits until the Bank has published. `new_york=False` leaves them out."""
     currencies = sorted({c for s in schedules.values() for _, w in s.steps for c in w})
     rates = ecb.per_dollar(ecb.parse(read(path("ecb", "eurofxref-hist.csv"))), currencies)
     for currency in set(OTHERS) & set(rates.table):
         rates.table[currency] = ecb.align(load_other(currency), rates.dates, OTHERS[currency][0].per_dollar)
-    return rates.filled()
+    rates = rates.filled()
+    if not new_york:
+        return rates
+    bank = load_other(BANK)
+    if not bank:
+        raise ValueError("there are no stored rates from the Bank of Canada; run fetch")
+    table = {c: canada.splice(rates.dates, values, bank, c) for c, values in rates.table.items()}
+    end = bisect_right(rates.dates, max(bank))
+    return calc.Rates(rates.dates[:end], {c: values[:end] for c, values in table.items()})
 
 
 def before(rates, date):
@@ -288,7 +302,8 @@ def outputs():
         "status": "beta",
         "version": VERSION,
         "note": NOTE,
-        "source": "Source: ECB statistics. Dollar rates and indices are our own calculations. "
+        "source": "Sources: Bank of Canada, from May 2017, converted by us to rates against the US dollar; ECB statistics. "
+                  "Dollar rates and indices are our own calculations. "
                   "Taiwan dollar: Central Bank of the Republic of China (Taiwan). Vietnamese dong: Norges Bank.",
         "data_date": today,
         "base_date": rates.dates[0],
@@ -343,7 +358,7 @@ def find_revisions(old, new):
 
 def source_revised(today):
     """Why past values changed, if a source's own revision was found today."""
-    for folder, name in (("ecb", "The ECB"), *((os.path.dirname(store), name) for _, store, _, name in OTHERS.values())):
+    for folder, name in (("ecb", "The ECB"), *((os.path.dirname(store), name) for _, store, _, name in STORES.values())):
         log = path(folder, "revisions.csv")
         found = [r for r in table(log) if r["found"] == today] if os.path.exists(log) else []
         if found:
@@ -357,6 +372,8 @@ def build(reason=None, today=None):
     log = published("data/revisions.csv")
     rows = [list(r.values()) for r in table(log)] if os.path.exists(log) else []
     earlier = published("data/series.csv")
+    if os.path.exists(earlier) and json.loads(files["data/summary.json"])["data_date"] < last_published():
+        raise ValueError(f"the data would go back from {last_published()}")
     revised = find_revisions(read(earlier), files["data/series.csv"]) if os.path.exists(earlier) else []
     if revised:
         reason = reason or source_revised(today)

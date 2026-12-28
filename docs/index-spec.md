@@ -1,6 +1,6 @@
 # Dollar index specification
 
-Status: draft v1.7, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
+Status: draft v1.8, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
 
 ## Purpose
 
@@ -46,7 +46,7 @@ Every index line equals 100 on 31 January 2011. Higher means a stronger dollar. 
 
 1. The unit is the currency, not the country. Euro area members are combined from the date each joined.
 2. A currency joins when its trade share is at least 0.5% at two consecutive yearly reviews, and leaves when it is below 0.4% at two consecutive reviews. The gap prevents churn. The first review, in 2010, decides alone.
-3. It needs a daily rate from an approved source: the ECB [25]; for the Taiwan dollar, Taiwan's central bank [33]; or for the Vietnamese dong, Norway's central bank [37]. Shares for rule 2 are measured among currencies that pass this rule at the review being made, for both of the years compared.
+3. It needs a daily rate from an approved source: the ECB [25], or the Bank of Canada [39] for the currencies the ECB also covers; for the Taiwan dollar, Taiwan's central bank [33]; or for the Vietnamese dong, Norway's central bank [37]. Shares for rule 2 are measured among currencies that pass this rule at the review being made, for both of the years compared.
    A currency whose approved rate starts after 2011 can first join at the first review by which that rate exists. For the dong, whose rate starts on 4 January 2021, that is the September 2021 review.
 4. Places that use the dollar have no exchange rate to measure and are left out.
 
@@ -112,13 +112,13 @@ If a year of holdings data is missing, the last weights stay in use and the chec
 
 | Period | Capital flows | Headline |
 |---|---:|---:|
-| 1 month | +1.6% | +1.5% |
-| 1 year | +5.8% | +5.5% |
-| 5 years | +11.0% | +9.4% |
-| Since 31 January 2011 | +36.3% | +39.3% |
+| 1 month | +1.6% | +1.4% |
+| 1 year | +5.7% | +5.4% |
+| 5 years | +10.9% | +9.3% |
+| Since 31 January 2011 | +36.2% | +39.1% |
 
-- **Usually the two agree. Sometimes they do not.** Their 250-day changes differ by 1.4 points on average, and by up to 4.6. The lines were furthest apart in April 2020, by 6.3%.
-- **The weak points in the data matter less than the choice of weights.** Changing the method moves the line by at most 1.5% (leaving out the three custody centres). Leaving out banks' dollar claims moves it by 0.3%, and counting debt or equity by location by 0.5% and 0.4%.
+- **Usually the two agree. Sometimes they do not.** Their 250-day changes differ by 1.4 points on average, and by up to 4.6. The lines were furthest apart in April 2020, by 6.2%.
+- **The weak points in the data matter less than the choice of weights.** Changing the method moves the line by at most 1.5% (leaving out the three custody centres). Leaving out banks' dollar claims moves it by 0.3%, and counting debt or equity by location by 0.5% and 0.3%.
 - Neither line is more correct. They answer different questions: who the US trades with, and who it invests with.
 
 Run `python3 research/flow_choices.py` to repeat these figures.
@@ -210,12 +210,12 @@ Two details for the record: the first IMF report we hold came out on 8 October 2
 | Dollar against | Correlation with the VIX, all 828 weeks | Average move in the tenth of weeks when the VIX rose most | The same, 2011 to 2018 | The same, from 2019 |
 |---|---:|---:|---:|---:|
 | Whole index | +0.30 | +0.35% | +0.27% | +0.44% |
-| Risk-sensitive | +0.37 | +0.57% | +0.46% | +0.68% |
-| Safe haven | −0.22 | −0.50% | −0.77% | −0.24% |
-| Managed or unclassified | +0.17 | +0.13% | +0.11% | +0.15% |
+| Risk-sensitive | +0.38 | +0.57% | +0.46% | +0.69% |
+| Safe haven | −0.22 | −0.50% | −0.77% | −0.23% |
+| Managed or unclassified | +0.17 | +0.13% | +0.10% | +0.16% |
 
 - **The risk-sensitive pattern is steady. The safe-haven one has faded:** since 2019 the dollar's average loss against that group in nervous weeks has been about a third of what it was.
-- In the most nervous weeks, the dollar moved in opposite directions against the two groups 49% of the time, against 39% in all weeks.
+- In the most nervous weeks, the dollar moved in opposite directions against the two groups 54% of the time, against 41% in all weeks.
 - The rule was fixed before these results, but after earlier looks at the same data. This describes the past. It is not proof that the pattern will last, and the page must not present it as a forecast.
 
 Run `python3 research/group_record.py` to repeat these figures.
@@ -224,11 +224,13 @@ Run `python3 research/group_record.py` to repeat these figures.
 
 ### Data handling
 
-- **Daily rates come from the ECB,** which sets them together at about 14:10 Central European Time [25]. Each value is a European afternoon reading: it leaves out later New York trading.
-- **Taiwan and Vietnam are the exceptions.** Taiwan's rate is the Taipei interbank close [33], set several hours earlier the same day. At under 5% of the index, that matters little for a month and a little for a day. If Taiwan's rate is missing on an ECB day, carry the last one forward.
+- **Most daily rates come from the Bank of Canada, from 2 May 2017** [39]. Each is the average of quotes taken every minute from 8:00 to 16:00 in New York, so it covers noon, when the Fed reads its rates. The Bank publishes by 16:30 there, in Canadian dollars per unit, so each is divided into its US dollar rate. It covers about 94% of the index by weight today.
+- **The ECB's rates** [25] are used before that date, for the Israeli shekel, Philippine peso and Danish krone, and for the rupiah, which the Bank prints to only two figures. The baht and ringgit also use them from January 2020 to April 2026, and the zloty before May 2026. The ECB sets its rates at about 14:10 Central European Time, about four hours before the Fed.
+- **When the Bank has no rate** for a currency on an ECB working day, as on a Canadian holiday, use its last one, moved by the change in the ECB's (or Taiwan's) since. The Bank's next rate replaces the estimate, so errors do not build up.
+- **Taiwan's own rate** is the Taipei interbank close [33], set many hours before the Fed's reading. Since May 2017 it is used only when the Bank of Canada has none. If it is missing on an ECB day, carry the last one forward.
 - **Vietnam's rate** comes from Norges Bank, Norway's central bank [37], as kroner per 100 dong and kroner per dollar, both read at the ECB's fixing time. Dividing one by the other gives dong per dollar. It is a market rate, unlike the central rate Vietnam's own central bank sets, which was about 1.4% lower in mid-December 2026. The dong figure has only three significant digits, so a day's rate can be up to about 0.13% off. That is under 0.01% of the index and does not build up. Norges Bank publishes at about 16:00 Central European Time; carry the last rate forward on days it is closed.
 - **If a rate arrives after its day was published,** the next run replaces the one carried forward and logs it in `revisions.csv`.
-- The index has a value only on ECB working days. On a currency's local holiday, carry its last rate forward.
+- The index has a value only on ECB working days. On a currency's local holiday, carry its last rate forward. **A day is not published until the Bank of Canada has rates for it or for a later day.** So on a Canadian holiday, about eight working days a year, the page waits until the next working day.
 - Flag any daily move over 10% **(proposed)** for review. Do not remove it automatically, since devaluations are real.
 - For a redenomination, rescale the earlier rates so the change of unit has no effect.
 
@@ -246,22 +248,22 @@ Compare the headline with the Fed's published broad index (`DTWEXBGS`) on days b
 | Average absolute difference in 250-day changes | At most 0.75 points |
 | Largest difference in 250-day changes | At most 2.0 points |
 
-**Result, 31 January 2011 to 18 December 2026: all five pass.** This is the index with Vietnam. The first run, without it, also passed all five: 0.937, 0.985, 0.4%, 0.28 and 1.80.
+**Result, 31 January 2011 to 18 December 2026: all five pass.** This is the index with the Bank of Canada's rates from May 2017. Both earlier versions also passed all five: on ECB rates throughout, 0.937, 0.985, 0.4%, 0.27 and 1.72; and before Vietnam was added, 0.937, 0.985, 0.4%, 0.28 and 1.80.
 
-| Measure | Dollar index | Pass mark | Fed's weights on ECB rates |
+| Measure | Dollar index | Pass mark | Fed's weights on the same rates |
 |---|---:|---:|---:|
-| Correlation of 5-day changes | 0.937 | 0.90 | 0.937 |
-| Correlation of 21-day changes | 0.985 | 0.98 | 0.985 |
-| Opposite 21-day changes | 0.4% | 2% | 0.4% |
-| Average 250-day difference | 0.27 | 0.75 | 0.34 |
-| Largest 250-day difference | 1.72 | 2.0 | 2.00 |
+| Correlation of 5-day changes | 0.968 | 0.90 | 0.969 |
+| Correlation of 21-day changes | 0.992 | 0.98 | 0.992 |
+| Opposite 21-day changes | 0.2% | 2% | 0.2% |
+| Average 250-day difference | 0.22 | 0.75 | 0.31 |
+| Largest 250-day difference | 1.30 | 2.0 | 1.44 |
 
-- **Two are close to the limit.** The 21-day correlation passes by 0.005, and the largest 250-day difference, in November 2022, by 0.3 points.
-- **The daily rates look like the main limit, not our weights.** The Fed's own weights, on ECB rates and without the seven currencies the ECB lacks, do no better on any measure, and just miss the last one (2.002).
-- **There is little drift.** Since the start our index is up 39.5% and the Fed's 40.3%, to 18 December 2026.
+- **The rates were the main limit, not our weights.** The Fed's own weights, without the seven currencies the ECB lacks, do about as well as ours on the same rates.
+- **The match is closer from May 2017,** when the Bank of Canada's rates begin. See [Switching to New York rates](#switching-to-new-york-rates).
+- **There is little drift.** Since the start our index is up 39.7% and the Fed's 40.3%, to 18 December 2026.
 - Full results are in `data/validation/tracking.csv`. Run `python3 -m dollarindex track` to repeat them.
 
-The third measure counts only days when the Fed's 21-day change was 0.5 or more. The pass marks were set on 2026-12-28, before the new index was built, but after measuring a close relative, the Fed's own weights on ECB rates:
+The third measure counts only days when the Fed's 21-day change was 0.5 or more. The pass marks were set on 2026-12-28, before the index was first built, but after measuring a close relative, the Fed's own weights on ECB rates:
 
 | Change over | Correlation with the Fed | Opposite direction | Average difference |
 |---|---:|---:|---:|
@@ -270,7 +272,7 @@ The third measure counts only days when the Fed's 21-day change was 0.5 or more.
 | 21 days | 0.985 | 4.5% | 0.21 |
 | 250 days | 0.997 | 2% | 0.33 |
 
-In this table, opposite moves are counted on all days, however small the change. So these tests are checks for mistakes and drift, not evidence that the index is better. Daily changes have no pass mark, because the two indices read the market hours apart. Rerun the tests at every yearly review.
+In this table, opposite moves are counted on all days, however small the change. So these tests are checks for mistakes and drift, not evidence that the index is better. Daily changes had no pass mark here, because on ECB rates the two indices read the market hours apart. The [switch](#switching-to-new-york-rates) set one from May 2017. Rerun the tests at every yearly review.
 
 ### Adding Vietnam
 
@@ -294,7 +296,7 @@ The managed group changes more, by up to 1.3%, because Vietnam is a sixth of it.
 
 ### Is it fresher?
 
-For the first 60 working days after launch, record when each day's value appears and the latest date the Fed has published at that moment. **Pass:** ours is published the same day at least 95% of the time **(proposed)**, and its data is newer than the Fed's on more than half of those days.
+For the first 60 working days after launch, record when each day's value appears and the latest date the Fed has published at that moment. **Pass:** ours is published the same day, by New York time, at least 95% of the time **(proposed)**, and its data is newer than the Fed's on more than half of those days.
 
 ### Does it get there sooner?
 
@@ -329,7 +331,7 @@ These rules were fixed on 2026-12-28, before the first run.
 - We had already seen this data. Our 5-day changes were known to have a correlation of 0.937 with the Fed's, so a pass on history is likely.
 - The history uses today's revised trade figures, not those known at the time.
 
-So the test is repeated on the first 26 Fed releases that cover days from 28 December 2026, read from this repository's git history: what we published, when, and what the Fed had published by then. The index is whatever was live each day, including any new currencies. No result is given before all 26 are in, around the end of June 2027. Its marks are looser because the sample is smaller.
+So the test is repeated on the first 26 Fed releases that cover days from 28 December 2026, read from this repository's git history: what we published, when, and what the Fed had published by then. The index is whatever was live each day, including any new currencies or rates. The index switched to the [Bank of Canada's rates](#switching-to-new-york-rates) on 28 December 2026, before any day in this check was published, so the whole check uses them. The history test used the ECB's. A Canadian holiday has no forecast, because its value is published a day late. No result is given before all 26 are in, around the end of June 2027. Its marks are looser because the sample is smaller.
 
 **Could the test pass, and could it fail?** Checked first, with 300 made-up histories each, using our real index and gaps of the size [already measured](#does-it-track-the-fed). No Fed values were used.
 
@@ -375,7 +377,7 @@ Run `python3 research/sooner.py simulate`, `history` or `live`.
 
 **Question:** does our index follow the Fed's *daily* moves better if its rates are read during the New York day? The Fed reads its rates at noon in New York. The ECB's are set about four hours earlier, and the daily correlation is only 0.69.
 
-This is a study. It changes nothing that is published. These rules were fixed on 2026-12-28, before any index using the new rates was compared with the Fed's. Only their dates, currencies and gaps from the ECB's rates had been looked at.
+This was a study, and changed nothing that was published. These rules were fixed on 2026-12-28, before any index using the new rates was compared with the Fed's. Only their dates, currencies and gaps from the ECB's rates had been looked at.
 
 **The rates.** The Bank of Canada publishes one rate per currency each Canadian working day by 16:30 in New York [39]. Each is the average of quotes taken every minute from 8:00 to 16:00, leaving out the highest and lowest 2.5%. They are in Canadian dollars per unit, so each is divided into the Bank's US dollar rate.
 
@@ -466,6 +468,17 @@ Craig decided on 2026-12-28, after seeing the result above, to switch the index 
 
 If any fails, the switch is not made, and the result is reported here.
 
+**Result, 2026-12-28: all four hold.**
+
+1. All five Fed tests pass, and each is closer than with ECB rates: see [above](#does-it-track-the-fed).
+2. No value before 2 May 2017 changed.
+3. The daily correlation is 0.953 over 2,373 days, against 0.682 with ECB rates. **It passes narrowly.** It is below the study's 0.966 because it includes the Bank's closed days, when the rates are estimated from the ECB's, and currencies changing source.
+4. The headline's largest change is 1.24%, on 10 November 2022. The latest value, for 24 December 2026, changes by 0.13%, and its one-year rise falls from 5.5% to 5.4%.
+
+The other lines change more: the safe-haven group by up to 2.6%, the financial comparison by 1.7%, the risk-sensitive group by 1.0% and the managed group by 0.9%. All are logged in `revisions.csv`. Working out the groups again on the new rates would put every currency in the same group at every review.
+
+**What this does to other tests.** The [freshness test](#is-it-fresher) and the ["sooner" confirmation](#does-it-get-there-sooner) cover days from launch on. The switch was made on launch day, before any such day was published, so both use the new rates throughout. Their reports must say that the "sooner" history test used the ECB's. The page says the same.
+
 ### Does it explain?
 
 - Contributions add up exactly to the move shown, for every period.
@@ -506,8 +519,9 @@ These use 300 simulated runs for each monthly or quarterly test, and 80 for each
 
 | Input | Source | Refreshed | How |
 |---|---|---|---|
-| Exchange rates, except Taiwan and Vietnam | ECB [25] | Every working day | Automatic |
-| Taiwan dollar | Central bank of Taiwan, daily file from January 2008 [33] | Every working day | Automatic |
+| Exchange rates for most currencies, from May 2017 | Bank of Canada [39] | Every Canadian working day | Automatic |
+| Exchange rates before then, for currencies the Bank lacks, and on its holidays | ECB [25] | Every working day | Automatic |
+| Taiwan dollar, when the Bank of Canada has no rate | Central bank of Taiwan, daily file from January 2008 [33] | Every working day | Automatic |
 | Vietnamese dong | Norges Bank, daily from 4 January 2021 [37] | Every working day | Automatic |
 | VIX, for the groups only | Cboe, via FRED [32] | Once a year | By hand; not republished |
 | Goods trade | Census Bureau, by end use and country [27] | Once a year | Started by hand, reviewed |
@@ -525,7 +539,7 @@ These use 300 simulated runs for each monthly or quarterly test, and 80 for each
 - **Goods data** holds ten years per workbook. Earlier years come from Internet Archive copies.
 - **Treasury's data file for the end of 2025** was missing on 2026-12-28. It is first needed for the September 2027 review.
 
-**Terms of use.** The ECB allows free reuse if it is cited and the statistics are not modified [26]. Its policy does not mention derived data; we decided to credit the source and go ahead. Taiwan's file is listed under its Open Government Data License, version 1.0 [33]; read the licence text before launch. Norges Bank's rates are listed under the Norwegian Licence for Open Government Data 2.0, which allows reuse with credit [37]. Fed material is generally in the public domain [17].
+**Terms of use.** The ECB allows free reuse if it is cited and the statistics are not modified [26]. Its policy does not mention derived data; we decided to credit the source and go ahead. The Bank of Canada allows free use and distribution if it is credited and any changes are stated [39]. We state that we convert its rates to US dollars. Taiwan's file is listed under its Open Government Data License, version 1.0 [33]; read the licence text before launch. Norges Bank's rates are listed under the Norwegian Licence for Open Government Data 2.0, which allows reuse with credit [37]. Fed material is generally in the public domain [17].
 
 ## Publishing
 
@@ -542,11 +556,11 @@ Everything in the repository is public once pushed, including this spec. API key
 
 ### Daily update
 
-The page updates every ECB working day, automatically and at no cost. The ECB usually publishes at about 16:00 Central European Time and skips its own closing days [25]. On those days, and at weekends, the page keeps the previous value.
+The page updates every ECB working day on which the Bank of Canada is open, automatically and at no cost. The Bank publishes by 16:30 in New York, usually 22:30 in Berlin, hours after the ECB [25, 39]. At weekends and on ECB closing days the page keeps the previous value. After a Canadian holiday, the next update adds both days.
 
 Weights and groups are never changed by the daily job. They change once a year, through a pull request that a person approves.
 
-**Timing.** The job runs three times each weekday: 16:37, 18:37 and 21:37 Central European time. The later runs are retries, because GitHub can delay or drop scheduled runs, especially at the start of an hour [24]. A run that finds nothing new stops without publishing. `fetch` also gets the Fed's index, which appears about once a week. A missing or damaged Fed file only prints a warning, because the index is a comparison and not an input.
+**Timing.** The job runs three times each weekday, at 16:47, 17:47 and 19:47 New York time, usually 22:47, 23:47 and 01:47 in Berlin. The later runs are retries, because GitHub can delay or drop scheduled runs, especially at the start of an hour [24]. A run that finds nothing new stops without publishing. `fetch` also gets the Fed's index, which appears about once a week. A missing or damaged Fed file only prints a warning, because the index is a comparison and not an input.
 
 **If something goes wrong:**
 
@@ -556,7 +570,7 @@ Weights and groups are never changed by the daily job. They change once a year, 
 
 **The workflow** is [`.github/workflows/update-page.yml`](../.github/workflows/update-page.yml). It needs only Python's standard library, so there is nothing to install.
 
-**It saves and publishes nothing until the repository variable `LIVE` is `true`.** Until then, scheduled runs are skipped. A run started by hand, or by a change to the workflow file, is a trial: it fetches, builds and checks, fails if the ECB, Taiwan, Norway or the Fed's index did not answer, and attaches the page to the run. After launch, a run started by hand on `main` publishes even without new data. Before setting `LIVE`, turn on GitHub Pages with GitHub Actions as its source.
+**It saves and publishes nothing until the repository variable `LIVE` is `true`.** Until then, scheduled runs are skipped. A run started by hand, or by a change to the workflow file, is a trial: it fetches, builds and checks, fails if the ECB, the Bank of Canada, Taiwan, Norway or the Fed's index did not answer, and attaches the page to the run. After launch, a run started by hand on `main` publishes even without new data. Before setting `LIVE`, turn on GitHub Pages with GitHub Actions as its source.
 
 If a deployment fails after the data is saved, the retry finds nothing new, so rerun it by hand with "Run workflow". The issue is the prompt to do so.
 
@@ -576,7 +590,7 @@ If a deployment fails after the data is saved, the retry finds nothing new, so r
 
 These files are also the public downloads, so the page and the downloads cannot disagree. Keep column names stable; add columns, never rename them. `status` is "beta" and `version` is the version of this spec.
 
-**Revisions.** One corrected rate can move every later day, so `revisions.csv` has one line per series, not one per day; the full history is in git. If published values would change, `build` stops unless the ECB or the central bank of Taiwan or Norway revised a rate, or published one late, that day, or a person gives the reason: `python3 -m dollarindex build "the reason"`. Changes of 0.0001 are rounding and do not count. Nor do the Fed's own revisions to its index.
+**Revisions.** One corrected rate can move every later day, so `revisions.csv` has one line per series, not one per day; the full history is in git. If published values would change, `build` stops unless the ECB or the central bank of Canada, Taiwan or Norway revised a rate, or published one late, that day, or a person gives the reason: `python3 -m dollarindex build "the reason"`. Changes of 0.0001 are rounding and do not count. Nor do the Fed's own revisions to its index.
 
 ### Publishing checks
 
@@ -611,14 +625,14 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 | Section | Question it answers | Content |
 |---|---|---|
 | Beta notice | How far can I trust this? | See [Beta label](#beta-label) |
-| Headline | What happened? | A sentence written from the data, the data date, the index level, and changes over a month, a week and a year. The daily change comes last and smaller, marked "European afternoon reading" |
+| Headline | What happened? | A sentence written from the data, the data date, the index level, and changes over a month, a week and a year. The daily change comes last and smaller |
 | Controls | | Period: 1W, 1M, 1Y, 5Y, All. **1M is the default.** Periods follow the calendar and start from the last rate on or before that date. The controls stay in view and drive every section below |
 | Main chart | How did it get here? | The dollar index and the Fed's index, as change since the start of the period |
 | What moved it | Which currencies? | Contributions as bars: the eight largest, the rest combined, and a total that matches the chart |
 | Breadth | Was it widespread? | One large percentage and a two-part bar |
 | Kind of move | Is this nerves, or everything? | The dollar's change against each group, with the currencies named. If the period began before the last September review, the lists are marked "Now", because the figures use each group as it was at the time |
 | Comparison | Does the choice of index matter? | Changes in our index, the Fed's and the financial comparison, for the same dates |
-| Before the Fed | Do we get there sooner? | How close our figure came to the Fed's for the same day, against assuming no change; the worst miss; that this is past data and the check since launch is still running; and that the index tested did not include Vietnam. The scaled DXY is only in the linked results. Update this section when the check since launch ends, whatever its result |
+| Before the Fed | Do we get there sooner? | How close our figure came to the Fed's for the same day, against assuming no change; the worst miss; that this is past data and the check since launch is still running; that the index tested used ECB rates and did not include Vietnam; and that the check since launch uses the new rates. The scaled DXY is only in the linked results. Update this section when the check since launch ends, whatever its result |
 | Weights | What is in it? | US trade in dollars behind each weight, every currency's weight, group and financial weight, a total, plus the missing currencies |
 | Method and data | Can I trust it? | Plain explanation, limits, downloads, test results, revisions and code |
 | Sources | Where do the figures come from? | One table: what each source is used for, a link to it, and the dates it covers |
@@ -709,6 +723,7 @@ Decided on 2026-12-28:
 - Judge it on tracking the Fed, freshness and explanation.
 - Publish on a public GitHub Pages site, updated daily by a GitHub Action, labelled beta.
 - Add Vietnam from the September 2021 review, using Norges Bank's rate.
+- Switch to the Bank of Canada's rates from May 2017, after a [study](#would-new-york-rates-match-daily-moves-better).
 - Credit each data source. Do not seek the ECB's confirmation before launch.
 
 | # | Decision | Draft position |
@@ -771,4 +786,4 @@ Read on 2026-12-28 unless noted. Numbers match v0.11, so some are skipped.
 - **[36]** Federal Reserve, H.10 release dates and past releases: <https://www.federalreserve.gov/releases/h10/default.htm>
 - **[37]** Norges Bank, exchange rates: <https://www.norges-bank.no/en/topics/statistics/exchange_rates/?id=VND>. Dong quoted from 4 January 2021: <https://norges-bank.no/en/topics/Statistics/open-data/News-about-api/2021/vietnamese-dong>. Licence: <https://data.norge.no/en/datasets/273857c0-f11a-3a03-9f5a-c0a752997f79>. The address of the data is in `dollarindex/norway.py`; the latest date on 2026-12-28 was 2026-12-23
 - **[38]** National Bank of Poland, table B, weekly: <https://api.nbp.pl/en.html>. Used once, to check [37]
-- **[39]** Bank of Canada, daily exchange rates, method and currency list: <https://www.bankofcanada.ca/rates/exchange/background-information-on-foreign-exchange-rates/>; terms of use: <https://www.bankofcanada.ca/terms/>. Used only in a study
+- **[39]** Bank of Canada, daily exchange rates, method and currency list: <https://www.bankofcanada.ca/rates/exchange/background-information-on-foreign-exchange-rates/>; terms of use: <https://www.bankofcanada.ca/terms/>. Data: <https://www.bankofcanada.ca/valet/docs>

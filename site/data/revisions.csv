@@ -3,3 +3,8 @@ found,series,first_date,last_date,days,largest_on,old,new,reason
 2026-12-28,dollar_capital_flows,2021-09-01,2026-12-24,1343,2025-09-17,127.3000,127.3222,Vietnam was added to the index from the September 2021 review
 2026-12-28,dollar_risk_sensitive,2024-09-02,2026-12-24,592,2025-08-19,140.7731,140.8585,Vietnam was added to the index from the September 2021 review
 2026-12-28,dollar_managed,2021-09-01,2026-12-24,1362,2026-06-02,103.3367,104.6880,Vietnam was added to the index from the September 2021 review
+2026-12-28,dollar,2017-05-02,2026-12-24,2471,2022-11-10,139.9513,138.2149,The index switched to the Bank of Canada's exchange rates from May 2017
+2026-12-28,dollar_capital_flows,2017-05-02,2026-12-24,2471,2022-11-11,135.8889,133.5896,The index switched to the Bank of Canada's exchange rates from May 2017
+2026-12-28,dollar_risk_sensitive,2017-05-02,2026-12-24,2469,2022-11-11,140.5658,139.1216,The index switched to the Bank of Canada's exchange rates from May 2017
+2026-12-28,dollar_safe_haven,2017-05-02,2026-12-24,2470,2022-11-11,168.6151,164.2787,The index switched to the Bank of Canada's exchange rates from May 2017
+2026-12-28,dollar_managed,2017-05-02,2026-12-24,2468,2022-11-10,111.6202,110.6440,The index switched to the Bank of Canada's exchange rates from May 2017

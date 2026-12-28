@@ -25,6 +25,7 @@ BROAD, HALF = 67, 50
 REPO = "https://github.com/craigbennett1981/DollarIndex"
 SHOWN_AT = REPO + "/blob/main/site/"  # GitHub shows the data files as tables or text, with a download button
 LINKS = {  # where each source is published: key: (name, address)
+    "bank": ("Bank of Canada", "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"),
     "ecb": ("European Central Bank", "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"),
     "taiwan": ("Central Bank of the Republic of China (Taiwan)", "https://data.gov.tw/en/datasets/7232"),
     "norway": ("Norges Bank (Norway's central bank)", "https://www.norges-bank.no/en/topics/statistics/exchange_rates/?id=VND"),
@@ -192,8 +193,10 @@ def sources(summary, fed_to):
     if imf != IMF_LINKED:
         raise ValueError(f"the groups use the IMF's {imf} report; update its link in page.py")
     return [
-        ("Exchange rates", link("ecb"), f"Daily, to {to}"),
-        ("Taiwan dollar rate", link("taiwan"), f"Daily, to {to}, or the last one before it"),
+        ("Exchange rates, for most currencies", link("bank") + " (converted by us to rates against the US dollar)", f"Daily, from May 2017 to {to}"),
+        ("Exchange rates before May 2017, on Canadian holidays, and for currencies the Bank of Canada does not quote or rounds too heavily",
+         link("ecb"), f"Daily, from January 2011 to {to}"),
+        ("Taiwan dollar rate", link("taiwan"), f"Daily, from January 2011 to {to}. Since May 2017, used only when the Bank of Canada has no rate"),
         ("Vietnamese dong rate", link("norway"), f"Daily, from September 2021 to {to}, or the last one before it"),
         ("Fed's broad index, and our test results against it", link("fed"),
          f"Daily, to {fed_to}" if fed_to else "Not available today"),
@@ -260,7 +263,7 @@ def build(files):
     change = lambda period, digits=1: signed(periods[period]["change"], digits) + "%"
     boxes = [("level", f"{summary['series']['dollar']['level']:.1f}", f"Index, {day(summary['base_date'])} = 100"),
              ("", change("1M"), "Month"), ("", change("1W"), "Week"), ("", change("1Y"), "Year"),
-             ("day", change("1D", 2), "Day, a European afternoon reading")]
+             ("day", change("1D", 2), "Day")]
     shown, told = content["periods"][DEFAULT], tested(files["data/tracking.csv"])
     revisions, early = rows(files["data/revisions.csv"]), sooner(files["data/sooner.csv"])
     said = notices(summary, revisions, content["fed_to"])

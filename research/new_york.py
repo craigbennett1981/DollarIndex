@@ -4,7 +4,7 @@ rates match daily moves better?" in docs/index-spec.md, which fixed these rules 
 python3 research/new_york.py simulate   could the test pass, and would it fail rates that are no better? Made-up data
 python3 research/new_york.py compare    the comparison, 1 May 2017 to 18 December 2026
 
-Nothing here feeds the published index.
+The published index has used these rates since. This keeps the comparison as it was run.
 """
 import csv
 import io
@@ -231,7 +231,7 @@ def early(dates, now, bank, fed):
 
 def main(command):
     bank, fed = load(), load_fed()
-    rates = before(load_rates({"dollar": load_schedules()["dollar"], "fed": fed_weights()}), FIRST)
+    rates = before(load_rates({"dollar": load_schedules()["dollar"], "fed": fed_weights()}, new_york=False), FIRST)
     dates = shared_dates(bank, rates, fed)
     if command == "simulate":
         return simulate(dates)

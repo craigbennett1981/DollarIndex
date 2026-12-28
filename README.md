@@ -38,18 +38,18 @@ Change in the dollar to 18 December 2026:
 
 | | This index | Fed broad | Fed advanced economies | DXY (recreated) |
 |---|---:|---:|---:|---:|
-| 1 month | +2.3% | +2.2% | +2.0% | +2.3% |
-| 1 year | +5.1% | +4.9% | +7.1% | +7.8% |
-| 5 years | +9.2% | +8.7% | +10.0% | +10.6% |
-| Since 31 January 2011 | +39.5% | +40.3% | +38.1% | +36.4% |
-| Correlation with Fed broad, 21-day changes | 0.985 | – | 0.918 | 0.851 |
+| 1 month | +2.3% | +2.2% | +2.0% | +2.4% |
+| 1 year | +5.3% | +4.9% | +7.1% | +8.0% |
+| 5 years | +9.2% | +8.7% | +10.0% | +10.3% |
+| Since 31 January 2011 | +39.7% | +40.3% | +38.1% | +36.6% |
+| Correlation with Fed broad, 21-day changes | 0.992 | – | 0.918 | 0.858 |
 
-- **Fed broad** is the closest relative and the official measure. We follow its approach to weights, so a close match shows this index was built correctly, not that it is better. This index passed all five of our [tracking tests](docs/index-spec.md#does-it-track-the-fed). It lacks five of the Fed's currencies, together about 2.2% of trade. Single-day moves match less well (correlation 0.69), probably because our rates are set in the European afternoon and the Fed's at noon in New York.
-- **Sooner, on past data.** From 2019 to 2026, the Fed's last published value plus our index's change since then predicted the Fed's value for the same day with 54% less error than assuming no change, and 25% less than a DXY scaled to fit. Half the predictions were within 0.16 points; the worst missed by 1.75. A [second test](docs/index-spec.md#does-it-get-there-sooner) on data since launch will take about six months.
+- **Fed broad** is the closest relative and the official measure. We follow its approach to weights, so a close match shows this index was built correctly, not that it is better. This index passed all five of our [tracking tests](docs/index-spec.md#does-it-track-the-fed). It lacks five of the Fed's currencies, together about 2.2% of trade. Single-day moves have a correlation of 0.95 since May 2017, when our rates become averages of the New York day. Before that they match less well, because the ECB sets its rates about four hours before the Fed reads its own.
+- **Sooner, on past data.** This was tested on an earlier version, with ECB rates. From 2019 to 2026, the Fed's last published value plus our index's change since then predicted the Fed's value for the same day with 54% less error than assuming no change, and 25% less than a DXY scaled to fit. Half the predictions were within 0.16 points; the worst missed by 1.75. A [second test](docs/index-spec.md#does-it-get-there-sooner) on data since launch will take about six months and uses the new exchange rates.
 - **Fed advanced economies** leaves out emerging markets, so it misses much of US trade.
 - **DXY** is the one markets quote and trade. It is mostly a measure of the dollar against the euro and other European currencies.
 
-**The DXY figures are our recreation, not ICE's official series.** They apply its published weights to ECB rates. Sharing our rates and their timing slightly flatters its match with this index.
+**The DXY figures are our recreation, not ICE's official series.** They apply its published weights to the same rates as this index. Sharing our rates and their timing slightly flatters its match with this index.
 
 Sources: [ICE methodology](https://www.ice.com/publicdocs/data/ICE_FX_Indexes_Methodology.pdf), [Fed weights](https://www.federalreserve.gov/releases/h10/weights/), [Fed method](https://www.federalreserve.gov/econres/notes/feds-notes/revisions-to-the-federal-reserve-dollar-indexes-20190115.htm). Not affiliated with ICE.
 
@@ -64,7 +64,7 @@ The page is live at <https://craigbennett1981.github.io/DollarIndex/> and update
 Needs Python 3.9 or later and nothing else.
 
 ```sh
-python3 -m dollarindex fetch   # download new ECB, Taiwan and Norwegian rates, and the Fed's index
+python3 -m dollarindex fetch   # download new ECB, Canadian, Taiwan and Norwegian rates, and the Fed's index
 python3 -m dollarindex inputs  # yearly: download trade and holdings data, rebuild data/inputs/
 python3 -m dollarindex groups  # yearly: put each currency in a group, using the VIX
 python3 -m dollarindex build   # write the page and its data to site/
@@ -92,6 +92,7 @@ python3 -m unittest            # run the tests, offline
 | `data/fed/` | The Fed's broad index, for comparison |
 | `dollarindex/taiwan.py` | Taiwan dollar download and parsing |
 | `dollarindex/norway.py` | Vietnamese dong download and parsing, from Norway's central bank |
+| `dollarindex/canada.py` | Bank of Canada download, parsing, and joining its rates to the others |
 | `dollarindex/ecb.py` | ECB download, parsing and comparison with stored rates |
 | `dollarindex/sources.py` | Trade and holdings files, turned into the tables in `data/inputs/` |
 | `dollarindex/weights.py` | Holdings by currency, and the rules for joining and leaving |
@@ -99,9 +100,10 @@ python3 -m unittest            # run the tests, offline
 | `data/validation/` | Fed tracking results (`tracking.csv`), the test of getting there before the Fed (`sooner.csv`), and the first design's results |
 | `docs/archive/` | The first design: its spec, mockup, code and inputs |
 | `data/inputs/` | Trade and holdings by country, with the address and checksum of every file used; IMF exchange-rate regimes, entered by hand; the currency groups |
+| `data/canada/` | Bank of Canada rates as published, and a log of any later changes |
 | `data/ecb/` | ECB rates as published, and a log of any the ECB later changes |
 | `research/sooner.py` | How well the index predicts the Fed's value for the same day, before the Fed publishes it |
-| `research/new_york.py` | Whether rates averaged over the New York day follow the Fed's daily moves better than the ECB's. A study; it feeds nothing on the page |
+| `research/new_york.py` | Whether rates averaged over the New York day follow the Fed's daily moves better than the ECB's. The study behind the switch |
 | `research/group_record.py` | How the dollar has moved against each group when markets were nervous |
 | `research/flow_choices.py` | How much the capital-flow line depends on choices about the data |
 | `data/taiwan/` | Taiwan dollar daily closes, and a log of any later changes |
@@ -111,4 +113,4 @@ python3 -m unittest            # run the tests, offline
 
 ## Sources
 
-Exchange rates: Source: ECB statistics. Dollar rates and indices are our own calculations. Taiwan dollar: Central Bank of the Republic of China (Taiwan). Vietnamese dong: Norges Bank. Trade: US Census Bureau and Bureau of Economic Analysis. Holdings and bank positions: US Treasury. Equity by nationality: Bertaut, Bressler and Curcuru, Federal Reserve Board. Test weights, test rates and the broad dollar index: Board of Governors of the Federal Reserve System, the rates and index via FRED. Exchange-rate regimes: IMF. VIX: Cboe, via FRED. The first design also used BIS turnover, and data from the Kansas City Fed, BLS, BEA, IMF and Moody's via FRED.
+Exchange rates: Bank of Canada, from May 2017, converted by us to rates against the US dollar. Source: ECB statistics. Dollar rates and indices are our own calculations. Taiwan dollar: Central Bank of the Republic of China (Taiwan). Vietnamese dong: Norges Bank. Trade: US Census Bureau and Bureau of Economic Analysis. Holdings and bank positions: US Treasury. Equity by nationality: Bertaut, Bressler and Curcuru, Federal Reserve Board. Test weights, test rates and the broad dollar index: Board of Governors of the Federal Reserve System, the rates and index via FRED. Exchange-rate regimes: IMF. VIX: Cboe, via FRED. The first design also used BIS turnover, and data from the Kansas City Fed, BLS, BEA, IMF and Moody's via FRED.

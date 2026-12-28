@@ -8,7 +8,7 @@ import unittest
 import unittest.mock
 
 from dollarindex import __main__ as cli
-from dollarindex import calc, ecb
+from dollarindex import calc, canada, ecb
 
 HEAD = "Date,USD,GBP,XXX,\n"
 ONE = HEAD + "2026-01-02,1.25,0.8,N/A,\n2026-01-01,1.2,0.81,N/A,\n"
@@ -20,6 +20,8 @@ USD;NOK;0;2026-01-01;10.0
 USD;NOK;0;2026-01-02;10.1
 VND;NOK;2;2026-01-02;0.0385
 """
+
+CANADA = '"OBSERVATIONS"\n' + ",".join(["date", *canada.COLUMNS]) + "\n2026-01-02," + ",".join(["1.5"] * len(canada.COLUMNS)) + "\n"
 
 FED = "observation_date,DTWEXBGS\n2025-12-31,120\n2026-01-01,.\n2026-01-02,121\n"
 
@@ -40,7 +42,7 @@ class Fetch(unittest.TestCase):
     def fetch(self, text, today="2026-01-06"):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-            cli.fetch(lambda: text, today, lambda: TAIWAN, lambda: self.fed, lambda: NORWAY)
+            cli.fetch(lambda: text, today, lambda: TAIWAN, lambda: self.fed, lambda: NORWAY, lambda: CANADA)
         return out.getvalue()
 
     def stored(self):

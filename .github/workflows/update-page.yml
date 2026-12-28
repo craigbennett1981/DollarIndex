@@ -7,8 +7,9 @@
 name: Update page
 on:
   schedule:
-    - cron: "37 16,18,21 * * 1-5"
-      timezone: "Europe/Berlin"
+    # The Bank of Canada publishes by 16:30 in New York, or by 17:00 if it is delayed.
+    - cron: "47 16,17,19 * * 1-5"
+      timezone: "America/New_York"
   workflow_dispatch:
   push:  # a change to this file starts a trial, never a live run
     paths: [.github/workflows/update-page.yml]
@@ -44,7 +45,7 @@ jobs:
       - name: Trial only - every source must have answered
         if: env.LIVE != 'true'
         run: |
-          for source in "ECB rates to" "Taiwan rates to" "Norwegian rates to" "Fed index to"; do
+          for source in "ECB rates to" "Canadian rates to" "Taiwan rates to" "Norwegian rates to" "Fed index to"; do
             grep "^$source" "$RUNNER_TEMP/fetch.log" || { echo "::error::no answer: $source"; failed=1; }
           done
           exit ${failed:-0}
