@@ -167,8 +167,9 @@ class Built(unittest.TestCase):
         html = page.build(self.files)
         body = html[html.index("<header"):html.index('type="application/json"')]
         parts = re.findall(r"<(?:header|section)\b.*?</(?:header|section)>", body, re.S)
-        self.assertEqual(len(parts), 12)
-        for part in parts:
+        folded = re.findall(r'<details class="fold".*?</details>', body, re.S)
+        self.assertEqual((len(parts), len(folded)), (9, 5))
+        for part in parts + folded:
             self.assertRegex(part, "Source")
         self.assertEqual(body.count('href="#sources"'), 12)
 
@@ -200,6 +201,20 @@ class Built(unittest.TestCase):
         html = page.build(self.files)
         self.assertEqual(re.findall(r'href="([^"#:]+)"', html), [])  # full addresses, so a saved copy works too
         self.assertEqual(set(re.findall(f'href="{page.SHOWN_AT}([^"]+)"', html)), set(self.files))
+
+    def test_addresses_of_sections_keep_working(self):
+        html = page.build(self.files)
+        still = html[:html.index("<script")]
+        for name in ("economies", "versus", "dxy", "sooner", "value", "tests", "sources"):  # shared before the page was tidied
+            self.assertEqual(still.count(f'id="{name}"'), 1, name)
+        for name in set(re.findall(r'href="#([^"]+)"', html)):
+            self.assertEqual(still.count(f'id="{name}"'), 1, name)
+
+    def test_folded_parts_give_a_short_answer(self):
+        body = page.build(self.files).split("<script")[0]
+        for part in re.findall(r'<details class="fold".*?</details>', body, re.S):
+            self.assertRegex(part, r"<summary><span><h3>[^<]+</h3><span class=\"short\">[^<]+</span></span></summary>")
+        self.assertIn("It has not been shown to be better than the Fed's.</span></span></summary>", body)
 
     def test_no_link_starts_a_download(self):
         for address in re.findall(r'href="(http[^"]+)"', page.build(self.files)):

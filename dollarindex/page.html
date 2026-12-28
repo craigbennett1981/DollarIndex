@@ -43,7 +43,7 @@ h2{font-size:clamp(21px,2.3vw,28px);line-height:1.15;margin:0 0 6px;letter-spaci
 .bar .in{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .seg{display:flex}.seg button{font:inherit;min-height:44px;min-width:50px;padding:0 13px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;margin-left:-1px}
 .seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-section,#beta{scroll-margin-top:76px}
+section,.fold,#beta{scroll-margin-top:76px}
 :focus-visible{outline:3px solid #f0b400!important;outline-offset:2px}
 .plot{position:relative}svg{display:block;width:100%;overflow:visible}svg text{fill:var(--soft);font-size:13px}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:0 0 10px;color:var(--soft)}.key span{display:flex;align-items:center;gap:7px}.key i{width:22px;height:0;border-top:3px solid var(--ours)}.key .f{border-top:2px dotted var(--soft)}
@@ -61,6 +61,8 @@ section,#beta{scroll-margin-top:76px}
 .kind.sum{margin:0;padding:12px 0 0}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:right;font-weight:600;color:var(--soft);vertical-align:bottom}th:first-child,td:first-child,.l{text-align:left!important}th,td{padding:7px 8px;border-bottom:1px solid var(--line)}.all td{font-weight:650}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}summary::before{content:"+";width:1.2em}details[open]>summary::before{content:"\2212"}
+.fold{border-top:1px solid var(--line)}.fold:last-child{border-bottom:1px solid var(--line)}.fold>summary{padding:12px 0;font-weight:400}.fold>summary::before{font-size:22px;width:1.3em;flex:none}h3{font-size:clamp(18px,1.7vw,20px);line-height:1.25;margin:0}.short{color:var(--soft)}.fold[open] .short{display:none}.fold>summary~*{margin-bottom:26px}.fold .two p:first-child{margin-top:0}#data-and-method .fold{margin-top:22px}
+.more{font:inherit;font-weight:600;min-height:44px;margin:14px 0 4px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);cursor:pointer}
 a{color:var(--ours)}.links{display:flex;flex-wrap:wrap;gap:0 24px}.links a{min-height:44px;display:flex;align-items:center}
 @media(max-width:760px){h1{text-wrap:balance}.two{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:8.4em minmax(0,1fr) 3.7em;font-size:14px}.seg button{min-width:44px;padding:0 9px;font-size:15px}
 .kind{grid-template-columns:minmax(0,1fr) 5.4em;gap:6px 14px}.kind .track{grid-column:1/-1;grid-row:2;margin:10px 0 6px}.kind .none{display:none}.kind .p{grid-column:1/-1;text-align:left!important;color:var(--soft);font-size:14px}.kind .p::before{content:"Added to the index: "}.kind.hd{display:none}.kind.sum .p::before{content:""}.kind.sum .p,.kind.sum div:empty{display:none}
@@ -108,37 +110,47 @@ th,td{padding:7px 5px;font-size:13px}.stats{gap:14px 26px}.stats .level{flex-bas
 <div><h2>Does the choice of index matter?</h2><p class="sub" id="cd"></p><div id="cmp"></div><p class="src">Source: our calculation from the same rates; US Census Bureau and BEA (trade); US Treasury and Federal Reserve Board (capital flows); Federal Reserve Board, via FRED (Fed's index). <a href="#sources">Details</a></p></div>
 <div><h2>Reading the three</h2><p><b>{{name}}</b> weights currencies by US trade, as the Fed does, using exchange rates averaged over the New York day.</p><p><b>Fed's broad index</b> is the official measure. It is published later, so all three are compared up to its latest date.</p><p><b>By capital flows</b> uses our currencies, weighted by who the US invests with instead of who it trades with.</p></div>
 </div></section>
-<section class="band alt" id="dxy"><div class="in two">
-<div><h2>Why doesn't this match the DXY?</h2><p class="sub">The DXY is the dollar index most often quoted in the news. It is run by ICE, and it measures something narrower.</p>
+<section class="band alt" id="weights" data-js hidden><div class="in">
+<h2>What is in it</h2><p class="sub" id="ws"></p>
+<div class="scroll"><table id="wt"></table></div>
+<button class="more" id="wb" type="button" aria-controls="wt"></button>
+<details><summary>How these are counted, and what is left out</summary><p class="note" id="wn"></p></details>
+<p class="src">Source: US Census Bureau (goods) and BEA (services) for trade; US Treasury and Federal Reserve Board for capital flows; IMF and the VIX for groups. Shares are our calculation. <a href="#sources">Details</a></p>
+</div></section>
+<section class="band" id="more"><div class="in">
+<h2>Questions about the index</h2><p class="sub">Open one to read more.</p>
+<details class="fold" id="tests"><summary><span><h3>Can you trust it?</h3><span class="short">{{claim}} It has not been shown to be better than the Fed's.</span></span></summary>
+<div class="two">
+<div><p><b>{{claim}}</b> {{tests}} Source: our <a href="{{repo}}/blob/main/docs/index-spec.md#does-it-track-the-fed">test results</a>, using the Fed's index via FRED.</p><p><b>It has not been shown to be better than the Fed's.</b> Daily changes can still differ a little: our rates are averages of the New York day, and the Fed's are read at noon.</p></div>
+<div><p><b>Our exchange rates changed in December 2026.</b> From May 2017 on, most now come from the Bank of Canada. Earlier values use the ECB's, which are set hours before the Fed's, so daily moves before then match the Fed's less well.</p><p><b>The history is a reconstruction,</b> made in 2026 from today's revised trade figures.</p><p>The index is relative: if every currency loses value together, it stays flat. It is for information only, not a forecast or investment advice, and not affiliated with any source. It measures the currency, and has no connection to any stablecoin or other crypto token.</p></div>
+</div></details>
+<details class="fold" id="dxy"><summary><span><h3>Why doesn't this match the DXY?</h3><span class="short">The DXY holds six currencies, and leaves out China and Mexico.</span></span></summary>
+<div class="two">
+<div><p class="sub">The DXY is the dollar index most often quoted in the news. It is run by ICE, and it measures something narrower.</p>
 <p><b>It holds six currencies, all from advanced economies.</b> The euro alone is more than half of it. China and Mexico, two of the largest US trading partners, are not in it.</p>
 <p><b>That matters when the dollar moves unevenly.</b> {{dxy_example}} The DXY leaves out emerging economies, so a gap between those figures is one reason the two indexes can differ.</p>
 <p><b>Neither is wrong.</b> The DXY is the one markets trade, and it updates through the trading day. Ours follows US trade more closely. We don't show the DXY's values, because ICE does not allow them to be republished without its permission. You can <a href="{{dxy_chart}}">see a DXY chart on TradingView</a>.</p></div>
 <div><div class="scroll"><table><tr><th></th><th>{{name}}</th><th>DXY</th></tr>{{dxy_rows}}</table></div>
 <p class="src">Source: <a href="{{dxy_rules}}">ICE's published rules</a> for the DXY; our weights are from US Census Bureau and BEA trade, and our changes from the same rates as above. We are not connected to ICE. <a href="#sources">Details</a></p></div>
-</div></section>
-<section class="band" id="sooner"><div class="in two">
-<div><h2>Do we get there before the Fed?</h2><p class="sub">The Fed publishes its daily values once a week. We publish every working day. So we tested how well our index estimates the Fed's figure for the same day, before the Fed has published it.</p>{{sooner_bars}}<p class="note">Typical error in percentage points. Shorter is better.</p><p class="src">Source: our <a href="{{repo}}/blob/main/docs/index-spec.md#does-it-get-there-sooner">test</a> and its <a href="{{shown_at}}data/sooner.csv">figures</a>, using the Fed's index and release dates (Federal Reserve Board) and our index. <a href="#sources">Details</a></p></div>
-<div><h2>What we found</h2><p><b>On past data, a good early estimate.</b> {{sooner}}</p><p><b>It is not the Fed's number.</b> {{sooner_misses}}</p><p><b>The real check is still running.</b> We had seen this past data before we set the test, so we are repeating it on the first 26 weekly Fed releases since launch. The last is due on 28 June 2027.</p><p><b>The index has changed since.</b> These figures are for the version before Vietnam was added, using ECB rates. The check since launch uses the new exchange rates.</p><p>The test does not show that our index is better than the Fed's, and it does not predict where the dollar will go next.</p></div>
-</div></section>
-<section class="band alt" data-js hidden><div class="in">
-<h2>What is in it</h2><p class="sub" id="ws"></p>
-<div class="scroll"><table id="wt"></table></div>
-<p class="note" id="wn"></p>
-<p class="src">Source: US Census Bureau (goods) and BEA (services) for trade; US Treasury and Federal Reserve Board for capital flows; IMF and the VIX for groups. Shares are our calculation. <a href="#sources">Details</a></p>
-</div></section>
-<section class="band" id="value"><div class="in two">
-<div><h2>What if trade were counted where value is made?</h2><p class="sub">A phone shipped from Vietnam may hold Korean chips and American software, yet all of it counts as trade with Vietnam. We tested counting each part where it was made instead.</p><p><b>The weights change. The index hardly does.</b> Mexico, Canada and Vietnam count for less, and China for more. But the dollar’s rise since January 2011 would be 40.3% instead of 39.1%, and its rise over the year to 24 December 2026 would be 5.2% instead of 5.4%.</p><p>Neither way of counting is more correct. We use ordinary trade because its figures are newer, and because the Fed does.</p></div>
+</div></details>
+<details class="fold" id="sooner"><summary><span><h3>Do we get there before the Fed?</h3><span class="short">On past data, our early estimate was a good one. The real check is still running.</span></span></summary>
+<div class="two">
+<div><p class="sub">The Fed publishes its daily values once a week. We publish every working day. So we tested how well our index estimates the Fed's figure for the same day, before the Fed has published it.</p>{{sooner_bars}}<p class="note">Typical error in percentage points. Shorter is better.</p><p class="src">Source: our <a href="{{repo}}/blob/main/docs/index-spec.md#does-it-get-there-sooner">test</a> and its <a href="{{shown_at}}data/sooner.csv">figures</a>, using the Fed's index and release dates (Federal Reserve Board) and our index. <a href="#sources">Details</a></p></div>
+<div><p><b>On past data, a good early estimate.</b> {{sooner}}</p><p><b>It is not the Fed's number.</b> {{sooner_misses}}</p><p><b>The real check is still running.</b> We had seen this past data before we set the test, so we are repeating it on the first 26 weekly Fed releases since launch. The last is due on 28 June 2027.</p><p><b>The index has changed since.</b> These figures are for the version before Vietnam was added, using ECB rates. The check since launch uses the new exchange rates.</p><p>The test does not show that our index is better than the Fed's, and it does not predict where the dollar will go next.</p></div>
+</div></details>
+<details class="fold" id="value"><summary><span><h3>What if trade were counted where value is made?</h3><span class="short">The weights would change. The index hardly would.</span></span></summary>
+<div class="two">
+<div><p class="sub">A phone shipped from Vietnam may hold Korean chips and American software, yet all of it counts as trade with Vietnam. We tested counting each part where it was made instead.</p><p><b>The weights change. The index hardly does.</b> Mexico, Canada and Vietnam count for less, and China for more. But the dollar’s rise since January 2011 would be 40.3% instead of 39.1%, and its rise over the year to 24 December 2026 would be 5.2% instead of 5.4%.</p><p>Neither way of counting is more correct. We use ordinary trade because its figures are newer, and because the Fed does.</p></div>
 <div><div class="scroll"><table><tr><th>Share of the index</th><th>Our index</th><th>Where value is made</th></tr><tr><td>Mexican peso</td><td>14.7%</td><td>12.2%</td></tr><tr><td>Canadian dollar</td><td>11.8%</td><td>10.9%</td></tr><tr><td>Chinese yuan</td><td>7.8%</td><td>9.4%</td></tr><tr><td>Vietnamese dong</td><td>3.4%</td><td>2.4%</td></tr></table></div>
 <p class="src">A one-off study, to 24 December 2026, using the September 2026 weights. It is not updated. Source: our calculation from OECD estimates for 2024 and US Census Bureau and BEA trade for 2025. <a href="{{repo}}/blob/main/docs/index-spec.md#what-if-trade-were-counted-where-value-is-made">How we did it</a>. <a href="#sources">Details</a></p></div>
+</div></details>
 </div></section>
-<section class="band alt" id="tests"><div class="in two">
-<div><h2>Can you trust it?</h2><p><b>{{claim}}</b> {{tests}} Source: our <a href="{{repo}}/blob/main/docs/index-spec.md#does-it-track-the-fed">test results</a>, using the Fed's index via FRED.</p><p><b>It has not been shown to be better than the Fed's.</b> Daily changes can still differ a little: our rates are averages of the New York day, and the Fed's are read at noon.</p><p><b>Our exchange rates changed in December 2026.</b> From May 2017 on, most now come from the Bank of Canada. Earlier values use the ECB's, which are set hours before the Fed's, so daily moves before then match the Fed's less well.</p><p><b>The history is a reconstruction,</b> made in 2026 from today's revised trade figures.</p><p>The index is relative: if every currency loses value together, it stays flat. It is for information only, not a forecast or investment advice, and not affiliated with any source. It measures the currency, and has no connection to any stablecoin or other crypto token.</p></div>
-<div><h2>Data and method</h2><div class="links"><a href="{{repo}}/blob/main/docs/index-spec.md">Method, version {{version}}</a><a href="{{repo}}/blob/main/docs/index-spec.md#does-it-track-the-fed">Test results</a><a href="{{repo}}">Code</a></div><p class="note">The data behind this page, shown on GitHub:</p><div class="links"><a href="{{shown_at}}data/series.csv">Daily values</a><a href="{{shown_at}}data/contributions.json">Contributions</a><a href="{{shown_at}}data/weights.csv">Weights</a><a href="{{shown_at}}data/tracking.csv">Test figures</a><a href="{{shown_at}}data/revisions.csv">{{revisions}}</a><a href="{{shown_at}}data/summary.json">Summary</a></div><p class="note">{{source}} The Bank of Canada's rates are indicative only. The ECB publishes its rates for information only and discourages using them for transactions. <a href="#sources">See the source of every figure.</a></p></div>
-</div></section>
-<section class="band" id="sources"><div class="in">
-<h2>Sources</h2><p class="sub">Where the figures come from. Index values, changes, weights, contributions and shares are our own calculations from these.</p>
+<section class="band alt" id="data-and-method"><div class="in">
+<h2>Data and method</h2><div class="links"><a href="{{repo}}/blob/main/docs/index-spec.md">Method, version {{version}}</a><a href="{{repo}}/blob/main/docs/index-spec.md#does-it-track-the-fed">Test results</a><a href="{{repo}}">Code</a></div><p class="note">The data behind this page, shown on GitHub:</p><div class="links"><a href="{{shown_at}}data/series.csv">Daily values</a><a href="{{shown_at}}data/contributions.json">Contributions</a><a href="{{shown_at}}data/weights.csv">Weights</a><a href="{{shown_at}}data/tracking.csv">Test figures</a><a href="{{shown_at}}data/revisions.csv">{{revisions}}</a><a href="{{shown_at}}data/summary.json">Summary</a></div><p class="note">{{source}} The Bank of Canada's rates are indicative only. The ECB publishes its rates for information only and discourages using them for transactions. <a href="#sources">See the source of every figure.</a></p>
+<details class="fold" id="sources"><summary><span><h3>Sources</h3><span class="short">Where every figure on this page comes from.</span></span></summary>
+<p class="sub">Where the figures come from. Index values, changes, weights, contributions and shares are our own calculations from these.</p>
 <div class="scroll"><table><tr><th>Used for</th><th>Source</th><th>Covers</th></tr>{{sources}}</table></div>
-<p class="note">{{files}}. The statement that the safe-haven pattern has been weaker since 2019 is our own calculation from the exchange rates and the VIX, set out in the <a href="{{repo}}/blob/main/docs/index-spec.md#currency-groups">method</a>. No source is affiliated with this page or has checked it.</p>
+<p class="note">{{files}}. The statement that the safe-haven pattern has been weaker since 2019 is our own calculation from the exchange rates and the VIX, set out in the <a href="{{repo}}/blob/main/docs/index-spec.md#currency-groups">method</a>. No source is affiliated with this page or has checked it.</p></details>
 </div></section>
 </main>
 <script type="application/json" id="data">{{data}}</script>
@@ -184,7 +196,10 @@ const mv=X.moved.map(m=>`${m.name} (from ${m.from} to ${m.to})`).join(" and ");
 $("kn").textContent=`Groups are set by a fixed rule each September. They describe how currencies have behaved, and do not say why the dollar moved. The safe-haven pattern has been weaker since 2019.`+(mv?` Changed at the September ${X.review} review: ${mv}.`:"")+(P.regrouped?" Figures for this period use each group as it was at the time, so they include currencies that have since moved.":"");
 const C=P.compare;$("versus").hidden=!C;if(C){$("cd").textContent=`Percent change, ${C.from} to ${C.to}. The Fed's latest figure is for ${C.to}.`;const R=[["{{name}}",C.ours,"var(--ours)"],["Fed's broad index",C.fed,"var(--soft)"],["By capital flows",C.flows,"var(--soft)"]];s=scale(R.map(r=>r[1]));$("cmp").innerHTML=R.map(r=>`<div class="row"><span>${r[0]}</span>${track(r[1],s,r[2])}<output>${sg(r[1])}%</output></div>`).join("")}}
 const usd=v=>v.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1});
-$("wt").innerHTML=`<tr><th>Currency</th><th>US trade, ${X.review-1}, $bn</th><th>Trade weight, %</th><th>Capital-flow weight, %</th><th class="l">Group</th></tr>`+X.weights.map(w=>`<tr><td>${w[0]}</td><td>${usd(w[4])}</td><td>${w[1].toFixed(1)}</td><td>${w[2].toFixed(1)}</td><td class="l">${cap(w[3].replace(" or unclassified",""))}</td></tr>`).join("")+`<tr class="all"><td>Total</td><td>${usd(X.trade)}</td><td>100</td><td>100</td><td></td></tr>`;
+let every=false;const TOP=5,weights=()=>{const W=X.weights,cells=(n,t,a,b,g="",c="")=>`<tr${c}><td>${n}</td><td>${usd(t)}</td><td>${a}</td><td>${b}</td><td class="l">${g}</td></tr>`,top=W.slice(0,TOP),left=(whole,i)=>whole-top.reduce((s,w)=>s+w[i],0);
+$("wt").innerHTML=`<tr><th>Currency</th><th>US trade, ${X.review-1}, $bn</th><th>Trade weight, %</th><th>Capital-flow weight, %</th><th class="l">Group</th></tr>`+(every?W:top).map(w=>cells(w[0],w[4],w[1].toFixed(1),w[2].toFixed(1),cap(w[3].replace(" or unclassified","")))).join("")+(every?"":cells(`${W.length-TOP} others`,left(X.trade,4),left(100,1).toFixed(1),left(100,2).toFixed(1)))+cells("Total",X.trade,100,100,"",' class="all"');
+$("wb").textContent=every?`Show only the largest ${TOP}`:`Show all ${W.length} currencies`;$("wb").setAttribute("aria-expanded",every)};
+weights();$("wb").onclick=()=>{every=!every;weights()};
 $("ws").textContent=`US trade in ${X.review-1} with the places that use each currency, in billions of dollars, and what share of the basket that makes it. The headline uses the trade weights.`;
 $("wn").textContent=`Trade is imports plus exports of goods and services, without oil, gold and military goods. The euro's figure covers every country that uses it. Imports are counted by country of origin, usually where the product took its final form, so Chinese parts in a car built in Mexico count towards Mexico. Trade weights are from ${X.review-1}, and capital-flow weights from the end of ${X.flows.holdings_year}. The currencies of ${X.missing.countries.slice(0,-1).join(", ")} and ${X.missing.countries.at(-1)} are left out for lack of a suitable daily rate. They were ${X.missing.share}% of trade in ${X.missing.year}. The euro's capital-flow weight is uncertain: it falls to ${X.flows.euro_weight_without_custody_centres.toFixed(1)}% without Belgium, Luxembourg and Ireland, which hold many outsiders' investments.`;
 $("per").addEventListener("click",e=>{const k=e.target.dataset.k;if(k){p=k;history.replaceState(null,"","#period="+k);draw();$("per").querySelector(`[data-k="${k}"]`).focus()}});
@@ -199,7 +214,10 @@ if(e.id=="beta")for(const a of document.querySelectorAll('a[href="#beta"]'))a.ad
 // Show the charts only once they are drawn, so a failure leaves the plain message in place.
 const parts=[...document.querySelectorAll("[data-js]")],show=on=>{for(const e of parts)e.hidden=!on;$("plain").hidden=on};
 $("fk").hidden=!X.fed_to;
-show(true);try{draw()}catch(e){show(false);throw e}
+// A link to a folded part, from this page or shared by someone, opens it.
+const reveal=()=>{const e=/^#[\w-]+$/.test(location.hash)&&$(location.hash.slice(1));if(e&&e.matches(".fold")){e.open=true;e.scrollIntoView()}};
+addEventListener("hashchange",reveal);document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash==location.hash)setTimeout(reveal)});
+show(true);try{draw()}catch(e){show(false);throw e}finally{reveal()}
 let ww=innerWidth;new ResizeObserver(()=>{if(innerWidth!=ww){ww=innerWidth;chart()}}).observe(document.body);
 }</script>
 </body>
