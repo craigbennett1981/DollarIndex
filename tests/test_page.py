@@ -156,6 +156,12 @@ class Built(unittest.TestCase):
     def test_normal_day_has_no_notices(self):
         self.assertEqual(page.build(self.files).count('<p class="warn"'), 2)  # beta, and the hidden late one
 
+    def test_dismissing_the_beta_notice_leaves_a_way_back(self):
+        html = page.build(self.files)
+        self.assertIn("Dismiss this notice", html)
+        self.assertNotIn("Dismiss this notice", html[:html.index("<script")])  # no button that needs a script to work
+        self.assertIn('class="beta" href="#beta"', html)
+
     def test_weights_overdue(self):
         self.assertIn("trade weights are not ready yet", page.build(self.altered(weights_overdue=True)))
 

@@ -436,7 +436,7 @@ These use 300 simulated runs for each monthly or quarterly test, and 80 for each
 
 ### Where and how
 
-The page is a static site on GitHub Pages, built from the public `DollarIndex` repository [23]. There is no server, database, login, cookie or analytics. The default address is `craigbennett1981.github.io/DollarIndex`, which shows the account name; a custom domain would avoid that.
+The page is a static site on GitHub Pages, built from the public `DollarIndex` repository [23]. There is no server, database, login, cookie or analytics. The visitor's browser remembers which notices were dismissed; nothing is sent anywhere. The default address is `craigbennett1981.github.io/DollarIndex`, which shows the account name; a custom domain would avoid that.
 
 Everything in the repository is public once pushed, including this spec. API keys go in GitHub Actions secrets, never in files.
 
@@ -540,7 +540,8 @@ While the page is in beta:
 
 - The title says "(beta)", and a notice sits above the headline, before any figure. It says the index is experimental, follows the Fed's method closely but is not official, should not be used for decisions, and may have past values changed. It links to the test results.
 - A "Beta" tag stays in the controls bar and links back to the notice.
-- The notice cannot be dismissed, and is in the HTML, so it shows without JavaScript.
+- The notice is in the HTML, so it shows without JavaScript.
+- A visitor can dismiss it, and any other notice at the top of the page (Craig, 2026-12-28; this replaces the rule that it could not be dismissed). The browser remembers each dismissed notice by its own words, so a new or changed one still appears. The "Beta" tag stays, and brings the beta notice back.
 - `summary.json` carries `"status": "beta"` and the same warning. Link previews and the README say beta too.
 
 ### Headline rules

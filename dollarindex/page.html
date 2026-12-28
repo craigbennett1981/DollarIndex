@@ -21,6 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next",
 .bar .beta{background:var(--ink);color:var(--bg);text-decoration:none;min-height:44px;display:flex;align-items:center;padding:0 13px;border-radius:8px;margin:0}
 .top{background:var(--band);color:#fff}.top p{color:#c9d5f5;margin:0}
 .top .warn{border:1px solid #5673b8;border-radius:10px;padding:12px 16px;margin:0 0 14px;color:#fff}.top .when{margin-top:26px}.warn a{color:#fff}
+.top .warn:has(.x){position:relative;padding-right:56px}.x{position:absolute;top:2px;right:2px;width:44px;height:44px;border:0;background:none;color:#fff;font-size:24px;line-height:1;cursor:pointer}#head:focus{outline:none}
 h1{font-size:clamp(31px,5vw,56px);line-height:1.06;margin:8px 0 12px;letter-spacing:-.02em;max-width:19ch;text-wrap:balance}
 .top #below{font-size:clamp(17px,1.7vw,20px);max-width:52ch}
 h2{font-size:clamp(21px,2.3vw,28px);line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
@@ -154,9 +155,15 @@ $("wn").textContent=`Trade is imports plus exports of goods and services, withou
 $("per").addEventListener("click",e=>{const k=e.target.dataset.k;if(k){p=k;history.replaceState(null,"","#period="+k);draw();$("per").querySelector(`[data-k="${k}"]`).focus()}});
 const el=$("chart");el.addEventListener("pointermove",e=>{hov=el.at_(e);chart()});el.addEventListener("pointerdown",e=>{hov=el.at_(e);chart()});for(const t of["pointerleave","blur"])el.addEventListener(t,()=>{hov=null;chart()});
 el.addEventListener("keydown",e=>{const n=X.periods[p].line.dates.length-1,s=Math.max(1,Math.round(n/60));if(e.key=="ArrowLeft"||e.key=="ArrowRight"){e.preventDefault();hov=(hov??n)+(e.key=="ArrowLeft"?-s:s);chart()}});
+// Notices can be dismissed. Each is remembered by its own words, so a new or changed one still shows.
+const memory=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
+$("late").hidden=(Date.now()-Date.parse(X.date+"T00:00Z"))/864e5<X.late_after+1;
+for(const e of document.querySelectorAll(".top .warn")){const k="dismissed: "+e.textContent.trim(),b=document.createElement("button");if(memory(k))e.hidden=true;
+b.className="x";b.type="button";b.textContent="\u00d7";b.setAttribute("aria-label","Dismiss this notice");b.onclick=()=>{memory(k,"1");e.hidden=true;$("head").tabIndex=-1;$("head").focus()};e.append(b);
+if(e.id=="beta")for(const a of document.querySelectorAll('a[href="#beta"]'))a.addEventListener("click",()=>{memory(k,null);e.hidden=false})}
 // Show the charts only once they are drawn, so a failure leaves the plain message in place.
 const parts=[...document.querySelectorAll("[data-js]")],show=on=>{for(const e of parts)e.hidden=!on;$("plain").hidden=on};
-$("fk").hidden=!X.fed_to;$("late").hidden=(Date.now()-Date.parse(X.date+"T00:00Z"))/864e5<X.late_after+1;
+$("fk").hidden=!X.fed_to;
 show(true);try{draw()}catch(e){show(false);throw e}
 let ww=innerWidth;new ResizeObserver(()=>{if(innerWidth!=ww){ww=innerWidth;chart()}}).observe(document.body);
 }</script>
