@@ -426,6 +426,8 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 
 **Every section that shows figures names its sources** and links to the Sources table, whose dates come from the published files. The IMF link is to one report, so `build` stops if the groups move to a newer one until the link in `dollarindex/page.py` is updated.
 
+**Links open something to read, never a download.** The data files are linked where GitHub shows them as tables or text, and trade sources by their web page, not the file. The exact files used are in `data/inputs/files.csv`.
+
 The Fed's index is published later than ours. Draw it only as far as it goes, and compare changes only up to its last date.
 
 ### Beta label

@@ -23,14 +23,13 @@ OVER = {"1W": "over the past week", "1M": "over the past month", "1Y": "over the
 LITTLE, LITTLE_WEEK = 0.5, 0.3
 BROAD, HALF = 67, 50
 REPO = "https://github.com/craigbennett1981/DollarIndex"
-SITE = "https://craigbennett1981.github.io/DollarIndex/"
+SHOWN_AT = REPO + "/blob/main/site/"  # GitHub shows the data files as tables or text, with a download button
 LINKS = {  # where each source is published: key: (name, address)
     "ecb": ("European Central Bank", "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"),
     "taiwan": ("Central Bank of the Republic of China (Taiwan)", "https://data.gov.tw/en/datasets/7232"),
     "fed": ("Federal Reserve Board, via FRED", "https://fred.stlouisfed.org/series/DTWEXBGS"),
-    "imports": ("US Census Bureau: imports", "https://www.census.gov/foreign-trade/statistics/product/enduse/imports/enduse_imports.xlsx"),
-    "exports": ("US Census Bureau: exports", "https://www.census.gov/foreign-trade/statistics/product/enduse/exports/enduse_exports.xlsx"),
-    "services": ("US Bureau of Economic Analysis, table 2.2", "https://apps.bea.gov/international/bp_web/tables/CSVNEW/IntlServ_T2.2_TotalServ.csv"),
+    "goods": ("US Census Bureau, Country and Product Trade Data", "https://www.census.gov/foreign-trade/statistics/country/index.html"),
+    "services": ("US Bureau of Economic Analysis, International Data", "https://www.bea.gov/itable/international-transactions-services-and-investment-position"),
     "held_abroad": ("US Treasury: US holdings of foreign securities", "https://home.treasury.gov/data/treasury-international-capital-tic-system/tic-forms-instructions/us-claims-on-foreigners-from-holdings-of-foreign-securities"),
     "held_here": ("foreign holdings of US securities", "https://home.treasury.gov/data/treasury-international-capital-tic-system/us-liabilities-to-foreigners-from-holdings-of-us-securities"),
     "bank_claims": ("bank claims", "https://home.treasury.gov/data/treasury-international-capital-tic-system/help-files/us-financial-firms-claims-on-foreign-residents/"),
@@ -152,7 +151,7 @@ def notices(summary, revisions, has_fed):
     recent = [r for r in revisions if datetime.date.fromisoformat(r["found"]) >= today - datetime.timedelta(days=REVISED_FOR)]
     if recent:
         out.append((f"Some past values were revised on {day(recent[-1]['found'])}: {recent[-1]['reason'].rstrip('.')}.",
-                    (SITE + "data/revisions.csv", "See what changed")))
+                    (SHOWN_AT + "data/revisions.csv", "See what changed")))
     if not has_fed:
         out.append(("The Fed's index is not available today, so the page shows ours without it.", None))
     return out
@@ -175,8 +174,8 @@ def sources(summary, fed_to):
         ("Taiwan dollar rate", link("taiwan"), f"Daily, to {to}, or the last one before it"),
         ("Fed's broad index, and our test results against it", link("fed"),
          f"Daily, to {fed_to}" if fed_to else "Not available today"),
-        ("Trade in goods, without oil, gold and military goods", f"{link('imports')}; {link('exports')} (Excel files)", str(trade)),
-        ("Trade in services", link("services") + " (CSV file)", str(trade)),
+        ("Trade in goods, without oil, gold and military goods", link("goods") + " (End-Use, full imports and exports datasets)", str(trade)),
+        ("Trade in services", link("services") + " (International Services, table 2.2)", str(trade)),
         ("Capital-flow weights: securities and bank positions",
          "; ".join(link(k) for k in ("held_abroad", "held_here", "bank_claims", "bank_debts")), f"End of {flows}"),
         ("Capital-flow weights: shares by company nationality", link("equity") + " (the authors' estimates)", f"End of {flows}"),
@@ -245,8 +244,8 @@ def build(files):
             "day": day(summary["data_date"]), "source": escape(summary["source"]), "version": escape(summary["version"]),
             "sources": "".join(f"<tr><td>{escape(what)}</td><td>{where}</td><td>{escape(covers)}</td></tr>"
                                for what, where, covers in sources(summary, content["fed_to"])),
-            "files": link("files"), "claim": escape(told[0]), "tests": escape(told[1]), "repo": REPO, "site": SITE,
-            "revisions": "CSV" if revisions else "CSV, none so far",
+            "files": link("files"), "claim": escape(told[0]), "tests": escape(told[1]), "repo": REPO, "shown_at": SHOWN_AT,
+            "revisions": "Revisions" if revisions else "Revisions (none so far)",
             "stats": "".join(f'<div class="{c}"><dt>{t}</dt><dd>{v}</dd></div>' for c, v, t in boxes),
             "notices": "".join(f'<p class="warn">{escape(text)}' + (f' <a href="{link[0]}">{link[1]}</a>' if link else "") + "</p>"
                                for text, link in said),

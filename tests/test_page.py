@@ -141,12 +141,17 @@ class Built(unittest.TestCase):
     def test_local_links_are_published(self):
         html = page.build(self.files)
         self.assertEqual(re.findall(r'href="([^"#:]+)"', html), [])  # full addresses, so a saved copy works too
-        self.assertEqual(set(re.findall(f'href="{page.SITE}([^"]+)"', html)), set(self.files))
+        self.assertEqual(set(re.findall(f'href="{page.SHOWN_AT}([^"]+)"', html)), set(self.files))
+
+    def test_no_link_starts_a_download(self):
+        for address in re.findall(r'href="(http[^"]+)"', page.build(self.files)):
+            if not address.startswith("https://github.com/"):
+                self.assertNotRegex(address, r"\.(csv|json|xlsx?|zip|txt)$")
 
     def test_an_empty_revisions_file_is_labelled(self):
-        self.assertIn("Revisions (CSV, none so far)", page.build(self.files))
+        self.assertIn(">Revisions (none so far)<", page.build(self.files))
         log = cli.to_csv(cli.REVISIONS, [["2020-01-02", "dollar", "2015-01-02", "2015-01-05", 2, "2015-01-02", 1, 2, "x"]])
-        self.assertIn("Revisions (CSV)", page.build({**self.files, "data/revisions.csv": log}))
+        self.assertIn(">Revisions<", page.build({**self.files, "data/revisions.csv": log}))
 
     def test_normal_day_has_no_notices(self):
         self.assertEqual(page.build(self.files).count('<p class="warn"'), 2)  # beta, and the hidden late one
