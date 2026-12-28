@@ -36,20 +36,18 @@ All four are weighted geometric averages. They differ mainly in which currencies
 
 Change in the dollar to 18 December 2026:
 
-| | Open Dollar Index | Fed broad | Fed advanced economies | DXY (recreated) |
-|---|---:|---:|---:|---:|
-| 1 month | +2.3% | +2.2% | +2.0% | +2.4% |
-| 1 year | +5.3% | +4.9% | +7.1% | +8.0% |
-| 5 years | +9.2% | +8.7% | +10.0% | +10.3% |
-| Since 31 January 2011 | +39.7% | +40.3% | +38.1% | +36.6% |
-| Correlation with Fed broad, 21-day changes | 0.992 | – | 0.918 | 0.858 |
+| | Open Dollar Index | Fed broad | Fed advanced economies |
+|---|---:|---:|---:|
+| 1 month | +2.3% | +2.2% | +2.0% |
+| 1 year | +5.3% | +4.9% | +7.1% |
+| 5 years | +9.2% | +8.7% | +10.0% |
+| Since 31 January 2011 | +39.7% | +40.3% | +38.1% |
+| Correlation with Fed broad, 21-day changes | 0.992 | – | 0.918 |
 
 - **Fed broad** is the closest relative and the official measure. We follow its approach to weights, so a close match shows this index was built correctly, not that it is better. This index passed all five of our [tracking tests](docs/index-spec.md#does-it-track-the-fed). It lacks five of the Fed's currencies, together about 2.2% of trade. Single-day moves have a correlation of 0.95 since May 2017, when our rates become averages of the New York day. Before that they match less well, because the ECB sets its rates about four hours before the Fed reads its own.
 - **Sooner, on past data.** This was tested on an earlier version, with ECB rates. From 2019 to 2026, the Fed's last published value plus our index's change since then predicted the Fed's value for the same day with 54% less error than assuming no change, and 25% less than a DXY scaled to fit. Half the predictions were within 0.16 points; the worst missed by 1.75. A [second test](docs/index-spec.md#does-it-get-there-sooner) on data since launch will take about six months and uses the new exchange rates.
 - **Fed advanced economies** leaves out emerging markets, so it misses much of US trade.
-- **DXY** is the one markets quote and trade. It is mostly a measure of the dollar against the euro and other European currencies.
-
-**The DXY figures are our recreation, not ICE's official series.** They apply its published weights to the same rates as this index. Sharing our rates and their timing slightly flatters its match with this index.
+- **DXY** is the one markets quote and trade. It holds only six currencies, all from advanced economies, and the euro is more than half of it. It leaves out China and Mexico, so it can part ways with this index when the dollar moves differently against advanced and emerging economies. We don't show its values, because ICE does not allow them to be republished without its permission. TradingView has a [DXY chart](https://www.tradingview.com/symbols/TVC-DXY/).
 
 Sources: [ICE methodology](https://www.ice.com/publicdocs/data/ICE_FX_Indexes_Methodology.pdf), [Fed weights](https://www.federalreserve.gov/releases/h10/weights/), [Fed method](https://www.federalreserve.gov/econres/notes/feds-notes/revisions-to-the-federal-reserve-dollar-indexes-20190115.htm). Not affiliated with ICE.
 

@@ -27,6 +27,8 @@ BROAD, HALF = 67, 50
 REPO = "https://github.com/craigbennett1981/DollarIndex"
 ADDRESS = "https://opendollarindex.com/"  # the page itself
 PICTURE = "share.png"  # shown with shared links; 1200 by 630, drawn from docs/share-picture.html
+DXY_CHART = "https://www.tradingview.com/symbols/TVC-DXY/"
+DXY = {"EUR": 57.6, "JPY": 13.6, "GBP": 11.9, "CAD": 9.1, "SEK": 4.2, "CHF": 3.6}  # ICE's fixed weights, in %
 SHOWN_AT = REPO + "/blob/main/site/"  # GitHub shows the data files as tables or text, with a download button
 LINKS = {  # where each source is published: key: (name, address)
     "bank": ("Bank of Canada", "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"),
@@ -48,6 +50,7 @@ LINKS = {  # where each source is published: key: (name, address)
     "imf": ("IMF, Annual Report on Exchange Arrangements and Exchange Restrictions", "https://www.imf.org/en/publications/annual-report-on-exchange-arrangements-and-exchange-restrictions/issues/2024/12/19/annual-report-on-exchange-arrangements-and-exchange-restrictions-2023-541890"),
     "vix": ("Cboe VIX, via FRED", "https://fred.stlouisfed.org/series/VIXCLS"),
     "oecd": ("OECD (2026), Trade in Value Added (TiVA) 2026 edition: Principal Indicators, levels", "https://www.oecd.org/en/tiva.html"),
+    "ice": ("ICE, FX Indexes Methodology", "https://www.ice.com/publicdocs/data/ICE_FX_Indexes_Methodology.pdf"),
     "files": ("Every trade and holdings file used, with its address and checksum", REPO + "/blob/main/data/inputs/files.csv"),
 }
 IMF_LINKED = 2023  # the report the IMF link above goes to
@@ -219,6 +222,25 @@ def sooner(text):
     return first, misses, drawn
 
 
+def beside_dxy(summary, weights, year):
+    """Why ours differs from the DXY, without any DXY values: (example from our own figures, table rows as HTML).
+
+    `weights` is {currency: % of the index}, as now in force, from trade in `year`.
+    """
+    def moved(change):
+        size = f"{abs(change):.1f}"
+        return ("rose " if change > 0 else "fell ") + size + "%" if float(size) else "hardly moved"
+    whole = summary["series"]["dollar"]["periods"]["1Y"]["change"]
+    advanced, emerging = (summary["economies"][p]["periods"]["1Y"]["change"] for p in PARTS)
+    example = (f"Over the year to {day(summary['data_date'])}, the dollar {moved(advanced)} against advanced economies and "
+               f"{moved(emerging)} against emerging ones. Our index covers both, and {moved(whole)}.")
+    table = [("Currencies", len(weights), len(DXY)), ("Euro's weight", f"{weights['EUR']:.1f}%", f"{DXY['EUR']:.1f}%"),
+             ("China and Mexico together", f"{weights['CNY'] + weights['MXN']:.1f}%", "Left out"),
+             ("Weights based on", f"US trade in {year}", "Main US trading partners in 1973"),
+             ("Weights change", "Every September", "Fixed"), ("Updated", "Every working day", "Through the trading day")]
+    return example, "".join(f"<tr><td>{escape(a)}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in table)
+
+
 def notices(summary, has_fed):
     """Anything unusual about today's figures. Revisions are not mentioned here, only under "Data and method"."""
     out = []
@@ -265,6 +287,7 @@ def sources(summary, fed_to):
         ("Currency groups: links with nervous markets", link("vix"), f"Ten years to July {review}"),
         ("What if trade were counted where value is made: share of trade that is value added in each country",
          link("oecd") + " (accessed on 28 December 2026)", "2009 to 2024"),
+        ("What the DXY holds and how it is weighted. No DXY values are used on this page", link("ice"), "Version 3.1, April 2021"),
     ]
 
 
@@ -342,6 +365,10 @@ def build(files):
     shown, told = content["periods"][DEFAULT], tested(files["data/tracking.csv"])
     revisions, early = rows(files["data/revisions.csv"]), sooner(files["data/sooner.csv"])
     count = len(content["weights"])
+    held = [r for r in rows(files["data/weights.csv"]) if r["series"] == "dollar" and r["effective"] <= summary["data_date"]]
+    newest = max(r["effective"] for r in held)
+    example, compared = beside_dxy(summary, {r["currency"]: float(r["weight_percent"]) for r in held if r["effective"] == newest},
+                                   int(newest[:4]) - 1)
     about = (f"A free index of US dollar strength against {count} currencies, weighted by trade. "
              "Updated every working day, with what moved the dollar.")
     said = notices(summary, content["fed_to"])
@@ -355,6 +382,7 @@ def build(files):
             "described": json.dumps(described(summary, about), separators=(",", ":")).replace("<", "\\u003c"),
             "sources": "".join(f"<tr><td>{escape(what)}</td><td>{where}</td><td>{escape(covers)}</td></tr>"
                                for what, where, covers in sources(summary, content["fed_to"])),
+            "dxy_example": escape(example), "dxy_rows": compared, "dxy_chart": DXY_CHART, "dxy_rules": LINKS["ice"][1],
             "files": link("files"), "claim": escape(told[0]), "tests": escape(told[1]),
             "split_tests": escape(split_tested(files["data/tracking.csv"])),
             "sooner": escape(early[0]), "sooner_misses": escape(early[1]), "sooner_bars": early[2], "repo": REPO, "shown_at": SHOWN_AT,

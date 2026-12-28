@@ -167,10 +167,10 @@ class Built(unittest.TestCase):
         html = page.build(self.files)
         body = html[html.index("<header"):html.index('type="application/json"')]
         parts = re.findall(r"<(?:header|section)\b.*?</(?:header|section)>", body, re.S)
-        self.assertEqual(len(parts), 11)
+        self.assertEqual(len(parts), 12)
         for part in parts:
             self.assertRegex(part, "Source")
-        self.assertEqual(body.count('href="#sources"'), 11)
+        self.assertEqual(body.count('href="#sources"'), 12)
 
     def test_every_source_is_linked(self):
         summary = json.loads(self.files["data/summary.json"])
@@ -273,6 +273,23 @@ class Built(unittest.TestCase):
         self.assertIn("The real check is still running", html[:html.index("<script")])
         with self.assertRaisesRegex(ValueError, "sooner test failed"):
             page.sooner(text.replace("True", "False", 1))
+
+    def test_the_dxy_section_uses_only_our_own_changes(self):
+        summary = json.loads(self.files["data/summary.json"])
+        self.assertAlmostEqual(fsum(page.DXY.values()), 100)
+        weights = {"EUR": 21.84, "CNY": 7.8, "MXN": 14.72}
+        for part, change in (("advanced", 7.52), ("emerging", -0.31)):
+            summary["economies"][part]["periods"]["1Y"]["change"] = change
+        summary["series"]["dollar"]["periods"]["1Y"]["change"] = 0.04
+        summary["data_date"] = "2026-12-24"
+        example, table = page.beside_dxy(summary, weights, 2025)
+        self.assertEqual(example, "Over the year to 24 Dec 2026, the dollar rose 7.5% against advanced economies and fell 0.3% "
+                                  "against emerging ones. Our index covers both, and hardly moved.")
+        for row in ("<td>Euro&#x27;s weight</td><td>21.8%</td><td>57.6%</td>", "<td>22.5%</td><td>Left out</td>", "<td>US trade in 2025</td>"):
+            self.assertIn(row, table)
+        still = page.build(self.files).split("<script type=")[0]
+        self.assertIn("Why doesn't this match the DXY?", still)  # shown without JavaScript
+        self.assertIn(f'href="{page.DXY_CHART}"', still)
 
     def test_the_version_is_the_spec_s(self):
         self.assertIn(f"Status: draft v{VERSION},", cli.read(os.path.join(cli.ROOT, "docs", "index-spec.md")))
