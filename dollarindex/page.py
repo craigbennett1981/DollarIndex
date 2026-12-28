@@ -24,6 +24,7 @@ LITTLE, LITTLE_WEEK = 0.5, 0.3
 BROAD, HALF = 67, 50
 REPO = "https://github.com/craigbennett1981/DollarIndex"
 ADDRESS = "https://opendollarindex.com/"  # the page itself
+PICTURE = "share.png"  # shown with shared links; 1200 by 630, drawn from docs/share-picture.html
 SHOWN_AT = REPO + "/blob/main/site/"  # GitHub shows the data files as tables or text, with a download button
 LINKS = {  # where each source is published: key: (name, address)
     "bank": ("Bank of Canada", "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"),
@@ -291,7 +292,7 @@ def build(files):
             "head": escape(shown["head"]), "below": escape(shown["below"]), "date": day(summary["data_date"], True),
             "day": day(summary["data_date"]), "source": escape(summary["source"]), "version": escape(summary["version"]), "name": escape(summary["name"]),
             "title": escape(f"{summary['name']} (beta): daily trade-weighted US dollar index"), "about": escape(about),
-            "address": ADDRESS, "count": str(count),
+            "address": ADDRESS, "picture": ADDRESS + PICTURE, "count": str(count),
             "described": json.dumps(described(summary, about), separators=(",", ":")).replace("<", "\\u003c"),
             "sources": "".join(f"<tr><td>{escape(what)}</td><td>{where}</td><td>{escape(covers)}</td></tr>"
                                for what, where, covers in sources(summary, content["fed_to"])),
@@ -302,6 +303,15 @@ def build(files):
             "notices": "".join(f'<p class="warn">{escape(text)}' + (f' <a href="{link[0]}">{link[1]}</a>' if link else "") + "</p>"
                                for text, link in said),
             "data": json.dumps(content, separators=(",", ":")).replace("<", "\\u003c")})
+
+
+def for_crawlers(files):
+    """What search engines ask for besides the page: {name in site/: text}."""
+    changed = json.loads(files["data/summary.json"])["data_date"]
+    return {
+        "sitemap.xml": '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                       f"  <url><loc>{ADDRESS}</loc><lastmod>{changed}</lastmod></url>\n</urlset>\n",
+        "robots.txt": f"User-agent: *\nAllow: /\n\nSitemap: {ADDRESS}sitemap.xml\n"}
 
 
 def render(template, fields):

@@ -1,6 +1,6 @@
 # Open Dollar Index specification
 
-Status: draft v1.10, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
+Status: draft v1.11, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
 
 ## Purpose
 
@@ -712,7 +712,8 @@ The Fed's index is published later than ours. Draw it only as far as it goes, an
 - Structured data (schema.org) describes the site and its dataset: name, dates covered, date of the last figures, version and the beta warning. It says nothing the page does not.
 - The names OpenDollar and Open USD belong to stablecoins. The page and the structured data say that the index has no connection to any stablecoin or other crypto token.
 - The rules on claims apply here too: always beta, never better than the Fed's, never official.
-- There is no sitemap or `robots.txt`. The site is one page with nothing to hide from search engines, so neither would add anything.
+- **Picture:** shared links show `site/share.png`, 1200 by 630 pixels, with the name, the beta label and a line of the index over dated years. It shows no figures, because it does not change each day and apps keep old copies. It is made by hand from `docs/share-picture.html`; redraw it if the name, the beta label or the history changes.
+- **Sitemap:** `build` writes `sitemap.xml`, with the page's address and the date of the last figures, and a `robots.txt` that allows everything and points to it.
 
 ### Beta label
 

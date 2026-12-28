@@ -384,6 +384,7 @@ def build(reason=None, today=None):
         rows += [[today, *r, reason] for r in revised]
     files["data/revisions.csv"] = to_csv(REVISIONS, rows)
     files["index.html"] = page.build(files)
+    files.update(page.for_crawlers(files))
     for name, text in files.items():
         ecb.write_atomic(published(name), text)
     print(f"built {published('index.html')}; {len(revised)} series revised", file=sys.stderr)
@@ -400,6 +401,7 @@ def check():
     built = outputs()
     built["data/revisions.csv"] = read(published("data/revisions.csv"))
     built["index.html"] = page.build(built)
+    built.update(page.for_crawlers(built))
     for name, text in built.items():
         if read(published(name)) != text:
             raise ValueError(f"{name} is out of date; run build")

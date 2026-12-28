@@ -9,6 +9,7 @@ import shutil
 import tempfile
 import unittest
 from math import fsum
+from xml.etree import ElementTree
 
 from dollarindex import __main__ as cli
 from dollarindex import NAME, VERSION, ecb, page
@@ -224,6 +225,21 @@ class Built(unittest.TestCase):
         self.assertIn("beta", dataset["name"])
         self.assertIn("not official", dataset["description"])
         self.assertIn(f"against {len(page.data(self.files)['weights'])} currencies, weighted by trade</p>", html)
+
+    def test_the_picture_for_shared_links(self):
+        self.assertIn(f'og:image" content="{page.ADDRESS}{page.PICTURE}"', page.build(self.files))
+        with open(os.path.join(cli.ROOT, "site", page.PICTURE), "rb") as file:
+            head = file.read(24)
+            size = file.seek(0, os.SEEK_END)
+        self.assertEqual(head[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual((int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")), (1200, 630))
+        self.assertLess(size, 300_000)
+
+    def test_the_sitemap_follows_the_data(self):
+        found = page.for_crawlers(self.altered(data_date="2026-01-02"))
+        entry = ElementTree.fromstring(found["sitemap.xml"].encode())[0]
+        self.assertEqual([part.text for part in entry], [page.ADDRESS, "2026-01-02"])
+        self.assertIn(f"Sitemap: {page.ADDRESS}sitemap.xml", found["robots.txt"])
 
     def test_mismatched_files_are_refused(self):
         with self.assertRaisesRegex(ValueError, "different dates"):

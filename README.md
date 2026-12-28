@@ -89,6 +89,7 @@ python3 -m unittest            # run the tests, offline
 | `dollarindex/page.py` | The page's wording and figures, from the published files |
 | `dollarindex/page.html` | The page's layout |
 | `site/` | The finished page, and the files it offers for download |
+| `docs/share-picture.html` | The picture shown with shared links. `site/share.png` is a 1200 by 630 screenshot of it |
 | `data/fed/` | The Fed's broad index, for comparison |
 | `dollarindex/taiwan.py` | Taiwan dollar download and parsing |
 | `dollarindex/norway.py` | Vietnamese dong download and parsing, from Norway's central bank |
