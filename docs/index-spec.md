@@ -764,7 +764,7 @@ All are built and tested.
 | Normal | The page as above |
 | Data late | After more than five days without data, a notice giving the last data date; figures stay visible |
 | Weights overdue | A note that last year's weights are still in use, and why |
-| Values revised | For 30 days, a note giving the reason and linking to the revision record |
+| Values revised | No notice (Craig, 2026-12-28; this replaces a 30-day note). The revision record, with reasons, stays linked under "Data and method" |
 | Fed index missing | Our figures as usual; the Fed line and comparison are left out, with a note |
 | No JavaScript, or it fails | Headline, figures, test results and sources remain, with a message and download links |
 

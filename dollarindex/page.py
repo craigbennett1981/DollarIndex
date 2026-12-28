@@ -47,7 +47,6 @@ LINKS = {  # where each source is published: key: (name, address)
 }
 IMF_LINKED = 2023  # the report the IMF link above goes to
 LATE_AFTER = 5  # days without new data before the page says so
-REVISED_FOR = 30  # days a revision is mentioned at the top of the page
 SHOWN = 8  # contributions listed before the rest are combined
 
 
@@ -167,19 +166,15 @@ def sooner(text):
     return first, misses, drawn
 
 
-def notices(summary, revisions, has_fed):
-    """Anything unusual about today's figures, as [(text, link or None)]."""
-    out, today = [], datetime.date.fromisoformat(summary["data_date"])
+def notices(summary, has_fed):
+    """Anything unusual about today's figures. Revisions are not mentioned here, only under "Data and method"."""
+    out = []
     if summary["weights_overdue"]:
-        out.append(("This year's trade weights are not ready yet, so last year's are still in use.", None))
+        out.append("This year's trade weights are not ready yet, so last year's are still in use.")
     if summary["capital_flows"]["weights_overdue"]:
-        out.append(("This year's capital-flow weights are not ready yet, so last year's are still in use.", None))
-    recent = [r for r in revisions if datetime.date.fromisoformat(r["found"]) >= today - datetime.timedelta(days=REVISED_FOR)]
-    if recent:
-        out.append((f"Some past values were revised on {day(recent[-1]['found'])}: {recent[-1]['reason'].rstrip('.')}.",
-                    (SHOWN_AT + "data/revisions.csv", "See what changed")))
+        out.append("This year's capital-flow weights are not ready yet, so last year's are still in use.")
     if not has_fed:
-        out.append(("The Fed's index is not available today, so the page shows ours without it.", None))
+        out.append("The Fed's index is not available today, so the page shows ours without it.")
     return out
 
 
@@ -286,7 +281,7 @@ def build(files):
     count = len(content["weights"])
     about = (f"A free index of US dollar strength against {count} currencies, weighted by trade. "
              "Updated every working day, with what moved the dollar.")
-    said = notices(summary, revisions, content["fed_to"])
+    said = notices(summary, content["fed_to"])
     with open(os.path.join(os.path.dirname(__file__), "page.html"), encoding="utf-8") as file:
         return render(file.read(), {
             "head": escape(shown["head"]), "below": escape(shown["below"]), "date": day(summary["data_date"], True),
@@ -300,8 +295,7 @@ def build(files):
             "sooner": escape(early[0]), "sooner_misses": escape(early[1]), "sooner_bars": early[2], "repo": REPO, "shown_at": SHOWN_AT,
             "revisions": "Revisions" if revisions else "Revisions (none so far)",
             "stats": "".join(f'<div class="{c}"><dt>{t}</dt><dd>{v}</dd></div>' for c, v, t in boxes),
-            "notices": "".join(f'<p class="warn">{escape(text)}' + (f' <a href="{link[0]}">{link[1]}</a>' if link else "") + "</p>"
-                               for text, link in said),
+            "notices": "".join(f'<p class="warn">{escape(text)}</p>' for text in said),
             "data": json.dumps(content, separators=(",", ":")).replace("<", "\\u003c")})
 
 

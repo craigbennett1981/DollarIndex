@@ -166,13 +166,12 @@ class Built(unittest.TestCase):
     def test_weights_overdue(self):
         self.assertIn("trade weights are not ready yet", page.build(self.altered(weights_overdue=True)))
 
-    def test_revisions_are_mentioned_for_a_month(self):
-        end = datetime.date.fromisoformat(json.loads(self.files["data/summary.json"])["data_date"])
-        for age, want in ((0, True), (30, True), (31, False)):
-            found = (end - datetime.timedelta(days=age)).isoformat()
-            log = cli.to_csv(cli.REVISIONS, [[found, "dollar", "2015-01-02", "2015-01-05", 2, "2015-01-02", 1, 2, "A <b> reason"]])
-            html = page.build({**self.files, "data/revisions.csv": log})
-            self.assertEqual("A &lt;b&gt; reason. <a" in html, want, age)
+    def test_a_revision_brings_up_no_notice(self):
+        found = json.loads(self.files["data/summary.json"])["data_date"]
+        log = cli.to_csv(cli.REVISIONS, [[found, "dollar", "2015-01-02", "2015-01-05", 2, "2015-01-02", 1, 2, "x"]])
+        html = page.build({**self.files, "data/revisions.csv": log})
+        self.assertEqual(html.count('<p class="warn"'), 2)
+        self.assertIn('data/revisions.csv">Revisions</a>', html)  # still linked under "Data and method"
 
     def test_without_the_fed(self):
         table = page.rows(self.files["data/series.csv"])
