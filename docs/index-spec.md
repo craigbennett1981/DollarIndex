@@ -357,86 +357,9 @@ Weights and groups are never changed by the daily job. They change once a year, 
 - If the latest data is more than five days old **(proposed)**, the page shows a notice. The browser checks this, so it works even if the job has stopped. Five days allows for the Easter closure.
 - GitHub disables scheduled workflows in public repositories after 60 days without activity [24]. The job saves new data to the repository each working day, which should count, but GitHub's page does not say so. The notice above is the backstop.
 
-**The workflow.** This goes in `.github/workflows/update-page.yml`. The `fetch`, `build` and `check` commands it uses work now, and `build` writes the `site` folder it deploys. The code needs only Python's standard library, so there is nothing to install.
+**The workflow** is [`.github/workflows/update-page.yml`](../.github/workflows/update-page.yml). It needs only Python's standard library, so there is nothing to install.
 
-```yaml
-name: Update page
-on:
-  schedule:
-    - cron: "37 16,18,21 * * 1-5"
-      timezone: "Europe/Berlin"
-  workflow_dispatch:
-
-permissions: {}
-
-concurrency:
-  group: update-page
-  cancel-in-progress: false
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-      pages: read
-    outputs:
-      changed: ${{ steps.fetch.outputs.changed }}
-    steps:
-      - uses: actions/checkout@v6
-      - name: Fetch rates            # writes changed=true or changed=false
-        id: fetch
-        run: python3 -m dollarindex fetch >> "$GITHUB_OUTPUT"
-      - name: Calculate and check
-        if: steps.fetch.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
-        run: |
-          python3 -m unittest
-          python3 -m dollarindex build
-          python3 -m dollarindex check
-      - name: Save data
-        if: steps.fetch.outputs.changed == 'true'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data site
-          git commit -m "Update data"
-          git push
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: site
-
-  deploy:
-    needs: build
-    if: needs.build.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
-
-  report-failure:
-    needs: [build, deploy]
-    if: failure()
-    runs-on: ubuntu-latest
-    permissions:
-      issues: write
-    steps:
-      - name: Open an issue, unless one is already open
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TITLE: Daily update failed
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          open=$(gh issue list --state open --json title --jq "map(select(.title == \"$TITLE\")) | length")
-          [ "$open" -gt 0 ] || gh issue create --title "$TITLE" --body "See $RUN_URL"
-```
+**It saves and publishes nothing until the repository variable `LIVE` is `true`.** Until then, scheduled runs are skipped. A run started by hand, or by a change to the workflow file, is a trial: it fetches, builds and checks, fails if the ECB, Taiwan or the Fed's index did not answer, and attaches the page to the run. After launch, a run started by hand on `main` publishes even without new data. Before setting `LIVE`, turn on GitHub Pages with GitHub Actions as its source.
 
 If a deployment fails after the data is saved, the retry finds nothing new, so rerun it by hand with "Run workflow". The issue is the prompt to do so.
 
@@ -601,7 +524,7 @@ Decided on 2026-12-28:
 4. The financial comparison on the new members, with Taiwan. **Done.**
 5. Remove the Market Index, gap, blends, caps and 36-version range from the code. Keep the old results in `data/validation/`. **Done;** every published figure stayed the same.
 6. The page: a redrawn mockup, then the real page against the published file formats. **Done.**
-7. The scheduled workflow and publishing checks, then a beta launch.
+7. The scheduled workflow and publishing checks. **Added; switched off until launch.** Then a beta launch.
 
 Each step ends with its tests passing. The first design's simulations are in its [archive](#lessons-from-the-first-design), the groups' record is in `research/group_record.py`, and the checks on capital-flow weights are in `research/flow_choices.py`.
 

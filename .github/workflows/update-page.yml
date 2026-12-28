@@ -1,0 +1,125 @@
+# Updates the data and the page each working day. See "Daily update" in docs/index-spec.md.
+#
+# Nothing is saved or published until the repository variable LIVE is "true"
+# (Settings > Secrets and variables > Actions > Variables). Until then scheduled
+# runs are skipped, and any other run is a trial: it downloads, builds and checks,
+# then leaves the page as a file attached to the run.
+name: Update page
+on:
+  schedule:
+    - cron: "37 16,18,21 * * 1-5"
+      timezone: "Europe/Berlin"
+  workflow_dispatch:
+  push:  # a change to this file starts a trial, never a live run
+    paths: [.github/workflows/update-page.yml]
+
+permissions: {}
+
+concurrency:
+  group: update-page
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: vars.LIVE == 'true' || github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: read
+    env:
+      LIVE: ${{ vars.LIVE == 'true' && github.event_name != 'push' && github.ref == 'refs/heads/main' }}
+    outputs:
+      publish: ${{ steps.plan.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch rates            # writes changed=true or changed=false
+        id: fetch
+        run: |
+          status=0
+          python3 -m dollarindex fetch >> "$GITHUB_OUTPUT" 2> "$RUNNER_TEMP/fetch.log" || status=$?
+          cat "$RUNNER_TEMP/fetch.log"
+          sed -n 's/^warning: /::warning::/p' "$RUNNER_TEMP/fetch.log"
+          exit $status
+      - name: Trial only - every source must have answered
+        if: env.LIVE != 'true'
+        run: |
+          for source in "ECB rates to" "Taiwan rates to" "Fed index to"; do
+            grep "^$source" "$RUNNER_TEMP/fetch.log" || { echo "::error::no answer: $source"; failed=1; }
+          done
+          exit ${failed:-0}
+      - name: Decide what to do
+        id: plan
+        if: always()
+        env:
+          CHANGED: ${{ steps.fetch.outputs.changed }}
+        run: |
+          publish=false
+          if [ "$LIVE" = true ] && { [ "$CHANGED" = true ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; }; then
+            publish=true
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "live=$LIVE, new data=$CHANGED, publish=$publish"
+      - name: Calculate and check
+        if: steps.plan.outputs.publish == 'true' || env.LIVE != 'true'
+        run: |
+          python3 -m unittest
+          python3 -m dollarindex build
+          python3 -m dollarindex check
+      - name: Trial only - what a live run would have saved
+        if: env.LIVE != 'true'
+        run: |
+          git status --short
+          git diff --stat
+      - name: Trial only - keep the page to look at
+        if: env.LIVE != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: trial-page
+          path: site
+          retention-days: 14
+      - name: Save data
+        if: env.LIVE == 'true' && steps.fetch.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data site
+          git commit -m "Update data"
+          git push
+      - uses: actions/configure-pages@v6
+        if: steps.plan.outputs.publish == 'true'
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.plan.outputs.publish == 'true'
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  report-failure:
+    needs: [build, deploy]
+    if: failure() && vars.LIVE == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue, unless one is already open
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Daily update failed
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh issue list --state open --json title --jq "map(select(.title == \"$TITLE\")) | length")
+          [ "$open" -gt 0 ] || gh issue create --title "$TITLE" --body "See $RUN_URL"
