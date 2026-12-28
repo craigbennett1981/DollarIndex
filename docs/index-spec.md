@@ -1075,6 +1075,7 @@ Rules:
 - The names OpenDollar and Open USD belong to stablecoins. The page and the structured data say that the index has no connection to any stablecoin or other crypto token.
 - The rules on claims apply here too: always beta, never better than the Fed's, never official.
 - **Picture:** shared links show `site/share.png`, 1200 by 630 pixels, with the name, the beta label and a line of the index over dated years. It shows no figures, because it does not change each day and apps keep old copies. It is made by hand from `docs/share-picture.html`; redraw it if the name, the beta label or the history changes.
+- **Tab icon:** a white dollar sign over a rising blue area on the header's dark blue. It is a symbol, not a figure, and does not follow the index. `site/favicon.svg` is the drawing; `site/favicon.ico` (16, 32 and 48 pixels) and `site/apple-touch-icon.png` (180 pixels, square corners) are made from it by hand, so redraw all three together. The page and the terms link to them. The chart for other websites does not, so it asks for nothing extra there.
 - **Sitemap:** `build` writes `sitemap.xml`, with the page's address and the date of the last figures, the terms and the date they last changed, and a `robots.txt` that allows everything and points to it.
 
 ### Beta label

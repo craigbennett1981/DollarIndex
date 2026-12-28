@@ -110,6 +110,7 @@ python3 -m unittest            # run the tests, offline
 | `docs/data-guide.md` | For people who want to use the data: every file and column, and the terms |
 | `dollarindex/tradingview.py` | Writes the TradingView indicator, `site/data/open-dollar-index.pine`, with the current weights |
 | `docs/share-picture.html` | The picture shown with shared links. `site/share.png` is a 1200 by 630 screenshot of it |
+| `site/favicon.svg` | The icon in browser tabs. `site/favicon.ico` and `site/apple-touch-icon.png` are made from it |
 | `data/fed/` | The Fed's broad, advanced and emerging indexes, for comparison |
 | `dollarindex/taiwan.py` | Taiwan dollar download and parsing |
 | `dollarindex/norway.py` | Vietnamese dong download and parsing, from Norway's central bank |

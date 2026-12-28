@@ -202,7 +202,7 @@ class Built(unittest.TestCase):
             self.assertIn(text, still)
         self.assertLess(still.index("This index is experimental"), still.index("<h1"))
         self.assertLess(len(html.encode()), 300_000)
-        self.assertEqual(re.findall(r'<(?:script|img|iframe)[^>]*src=|<link(?! rel="canonical")[^>]*href="http|@import|url\(', html), [])
+        self.assertEqual(re.findall(r'<(?:script|img|iframe)[^>]*src=|<link(?! rel="(?:canonical|icon|apple-touch-icon)" href="' + re.escape(page.ADDRESS) + r')[^>]*href="http|@import|url\(', html), [])  # only our own icons
 
     def test_local_links_are_published(self):
         html = page.build(self.files)
@@ -388,6 +388,16 @@ class Built(unittest.TestCase):
         self.assertEqual((int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")), (1200, 630))
         self.assertLess(size, 300_000)
 
+    def test_the_icon_in_the_browser_tab(self):
+        starts = {"favicon.ico": b"\0\0\1\0\3\0", "favicon.svg": b"<svg ", "apple-touch-icon.png": b"\x89PNG"}
+        for html in (page.build(self.files), page.terms()):
+            self.assertEqual(re.findall(r'<link rel="(?:icon|apple-touch-icon)" href="([^"]+)"', html), [page.ADDRESS + name for name in starts])
+        for name, start in starts.items():
+            with open(os.path.join(cli.ROOT, "site", name), "rb") as file:
+                found = file.read()
+            self.assertTrue(found.startswith(start), name)
+            self.assertLess(len(found), 10_000)
+
     def test_the_small_chart_agrees_with_the_page(self):
         content, summary = page.data(self.files), json.loads(self.files["data/summary.json"])
         html = page.embed(self.files)
@@ -446,7 +456,7 @@ class Built(unittest.TestCase):
             self.assertIn(text, guide)
         for text in ("not financial advice", "late, incomplete or wrong", "past values can change", "MIT licence", "as far as the law allows"):
             self.assertIn(text, html)
-        self.assertEqual(re.findall(r"<script|<img|<iframe|<link(?! rel=\"(?:canonical|icon)\")|@import|url\(", html), [])
+        self.assertEqual(re.findall(r"<script|<img|<iframe|<link(?! rel=\"(?:canonical|icon|apple-touch-icon)\")|@import|url\(", html), [])
 
     def test_what_the_terms_say_about_privacy_is_true(self):
         self.assertIn("no accounts, cookies, advertising or visitor tracking", page.terms())
