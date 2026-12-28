@@ -109,10 +109,10 @@ class Built(unittest.TestCase):
         html = page.build(self.files)
         body = html[html.index("<header"):html.index('type="application/json"')]
         parts = re.findall(r"<(?:header|section)\b.*?</(?:header|section)>", body, re.S)
-        self.assertEqual(len(parts), 8)
+        self.assertEqual(len(parts), 9)
         for part in parts:
             self.assertRegex(part, "Source")
-        self.assertEqual(body.count('href="#sources"'), 8)
+        self.assertEqual(body.count('href="#sources"'), 9)
 
     def test_every_source_is_linked(self):
         summary = json.loads(self.files["data/summary.json"])
@@ -182,6 +182,18 @@ class Built(unittest.TestCase):
         head, below = page.tested(failed)
         self.assertIn("does not track", head)
         self.assertIn("missed 1 of the five tests set in advance: correlation of 5-day changes.", below)
+
+    def test_the_sooner_section_follows_its_results(self):
+        text = self.files["data/sooner.csv"]
+        found = {r["measure"]: float(r["result"]) for r in page.rows(text) if r["fed_values"] == "today"}
+        first, misses, drawn = page.sooner(text)
+        self.assertIn(f"{100 - 100 * found['rmse, ours'] / found['rmse, none']:.0f}% smaller than assuming", first)
+        self.assertIn(f"missed by {found['largest error']:.2f}, in November 2022", misses)
+        self.assertIn(f"<output>{found['rmse, ours']:.2f}</output>", drawn)
+        html = page.build(self.files)
+        self.assertIn("The real check is still running", html[:html.index("<script")])
+        with self.assertRaisesRegex(ValueError, "sooner test failed"):
+            page.sooner(text.replace("True", "False", 1))
 
     def test_the_version_is_the_spec_s(self):
         self.assertIn(f"Status: draft v{VERSION},", cli.read(os.path.join(cli.ROOT, "docs", "index-spec.md")))

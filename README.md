@@ -96,7 +96,7 @@ python3 -m unittest            # run the tests, offline
 | `dollarindex/sources.py` | Trade and holdings files, turned into the tables in `data/inputs/` |
 | `dollarindex/weights.py` | Holdings by currency, and the rules for joining and leaving |
 | `dollarindex/fred.py` | Series from FRED, and weekly averages |
-| `data/validation/` | Fed tracking results (`tracking.csv`), and the first design's results |
+| `data/validation/` | Fed tracking results (`tracking.csv`), the test of getting there before the Fed (`sooner.csv`), and the first design's results |
 | `docs/archive/` | The first design: its spec, mockup, code and inputs |
 | `data/inputs/` | Trade and holdings by country, with the address and checksum of every file used; IMF exchange-rate regimes, entered by hand; the currency groups |
 | `data/ecb/` | ECB rates as published, and a log of any the ECB later changes |

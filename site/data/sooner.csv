@@ -1,0 +1,23 @@
+fed_values,first,last,measure,result,at_least,passes,on
+today,2019-02-06,2026-12-18,"error against no change, % lower",54.3452,50,True,
+today,2019-02-06,2026-12-18,"the same, lower bound",48.6624,40,True,
+today,2019-02-06,2026-12-18,"error against scaled DXY, % lower",25.1034,20,True,
+today,2019-02-06,2026-12-18,"the same, lower bound against DXY",16.9359,10,True,
+today,2019-02-06,2026-12-18,weekdays with a smaller error than both,5.0000,5,True,
+today,2019-02-06,2026-12-18,"right direction on clear moves, %",98.5115,90,True,
+today,2019-02-06,2026-12-18,"rmse, ours",0.2938,,,
+today,2019-02-06,2026-12-18,"rmse, none",0.6436,,,
+today,2019-02-06,2026-12-18,"rmse, dxy",0.3923,,,
+today,2019-02-06,2026-12-18,median error,0.1625,,,
+today,2019-02-06,2026-12-18,largest error,1.7531,,,2022-11-16
+first printed,2019-02-06,2026-12-18,"error against no change, % lower",53.7617,50,True,
+first printed,2019-02-06,2026-12-18,"the same, lower bound",48.0413,40,True,
+first printed,2019-02-06,2026-12-18,"error against scaled DXY, % lower",24.7769,20,True,
+first printed,2019-02-06,2026-12-18,"the same, lower bound against DXY",16.3556,10,True,
+first printed,2019-02-06,2026-12-18,weekdays with a smaller error than both,5.0000,5,True,
+first printed,2019-02-06,2026-12-18,"right direction on clear moves, %",98.4973,90,True,
+first printed,2019-02-06,2026-12-18,"rmse, ours",0.2968,,,
+first printed,2019-02-06,2026-12-18,"rmse, none",0.6419,,,
+first printed,2019-02-06,2026-12-18,"rmse, dxy",0.3946,,,
+first printed,2019-02-06,2026-12-18,median error,0.1634,,,
+first printed,2019-02-06,2026-12-18,largest error,1.7609,,,2022-11-10

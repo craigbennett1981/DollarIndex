@@ -19,6 +19,7 @@ from multiprocessing import Pool
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
 from dollarindex import ecb, fred
+from dollarindex.__main__ import to_csv
 
 VERSION = "e2b273a"  # the commit whose published index and rates the history test uses: spec v1.6, 23 currencies
 FIRST_RELEASE, LAST_DAY = "2019-02-05", "2026-12-18"
@@ -235,6 +236,19 @@ def main(command):
     fed = logs(fred.parse(git("show", f"{VERSION}:data/fed/broad-index.csv")))
     results = [report(history(ours, dxy, fed, prints, printed), label) for printed, label in
                ((False, "The Fed's values as they stand today"), (True, "The Fed's values as first printed"))]
+    rows = []
+    for printed, label in ((False, "today"), (True, "first printed")):
+        some = history(ours, dxy, fed, prints, printed)
+        worst = max(some, key=lambda r: abs(r["actual"] - r["ours"]))
+        errors = sorted(abs(r["actual"] - r["ours"]) for r in some)
+        found = {**{f"rmse, {n}": rmse(some, n) for n in ("ours", "none", "dxy")}, "median error": errors[len(errors) // 2],
+                 "largest error": errors[-1]}
+        shared = [label, some[0]["day"], some[-1]["day"]]
+        rows += [[*shared, n.strip() + (" against DXY" if n.endswith(" ") else ""), f"{v:.4f}", MARKS[n], v >= MARKS[n], ""]
+                 for n, v in score(some).items()]
+        rows += [[*shared, n, f"{v:.4f}", "", "", worst["day"] if n == "largest error" else ""] for n, v in found.items()]
+    ecb.write_atomic(os.path.join(ROOT, "data", "validation", "sooner.csv"),
+                     to_csv(["fed_values", "first", "last", "measure", "result", "at_least", "passes", "on"], rows))
     print("\nHistory test:", "PASS" if all(results) else "FAIL")
 
 

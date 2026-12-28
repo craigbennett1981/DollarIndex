@@ -29,6 +29,7 @@ LINKS = {  # where each source is published: key: (name, address)
     "taiwan": ("Central Bank of the Republic of China (Taiwan)", "https://data.gov.tw/en/datasets/7232"),
     "norway": ("Norges Bank (Norway's central bank)", "https://www.norges-bank.no/en/topics/statistics/exchange_rates/?id=VND"),
     "fed": ("Federal Reserve Board, via FRED", "https://fred.stlouisfed.org/series/DTWEXBGS"),
+    "h10": ("Federal Reserve Board, H.10 release dates", "https://www.federalreserve.gov/releases/h10/default.htm"),
     "goods": ("US Census Bureau, End-use Data Page", "https://www.census.gov/foreign-trade/statistics/historical/enduse.html"),
     "services": ("US Bureau of Economic Analysis, International Data", "https://www.bea.gov/itable/international-transactions-services-and-investment-position"),
     "held_abroad": ("US Treasury: US holdings of foreign securities", "https://home.treasury.gov/data/treasury-international-capital-tic-system/tic-forms-instructions/us-claims-on-foreigners-from-holdings-of-foreign-securities"),
@@ -142,6 +143,26 @@ def tested(text):
             f"of {month:.3f} with the Fed's, and the largest gap between the two over 250 days was {year:.1f} points.")
 
 
+def sooner(text):
+    """Whether we get to the Fed's figure first: (result, size of the misses, bars as HTML)."""
+    found = {r["measure"]: r for r in rows(text) if r["fed_values"] == "today"}
+    value = lambda name: float(found[name]["result"])
+    if any(r["passes"] == "False" for r in rows(text)):
+        raise ValueError("the sooner test failed; rewrite its section of the page")
+    ours, none, worst = value("rmse, ours"), value("rmse, none"), found["largest error"]
+    spans = " to ".join(f"{datetime.date.fromisoformat(worst[k]):%B %Y}" for k in ("first", "last"))
+    first = (f"From {spans}, our typical error was {value('error against no change, % lower'):.0f}% smaller than assuming the "
+             f"Fed's index had not moved. When it moved by 0.5% or more, we had the direction right "
+             f"{value('right direction on clear moves, %'):.1f}% of the time.")
+    misses = (f"Half our estimates were within {value('median error'):.2f} points of the Fed's figure. The worst missed by "
+              f"{value('largest error'):.2f}, in {datetime.date.fromisoformat(worst['on']):%B %Y}.")
+    drawn = "".join(f'<div class="row"><span>{name}</span><div class="track" style="--z:0%" aria-hidden="true"><em style="left:0;'
+                    f'width:{100 * v / none:.0f}%;background:var(--{colour});border-radius:0 4px 4px 0"></em></div>'
+                    f"<output>{v:.2f}</output></div>"
+                    for name, v, colour in (("Our estimate", ours, "ours"), ("Assuming no change", none, "soft")))
+    return first, misses, drawn
+
+
 def notices(summary, revisions, has_fed):
     """Anything unusual about today's figures, as [(text, link or None)]."""
     out, today = [], datetime.date.fromisoformat(summary["data_date"])
@@ -176,6 +197,8 @@ def sources(summary, fed_to):
         ("Vietnamese dong rate", link("norway"), f"Daily, from September 2021 to {to}, or the last one before it"),
         ("Fed's broad index, and our test results against it", link("fed"),
          f"Daily, to {fed_to}" if fed_to else "Not available today"),
+        ("When the Fed published each week's values, for our test of whether we get there sooner", link("h10"),
+         "February 2019 to December 2026"),
         ("Trade in goods, without oil, gold and military goods", link("goods") + " (annual imports and exports by country)", str(trade)),
         ("Trade in services", link("services") + " (International Services, table 2.2)", str(trade)),
         ("Capital-flow weights: securities and bank positions",
@@ -239,7 +262,7 @@ def build(files):
              ("", change("1M"), "Month"), ("", change("1W"), "Week"), ("", change("1Y"), "Year"),
              ("day", change("1D", 2), "Day, a European afternoon reading")]
     shown, told = content["periods"][DEFAULT], tested(files["data/tracking.csv"])
-    revisions = rows(files["data/revisions.csv"])
+    revisions, early = rows(files["data/revisions.csv"]), sooner(files["data/sooner.csv"])
     said = notices(summary, revisions, content["fed_to"])
     with open(os.path.join(os.path.dirname(__file__), "page.html"), encoding="utf-8") as file:
         return render(file.read(), {
@@ -247,7 +270,8 @@ def build(files):
             "day": day(summary["data_date"]), "source": escape(summary["source"]), "version": escape(summary["version"]),
             "sources": "".join(f"<tr><td>{escape(what)}</td><td>{where}</td><td>{escape(covers)}</td></tr>"
                                for what, where, covers in sources(summary, content["fed_to"])),
-            "files": link("files"), "claim": escape(told[0]), "tests": escape(told[1]), "repo": REPO, "shown_at": SHOWN_AT,
+            "files": link("files"), "claim": escape(told[0]), "tests": escape(told[1]),
+            "sooner": escape(early[0]), "sooner_misses": escape(early[1]), "sooner_bars": early[2], "repo": REPO, "shown_at": SHOWN_AT,
             "revisions": "Revisions" if revisions else "Revisions (none so far)",
             "stats": "".join(f'<div class="{c}"><dt>{t}</dt><dd>{v}</dd></div>' for c, v, t in boxes),
             "notices": "".join(f'<p class="warn">{escape(text)}' + (f' <a href="{link[0]}">{link[1]}</a>' if link else "") + "</p>"

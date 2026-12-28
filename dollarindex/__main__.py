@@ -313,6 +313,7 @@ def outputs():
         "data/summary.json": json.dumps(summary, indent=2) + "\n",
         "data/contributions.json": json.dumps(added, indent=2) + "\n",
         "data/tracking.csv": read(path("validation", "tracking.csv")),
+        "data/sooner.csv": read(path("validation", "sooner.csv")),
     }
 
 

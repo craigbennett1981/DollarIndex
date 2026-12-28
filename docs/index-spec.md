@@ -476,6 +476,7 @@ If a deployment fails after the data is saved, the retry finds nothing new, so r
 | `contributions.json` | Contributions for each period, for the headline and the financial comparison |
 | `weights.csv` | Weights in force, by series, currency and effective date, with each headline currency's group and the US trade behind its weight, in millions of dollars |
 | `tracking.csv` | Results of the Fed tracking tests |
+| `sooner.csv` | Results of the [test of getting there sooner](#does-it-get-there-sooner) on past data |
 | `revisions.csv` | For each series revised: the date found, the days affected, the largest change with its old and new values, and the reason |
 
 These files are also the public downloads, so the page and the downloads cannot disagree. Keep column names stable; add columns, never rename them. `status` is "beta" and `version` is the version of this spec.
@@ -522,6 +523,7 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 | Breadth | Was it widespread? | One large percentage and a two-part bar |
 | Kind of move | Is this nerves, or everything? | The dollar's change against each group, with the currencies named. If the period began before the last September review, the lists are marked "Now", because the figures use each group as it was at the time |
 | Comparison | Does the choice of index matter? | Changes in our index, the Fed's and the financial comparison, for the same dates |
+| Before the Fed | Do we get there sooner? | How close our figure came to the Fed's for the same day, against assuming no change; the worst miss; that this is past data and the check since launch is still running; and that the index tested did not include Vietnam. The scaled DXY is only in the linked results. Update this section when the check since launch ends, whatever its result |
 | Weights | What is in it? | US trade in dollars behind each weight, every currency's weight, group and financial weight, a total, plus the missing currencies |
 | Method and data | Can I trust it? | Plain explanation, limits, downloads, test results, revisions and code |
 | Sources | Where do the figures come from? | One table: what each source is used for, a link to it, and the dates it covers |
