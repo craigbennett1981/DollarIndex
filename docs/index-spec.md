@@ -613,6 +613,23 @@ The second would catch a rate the wrong way round, a wrong currency or a slow dr
 
 **Both passed, on data to 24 December 2026.** The rebuilt index is never more than 0.0004 points from the published one. Beside the Fed's rates, the Mexican peso differs most, by 0.33% on average, then the baht and the real at 0.17%; the euro differs by 0.07%. `python3 -m tests.test_currencies` shows every figure, and the tests repeat both checks before each update is published.
 
+### Are the figures for a visitor's own dates right?
+
+Visitors are to be able to pick any two dates. The figures for each pair cannot be worked out in advance, so the browser will work them out from the published files `series.csv`, `currencies.csv` and `weights.csv`. That breaks the older rule that the browser does no index calculations, so these checks replace it. They were written on 2026-12-28, before the code or any result.
+
+Python works out the same figures separately, from the full-precision rates and weights. The comparison uses 300 pairs of dates drawn at random with a fixed seed, plus the start and end of every set period.
+
+| Check | Pass mark |
+|---|---|
+| The index's change, each group's and each part's | Within 0.01 percentage points, for every pair |
+| What each currency added, and each group and part | Within 0.01 percentage points, for every pair |
+| What the currencies added, in total | Within 0.01 percentage points of the index's change, for every pair |
+| The dollar against each currency | Within 0.01% of the level, for every pair |
+| Breadth | Within 1 point for at least 99% of pairs. A currency that has hardly moved can count as unchanged in the rounded file, which moves breadth by half its weight |
+| Picking the dates of a set period | The same figures as that period shows, within 0.01, in every section |
+
+If any check fails, visitors cannot pick dates. The first five run again before each update is published. These checks say nothing about whether the index is a good one.
+
 ### Does it explain?
 
 - Contributions add up exactly to the move shown, for every period.
