@@ -492,6 +492,37 @@ The other lines change more: the safe-haven group by up to 2.6%, the financial c
 3. Do not reuse the five tests in v0.11. They have been looked at, so they cannot fairly judge a new design.
 4. Report failures.
 
+### What if trade were counted where value is made?
+
+**Question:** a phone shipped from Vietnam may hold Korean chips and American software. If US trade were counted by the country where each part of the value was added, how would the weights change, and how different would the index have been?
+
+This is a study. It does not change the headline. **These rules were fixed on 2026-12-28, before any value-added figures were downloaded.**
+
+**Measure.** From the OECD's Trade in Value Added data, latest edition, for each country and year:
+
+- value added in that country that ends up in US final demand, by whatever route; plus
+- US value added that ends up in that country's final demand.
+
+This is compared with gross trade between the two countries *in the same edition*: US imports from it plus US exports to it. Their ratio is above 1 if the country's true link with the US is larger than direct trade shows, and below 1 if smaller. Both sides leave out energy mining, and the gross side also leaves out refined fuel, to come as near as the data allows to our own exclusion of oil. Gold and military goods cannot be separated.
+
+- **Main version:** our own trade figure for each country, multiplied by that ratio. This keeps our data and exclusions, and changes only where value is counted.
+- **Check version:** shares taken straight from the OECD's value-added figures, without ours.
+- Members, review dates and rates are the headline's. A country the data lacks keeps a ratio of 1, and is named.
+- Each review uses the ratio for its own trade year. Years after the data ends use the last ratio.
+- The history uses hindsight, because the figures come out years late.
+
+**Is carrying old ratios forward safe?** Apply the ratios from as many years back as today's are out of date to the last year with data. Compare the weights with those from that year's own ratios. **Mark:** the points of weight misplaced are less than half the points moved by counting value added at all.
+
+**What decides the recommendation.** Gaps are between the main version and the headline, in changes over 250 days, as in the Fed tests.
+
+| Recommend | If |
+|---|---|
+| A comparison line on the page | The average gap is at least 0.5 points or the largest at least 2.0; and the check version differs from the main version by less than half the average gap; and the carry-forward mark is met; and ratios exist for at least 95% of the index by weight |
+| A one-off note | Not a line, but at least 5 points of weight move in total, or one currency moves by at least 2 |
+| Leave it out | Neither |
+
+The headline's own average gap from the Fed is 0.22, so a gap under 0.5 is little more than the difference between two ways of building the same index. Points moved are half the sum of the absolute differences in weight. Neither way of counting is more correct, and no result here can show that one measures the dollar better.
+
 ## Lessons from the first design
 
 Full results are in [v0.11](archive/index-spec-v0.11.md#economic-index-result) and in `economic.csv` and `market.csv` in `data/validation/`.
