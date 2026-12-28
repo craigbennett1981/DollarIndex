@@ -315,6 +315,33 @@ So the test is repeated on the first 26 Fed releases that cover days from 28 Dec
 | follows a scaled DXY | 0% | 0% |
 | moves on its own | 0% | 0% |
 
+**Result on history, run once on 2026-12-28: pass.** All six marks were met on both versions of the Fed's values, over 1,940 days and 411 releases.
+
+| Measure | Fed's values today | As first printed | Pass mark |
+|---|---:|---:|---:|
+| Error below no change | 54.3% | 53.8% | 50% |
+| The same, lower bound | 48.7% | 48.0% | 40% |
+| Error below scaled DXY | 25.1% | 24.8% | 20% |
+| The same, lower bound | 16.9% | 16.4% | 10% |
+| Weekdays with the smallest error | 5 | 5 | 5 |
+| Right direction on clear moves | 98.5% | 98.5% | 90% |
+
+| Error, by day we publish | Our index | No change | Scaled DXY |
+|---|---:|---:|---:|
+| Monday | 0.27 | 0.81 | 0.47 |
+| Tuesday | 0.28 | 0.47 | 0.32 |
+| Wednesday | 0.30 | 0.52 | 0.35 |
+| Thursday | 0.31 | 0.67 | 0.40 |
+| Friday | 0.31 | 0.71 | 0.41 |
+| All days | 0.29 | 0.64 | 0.39 |
+
+- **It is an estimate, not the Fed's number.** Half the time it was within 0.16 points and nine times in ten within 0.45, but the worst miss was 1.75, in November 2022.
+- **The gain is smallest on Tuesdays,** when the Fed's figure is only two working days old: our error is then 40% below no change and 13% below the scaled DXY.
+- **The gaps were larger than the simulation's main case assumed.** The error was 0.29, not the 0.25 its daily gaps imply. That makes the confirmation less certain to pass than the 91% above.
+- **Our rates' early hour is a likely cause.** The ECB sets its rates at about 14:10 Central European Time, usually 20 minutes before major US data. Later moves reach the Fed's noon rates but not ours until the next day.
+
+**The confirmation since launch has not started counting:** 0 of 26 releases so far. Until it passes, any mention of this result must say that it is on past data.
+
 **What a pass would mean.** That our page gives a good early estimate of a number the Fed publishes days later. It would not mean the index is better than the Fed's, or that it forecasts the dollar: anyone with the same rates and similar weights could do it.
 
 Run `python3 research/sooner.py simulate`, `history` or `live`.

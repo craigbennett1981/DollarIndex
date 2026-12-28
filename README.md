@@ -45,6 +45,7 @@ Change in the dollar to 18 December 2026:
 | Correlation with Fed broad, 21-day changes | 0.985 | – | 0.918 | 0.851 |
 
 - **Fed broad** is the closest relative and the official measure. We follow its approach to weights, so a close match shows this index was built correctly, not that it is better. This index passed all five of our [tracking tests](docs/index-spec.md#does-it-track-the-fed). It lacks six of the Fed's currencies, together about 5.5% of trade. Single-day moves match less well (correlation 0.69), probably because our rates are set in the European afternoon and the Fed's at noon in New York.
+- **Sooner, on past data.** From 2019 to 2026, the Fed's last published value plus our index's change since then predicted the Fed's value for the same day with 54% less error than assuming no change, and 25% less than a DXY scaled to fit. Half the predictions were within 0.16 points; the worst missed by 1.75. A [second test](docs/index-spec.md#does-it-get-there-sooner) on data since launch will take about six months.
 - **Fed advanced economies** leaves out emerging markets, so it misses much of US trade.
 - **DXY** is the one markets quote and trade. It is mostly a measure of the dollar against the euro and other European currencies.
 
@@ -98,9 +99,11 @@ python3 -m unittest            # run the tests, offline
 | `docs/archive/` | The first design: its spec, mockup, code and inputs |
 | `data/inputs/` | Trade and holdings by country, with the address and checksum of every file used; IMF exchange-rate regimes, entered by hand; the currency groups |
 | `data/ecb/` | ECB rates as published, and a log of any the ECB later changes |
+| `research/sooner.py` | How well the index predicts the Fed's value for the same day, before the Fed publishes it |
 | `research/group_record.py` | How the dollar has moved against each group when markets were nervous |
 | `research/flow_choices.py` | How much the capital-flow line depends on choices about the data |
 | `data/taiwan/` | Taiwan dollar daily closes, and a log of any later changes |
+| `data/fed/h10-first-prints.csv` | The Fed's index as first printed in each weekly release since February 2019, with the release dates |
 | `data/weights/fed-broad.csv` | Fed broad index weights, used for testing |
 
 ## Sources
