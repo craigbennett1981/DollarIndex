@@ -446,6 +446,26 @@ An all-day average is smoother than a noon rate, which alone keeps the daily cor
 
 Run `python3 research/new_york.py simulate` or `compare`.
 
+### Switching to New York rates
+
+Craig decided on 2026-12-28, after seeing the result above, to switch the index to the Bank of Canada's rates. **These rules were written before the index was rebuilt with them.** The study had already shown a daily correlation of 0.966 and a largest change of 1.3% on the days it covered. It left out days when the Bank was closed; the rebuilt index has to cover them, so its result is new.
+
+**How the rates join.**
+
+1. From 2 May 2017, each currency the Bank quotes uses the Bank's rate. Before that, and for the currencies it lacks, nothing changes.
+2. When the Bank has no rate for a currency on an ECB working day, use its last one, moved by the change in the present source since that day. The next rate from the Bank then replaces the estimate, so errors do not build up.
+3. The index keeps its ECB working days. **It is not published for a day until the Bank has rates for that day or a later one.** On a Canadian holiday the page therefore waits until the next working day, and never shows a value it expects to replace.
+4. Weights, members and past groups do not change.
+
+**What must hold:**
+
+1. All five Fed tracking tests pass, with the same marks, from 31 January 2011, and none is worse than with ECB rates.
+2. No published value dated before 2 May 2017 changes, beyond rounding of 0.0001.
+3. From 2 May 2017, on every day that also has a Fed value, including the Bank's closed days, the correlation of daily changes is at least 0.95.
+4. No published headline value changes by more than 2.0%, and the latest by no more than 0.3%.
+
+If any fails, the switch is not made, and the result is reported here.
+
 ### Does it explain?
 
 - Contributions add up exactly to the move shown, for every period.
