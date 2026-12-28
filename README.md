@@ -69,7 +69,7 @@ Paste this where you want it. It updates itself, and is free to use, including c
 <iframe src="https://opendollarindex.com/embed.html#period=1M&theme=light" title="Open Dollar Index (beta): US dollar chart" width="100%" height="460" style="border:0;max-width:640px" loading="lazy"></iframe>
 ```
 
-`period` can be `1W`, `1M`, `1Y`, `5Y` or `All`, and `theme` can be `light`, `dark` or `auto`, which follows the reader's device. The [page](https://opendollarindex.com/#embed) shows how each looks.
+`period` can be `1W`, `1M`, `1Y`, `5Y` or `All`, and `theme` can be `light`, `dark` or `auto`, which follows the reader's device. For your own dates, put `from` in place of `period`, as in `#from=2024-11-05&to=2025-01-20&theme=light`. Leave out `to` and the chart keeps running to the latest day. The [page](https://opendollarindex.com/#embed) writes the code for you and shows how it will look.
 
 ## Use
 
@@ -102,6 +102,8 @@ python3 -m unittest            # run the tests, offline
 | `dollarindex/page.py` | The page's wording and figures, from the published files |
 | `dollarindex/page.html` | The page's layout |
 | `dollarindex/embed.html` | The layout of the small chart for other websites |
+| `dollarindex/date-rules.js` | The rules for any two dates, shared by the page and the small chart |
+| `dollarindex/embed-dates.js` | The small chart's figures for a site's own dates |
 | `dollarindex/dates.js` | The figures for a visitor's own dates, worked out in the browser |
 | `site/` | The finished page, and the files it offers for download |
 | `docs/data-guide.md` | For people who want to use the data: every file and column, and the terms |

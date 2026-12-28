@@ -31,29 +31,37 @@ h1{font-size:clamp(17px,4.2vw,22px);line-height:1.2;letter-spacing:-.01em;margin
 <p class="foot">Source: our calculation from the Bank of Canada, ECB, central banks of Taiwan and Norway, US Census Bureau and BEA. <a href="{{licences}}" target="_blank" rel="nofollow noopener">Licences</a></p>
 <script type="application/json" id="data">{{data}}</script>
 <script>{
-const $=id=>document.getElementById(id),X=JSON.parse($("data").textContent),el=$("chart"),tip=$("tip");
+{{own_dates}}const $=id=>document.getElementById(id),X=JSON.parse($("data").textContent),el=$("chart"),tip=$("tip");
 const sg=(x,d)=>{const r=Math.abs(x).toFixed(d);return(+r==0?"":x>0?"+":"\u2212")+r};
 const fd=(s,o)=>new Date(s+"T00:00Z").toLocaleDateString("en-GB",{month:"short",timeZone:"UTC",...o}),full={day:"numeric",year:"numeric"};
 const ticks=(lo,hi,n)=>{const r=(hi-lo)/n||1,m=10**Math.floor(Math.log10(r)),s=[1,2,5,10].map(x=>x*m).find(x=>x>=r),o=[];for(let v=Math.ceil(lo/s)*s;v<=hi+1e-9;v+=s)o.push(+v.toFixed(6));return o};
-let p,hov=null;
-// The options come after the #, so every site shares one copy of this file. An unknown one gives the default.
-function read(){const o=new URLSearchParams(location.hash.slice(1)),t=o.get("theme");p=Object.hasOwn(X.periods,o.get("period"))?o.get("period"):X.default;
-document.documentElement.dataset.theme=["dark","auto"].includes(t)?t:"light";hov=null;const P=X.periods[p];
-$("head").textContent=P.head;$("below").textContent=P.below;$("from").textContent=`Percent change since ${P.from}. Higher means a stronger dollar.`;
-$("name").href=$("more").href=X.address+"#period="+p;el.removeAttribute("hidden");draw()}
-function draw(){const{dates,ours:v}=X.periods[p],n=v.length-1,W=el.clientWidth,H=el.clientHeight,l=40,r=10,t=8,b=22,lo=Math.min(...v),hi=Math.max(...v),x=i=>l+(W-l-r)*i/(n||1),y=u=>t+(H-t-b)*(hi-u)/(hi-lo||1),long=p=="5Y"||p=="All";
+let P,hov=null,asked=0,own;
+// The options come after the #, so every site shares one copy of this file: a period, or from and perhaps to, and the colours.
+// Never rename or remove one. Anything that cannot be used gives the default period, and dates also say why.
+function show(q,link,trouble){P=q;hov=null;$("head").textContent=P.head;$("below").textContent=P.below;$("from").textContent=trouble||`Percent change ${P.span}. Higher means a stronger dollar.`;
+$("name").href=$("more").href=X.address+"#"+link;const end=P.dates.at(-1),now=own?.latest||X.date;
+$("date").textContent=end==now&&(Date.now()-Date.parse(now+"T00:00Z"))/864e5>=X.late_after+1?`No new data since ${fd(now,full)}. The daily update may have stopped.`:`Data to ${fd(end,full)}.`;
+el.removeAttribute("hidden");draw()}
+const file=async n=>{const r=await fetch(`embed/${n}?v=${X.files}`);if(!r.ok)throw Error(n+": "+r.status);return r};
+async function chosen(from,to){const mine=++asked,fail=why=>{if(mine==asked)show(X.periods[X.default],"period="+X.default,why+" This shows the past month instead.")};
+try{own||=smallDates(await(await file("days.json")).json());const f=own.find(from,to||own.latest);if(f.wrong)return fail(`This chart's dates can't be used. ${f.wrong}`);
+const[a,b]=await Promise.all([f.from,f.to].map(async d=>dayRow(await(await file(d.slice(0,4)+".csv")).text(),d)));
+if(mine==asked)show(own.period(f.a,f.b,a,b),`from=${f.from}`+(to?`&to=${f.to}`:""))}catch(e){console.error(e);fail("The figures for this chart's dates could not be loaded.")}}
+function read(){const o=new URLSearchParams(location.hash.slice(1)),t=o.get("theme"),k=Object.hasOwn(X.periods,o.get("period"))?o.get("period"):X.default;
+document.documentElement.dataset.theme=["dark","auto"].includes(t)?t:"light";
+if(o.has("from")){if(!P){$("head").textContent="Loading the chart\u2026";$("below").textContent=$("from").textContent=""}chosen(o.get("from"),o.get("to"))}else{asked++;show(X.periods[k],"period="+k)}}
+function draw(){if(!P)return;const{dates,ours:v,weekly}=P,n=v.length-1,W=el.clientWidth,H=el.clientHeight,l=40,r=10,t=8,b=22,lo=Math.min(...v),hi=Math.max(...v),x=i=>l+(W-l-r)*i/(n||1),y=u=>t+(H-t-b)*(hi-u)/(hi-lo||1),dated=!weekly&&P.own;
 let h=ticks(lo,hi,Math.max(2,Math.min(5,Math.floor(H/45)))).map(u=>`<line x1="${l}" x2="${W-r}" y1="${y(u)}" y2="${y(u)}" stroke="${u==0?"var(--soft)":"var(--line)"}"/><text x="${l-6}" y="${y(u)+4}" text-anchor="end">${u==0?"0%":sg(u,Math.abs(u*10%1)>1e-6?2:u%1?1:0)}</text>`).join("");
-const k=Math.min(n,W>=480?4:2);for(let j=0;j<=k;j++){const i=Math.round(n*j/k);h+=`<text x="${x(i)}" y="${H-5}" text-anchor="${j==0?"start":j==k?"end":"middle"}">${fd(dates[i],long?{year:"numeric"}:{day:"numeric"})}</text>`}
+const k=Math.min(n,W>=480?4:dated&&W<340?1:2);for(let j=0;j<=k;j++){const i=Math.round(n*j/k);h+=`<text x="${x(i)}" y="${H-5}" text-anchor="${j==0?"start":j==k?"end":"middle"}">${fd(dates[i],weekly?{year:"numeric"}:dated?full:{day:"numeric"})}</text>`}
 h+=`<path d="M${v.map((u,i)=>x(i).toFixed(1)+","+y(u).toFixed(1)).join("L")}" fill="none" stroke="var(--ours)" stroke-width="2.5" stroke-linejoin="round"/>`;
 const i=hov??n;h+=`<circle cx="${x(i)}" cy="${y(v[i])}" r="4" fill="var(--ours)" stroke="var(--bg)" stroke-width="1.5"/>`;
 if(hov!=null)h+=`<line x1="${x(i)}" x2="${x(i)}" y1="${t}" y2="${H-b}" stroke="var(--soft)"/>`;
-el.innerHTML=h;el.setAttribute("aria-label",`Line chart. The dollar index ${sg(v[n],2)}% since ${fd(dates[0],full)}. Use left and right arrow keys to read values.`);
+el.innerHTML=h;el.setAttribute("aria-label",`Line chart. The dollar index ${sg(v[n],2)}% ${P.span}. Use left and right arrow keys to read values.`);
 tip.hidden=hov==null;if(hov!=null){tip.textContent=`${fd(dates[i],full)}: ${sg(v[i],2)}%`;tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x(i)+(x(i)>W/2?-tip.offsetWidth-10:10)))+"px"}}
-const last=()=>X.periods[p].ours.length-1,to=i=>{hov=i==null?null:Math.max(0,Math.min(last(),i));draw()};
+const last=()=>P.ours.length-1,to=i=>{hov=i==null?null:Math.max(0,Math.min(last(),i));draw()};
 for(const t of["pointermove","pointerdown"])el.addEventListener(t,e=>to(Math.round((e.clientX-el.getBoundingClientRect().left-40)/(el.clientWidth-50)*last())));
 el.addEventListener("pointerleave",e=>{if(e.pointerType!="touch")to(null)});el.addEventListener("blur",()=>to(null));  // a tap keeps the value showing
 el.addEventListener("keydown",e=>{const s=Math.max(1,Math.round(last()/60));if(e.key=="ArrowLeft"||e.key=="ArrowRight"){e.preventDefault();to((hov??last())+(e.key=="ArrowLeft"?-s:s))}});
-if((Date.now()-Date.parse(X.date+"T00:00Z"))/864e5>=X.late_after+1)$("date").textContent=`No new data since ${fd(X.date,full)}. The daily update may have stopped.`;
 addEventListener("hashchange",read);read();new ResizeObserver(draw).observe(el.parentNode);
 }</script>
 </body>

@@ -424,7 +424,7 @@ def build(reason=None, today=None):
         rows += [[today, *r, reason] for r in revised]
     files["data/revisions.csv"] = to_csv(REVISIONS, rows)
     files["index.html"], files[page.EMBED] = page.build(files), page.embed(files)
-    files.update(page.for_crawlers(files))
+    files.update({**page.embed_dates(files), **page.for_crawlers(files)})
     for moment in page.data(files)["moments"]:
         if not moment["text"]:
             print(f"warning: the chart marks {moment['date']} without a note; write one in dollarindex/moments.py", file=sys.stderr)
@@ -444,7 +444,7 @@ def check():
     built = outputs()
     built["data/revisions.csv"] = read(published("data/revisions.csv"))
     built["index.html"], built[page.EMBED] = page.build(built), page.embed(built)
-    built.update(page.for_crawlers(built))
+    built.update({**page.embed_dates(built), **page.for_crawlers(built)})
     for name, text in built.items():
         if read(published(name)) != text:
             raise ValueError(f"{name} is out of date; run build")

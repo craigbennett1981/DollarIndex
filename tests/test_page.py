@@ -395,8 +395,8 @@ class Built(unittest.TestCase):
         self.assertEqual(list(shown["periods"]), list(page.PERIODS))
         for period, small in shown["periods"].items():
             main = content["periods"][period]
-            self.assertEqual((small["head"], small["from"], small["dates"], small["ours"]),
-                             (main["head"], main["from"], main["line"]["dates"], main["line"]["ours"]))
+            self.assertEqual((small["head"], small["span"], small["dates"], small["ours"]),
+                             (main["head"], "since " + main["from"], main["line"]["dates"], main["line"]["ours"]))
             self.assertEqual(page.bold(small["below"]), main["below"])
             self.assertAlmostEqual(small["ours"][-1], summary["series"]["dollar"]["periods"][period]["change"], delta=0.0051)
         self.assertEqual(shown["date"], summary["data_date"])
@@ -410,7 +410,8 @@ class Built(unittest.TestCase):
             self.assertIn(text, still)
         for link in re.findall("<a [^>]*>", still):
             self.assertIn('target="_blank" rel="nofollow noopener"', link)
-        self.assertEqual(re.findall(r'<(?:script|img|iframe)[^>]*src=|<link[^>]*href="http|@import|url\(|localStorage|cookie|fetch\(', page.embed(self.files)), [])
+        self.assertEqual(re.findall(r'<(?:script|img|iframe)[^>]*src=|<link[^>]*href="http|@import|url\(|localStorage|cookie', page.embed(self.files)), [])
+        self.assertEqual(re.findall(r"fetch\([^)]*\)", page.embed(self.files)), ["fetch(`embed/${n}?v=${X.files}`)"])  # its own files only, for a site's own dates
 
     def test_the_code_for_other_websites(self):
         html = page.build(self.files)
@@ -420,7 +421,7 @@ class Built(unittest.TestCase):
         self.assertIn(f"{NAME} (beta)", code)
         self.assertIn(code + "\n", cli.read(os.path.join(cli.ROOT, "README.md")))
         chooser = re.search(r'<select id="ep">(.*?)</select>', html)[1]
-        self.assertEqual(re.findall('value="([^"]+)"', chooser), list(page.PERIODS))
+        self.assertEqual(re.findall('value="([^"]+)"', chooser), [*page.PERIODS, "own"])
         self.assertIn(f'value="{page.DEFAULT}" selected', chooser)
 
     def test_the_sitemap_follows_the_data(self):

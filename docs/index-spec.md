@@ -1,6 +1,6 @@
 # Open Dollar Index specification
 
-Status: draft v1.18, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
+Status: draft v1.19, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
 
 ## Purpose
 
@@ -717,7 +717,7 @@ If any of these fails, do not publish it on TradingView until the cause is known
 
 If any of these fails, fix it and run them all again before publishing. Only Chromium is available for these checks, so passing does not show that the chart looks the same in Safari or Firefox.
 
-**Results, 2026-12-28: pass.** The figures are checked by the tests. The code was copied with the page's own button and shown on a page at another address, in 100 layouts: 75 with a light device, and the 25 that follow the device again with a dark one. The chart was never under 152 pixels high, and the lowest text contrast was 5.7 to 1. With the longest headline the rules can write and the late notice together, which the rules above did not ask for, it still fits at 280 pixels. The address was simulated, because the chart is not live yet; check it once on the real address after publishing.
+**Results, 2026-12-28: pass.** The figures are checked by the tests. The code was copied with the page's own button and shown on a page at another address, in 100 layouts: 75 with a light device, and the 25 that follow the device again with a dark one. The chart was never under 152 pixels high, and the lowest text contrast was 5.7 to 1. With the longest headline the rules can write and the late notice together, which the rules above did not ask for, it still fits at 280 pixels. The address was simulated, because the chart was not live yet. Once it was, the code drew the chart from the real address too.
 
 #### With a site owner's own dates
 
@@ -731,6 +731,8 @@ Craig asked on 2026-12-28 for the chart to take a range of dates as well. These 
 6. Every code that works without dates still works, and shows the same.
 
 If any fails, the page does not offer dates for the chart.
+
+**Results, 2026-12-28: pass.** All 350 pairs gave exactly what the page gives, and these run again before each update. In the browser, five ranges in light and dark at five widths showed the page's own words, with the chart never under 152 pixels high. Six kinds of unusable dates, and files that failed to load, each gave the message and the past month. The largest load for own dates is about 70 KB. The 100 layouts without dates passed again. As before, only Chromium was used, on a simulated address.
 
 ### Rules for any future "better than the Fed" claim
 
@@ -921,6 +923,8 @@ TradingView cannot read our files. Its own route for outside data, Pine Seeds, h
 - **It is drawn from the same figures and words as the page,** and updates with it. It shows our line only; the Fed's is left to the page, to keep it small.
 - **It carries its own labels,** because we don't control the page around it: the name, "Beta", the headline, the date of the data, "Experimental, not official and not for decisions", its sources, and a link to their licences in the [data guide](data-guide.md#reusing-the-data). After more than five days without data it says so.
 - **The site's owner chooses the period and the colours** (light, dark, or the reader's device). They go after the `#` in the address, so every site shares one copy of the file. Anything unknown gives a month and light.
+- **Or their own dates** (Craig, 2026-12-28), with `from` and `to` as in the [page's own addresses](#a-visitors-own-dates), and the same rules and words. Without `to` it runs to the latest day and keeps updating, which is what the form offers first; with it, the range is fixed. If both dates and a period are given, the dates win. Dates it cannot use are explained on the chart, which then shows the past month.
+- **Its own dates need little data.** The page reads about 470 KB for this, too much for a small chart. So `build` also writes `site/embed/`: `days.json` has the index and its weights, and a file for each year has the currencies' levels. The chart reads the first, and one or two years: under 80 KB as sent. These files are for the chart only and may change shape; the [published files](#published-files) are the ones to build on. The rules both share are in `dollarindex/date-rules.js`.
 - **Its address and options must keep working.** Other sites will hold them for years. Add options; never rename or remove them, and keep it readable at 460 pixels high.
 - **It sets no cookie and stores nothing.** Readers' browsers do ask GitHub, our host, for the file, and the page tells site owners so.
 - **Its links are marked `nofollow`.** Google counts some links in widgets spread across sites as spam [47]. The chart is there to be useful and to bring readers, not to raise our search ranking. The chart's own file asks not to be listed in search results.
@@ -949,7 +953,7 @@ Do not deploy unless:
 
 ## Page design
 
-The page is `site/index.html`, one file of about 235 KB. `python3 -m dollarindex build` makes it from the [published files](#published-files) and the layout in `dollarindex/page.html`. `dollarindex/page.py` works out every figure and sentence, so they can be tested, and the browser only draws them. The exception is [a visitor's own dates](#a-visitors-own-dates), worked out by `dollarindex/dates.js`. The test results, missing currencies and weights also come from those files.
+The page is `site/index.html`, one file of about 240 KB. `python3 -m dollarindex build` makes it from the [published files](#published-files) and the layout in `dollarindex/page.html`. `dollarindex/page.py` works out every figure and sentence, so they can be tested, and the browser only draws them. The exception is [a visitor's own dates](#a-visitors-own-dates), worked out by `dollarindex/dates.js`. The test results, missing currencies and weights also come from those files.
 
 One sentence is still typed in by hand: that the safe-haven pattern has been weaker since 2019. Recheck it at each September review with `research/group_record.py`.
 
@@ -976,7 +980,7 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 | Folded: before the Fed | Do we get there sooner? | How close our figure came to the Fed's for the same day, against assuming no change; the worst miss; that this is past data and the check since launch is still running; that the index tested used ECB rates and did not include Vietnam; and that the check since launch uses the new rates. The scaled DXY is only in the linked results. Update this section when the check since launch ends, whatever its result |
 | Folded: where value is made | Would counting trade differently change the answer? | A one-off note on the [study](#what-if-trade-were-counted-where-value-is-made): the largest changes in weight, and the dollar's change both ways. Its figures are dated and fixed, so they are not updated each day |
 | Data and method | How is it made? | Links to the method, test results, code, data files, their guide and revisions |
-| Folded: chart for other websites | Can I use this on my site? | A choice of period and colours, the code to copy, and the chart as it will look. See [Chart for other websites](#chart-for-other-websites) |
+| Folded: chart for other websites | Can I use this on my site? | A choice of period or own dates, and colours, the code to copy, and the chart as it will look. See [Chart for other websites](#chart-for-other-websites) |
 | Folded: sources | Where do the figures come from? | One table: what each source is used for, a link to it, and the dates it covers |
 
 **The daily figures come first, and studies and method notes are folded (Craig, 2026-12-28).** Each folded part shows its question and a one-line answer, and opens on the same page. They are folded rather than moved to a second page so that links already shared, such as `#dxy`, `#value` and `#sooner`, keep working: a link to a folded part opens it. Folded text needs no JavaScript to open. New studies go here, not among the daily figures. The one-line answers follow the same rules on claims as the rest of the page.
@@ -1115,7 +1119,7 @@ The key terms in these sentences are in bold: the kind and size of move, and the
 - The page works at 360 pixels wide without sideways scrolling, except inside tables.
 - Meet WCAG 2.2 AA for contrast, focus and keyboard use.
 - The headline and latest figures are written into the HTML at build time, so they appear without JavaScript and in link previews.
-- No third-party scripts or fonts. Target under 300 KB for the first load **(proposed)**. The page is about 235 KB, or 75 KB as sent, with all five periods included. About half is the lines for single currencies. "5Y" and "All" are drawn from one point a week, plus the marked days. Everything it draws for them is in the one file, so no data can fail to load separately. Only a visitor who picks dates loads more: three data files, about 470 KB as sent.
+- No third-party scripts or fonts. Target under 300 KB for the first load **(proposed)**. The page is about 240 KB, or 75 KB as sent, with all five periods included. About half is the lines for single currencies. "5Y" and "All" are drawn from one point a week, plus the marked days. Everything it draws for them is in the one file, so no data can fail to load separately. Only a visitor who picks dates loads more: three data files, about 470 KB as sent.
 
 ### States
 
@@ -1159,7 +1163,7 @@ Decided on 2026-12-28:
 - One trade-weighted headline index. The Market Index and the gap are dropped, and capital flows become a comparison.
 - Judge it on tracking the Fed, freshness and explanation.
 - Explain the data files in a guide, and offer a TradingView indicator that applies our weights to TradingView's rates.
-- Offer a small chart for other websites (Craig, 2026-12-28).
+- Offer a small chart for other websites, which can take its own dates (Craig, 2026-12-28).
 - Publish on a public GitHub Pages site, updated daily by a GitHub Action, labelled beta.
 - Add Vietnam from the September 2021 review, using Norges Bank's rate.
 - Switch to the Bank of Canada's rates from May 2017, after a [study](#would-new-york-rates-match-daily-moves-better).

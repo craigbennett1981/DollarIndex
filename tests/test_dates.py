@@ -19,7 +19,7 @@ NODE = shutil.which("node")
 PAIRS, SEED = 300, 20261228
 RUN = """
 const fs=require("fs"),[,,script,given]=process.argv,{X,files,ask}=JSON.parse(fs.readFileSync(given));
-const own=new Function(fs.readFileSync(script,"utf8")+"\\nreturn ownDates")()(X,files);
+const own=new Function(fs.readFileSync(script.replace("dates.js","date-rules.js"),"utf8")+fs.readFileSync(script,"utf8")+"\\nreturn ownDates")()(X,files);
 const trim=o=>{for(const k of["line","index","dates","at"])delete o[k];return o};
 const answers=ask.map(q=>q.find?own.find(...q.find):(P=>({...(q.short?trim({...P}):P),each:Object.fromEntries((q.each||Object.keys(X.currencies)).map(c=>[c,(q.short?trim:x=>x)(own.currency(c,P))]))}))(own.period(...q.days)));
 fs.writeFileSync(given,JSON.stringify(answers));

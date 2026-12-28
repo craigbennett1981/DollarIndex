@@ -497,6 +497,11 @@ def read_beside(name):
         return file.read()
 
 
+def scripts(*names):
+    """Scripts to put in a page, without their comments."""
+    return "".join(re.sub(r"^//.*\n", "", read_beside(name), flags=re.M) for name in names)
+
+
 def build(files):
     """The finished page, from the published files: {name in site/: text}."""
     content, summary = data(files), json.loads(files["data/summary.json"])
@@ -515,9 +520,9 @@ def build(files):
     about = (f"A free index of US dollar strength against {count} currencies, weighted by trade. "
              "Updated every working day, with what moved the dollar.")
     said = notices(summary, content["fed_to"])
-    template, script = (read_beside(name) for name in ("page.html", "dates.js"))
+    template = read_beside("page.html")
     return render(template, {
-        "own_dates": re.sub(r"^//.*\n", "", script, flags=re.M), "first_date": summary["base_date"], "last_date": summary["data_date"],
+        "own_dates": scripts("date-rules.js", "dates.js"), "first_date": summary["base_date"], "last_date": summary["data_date"],
         "first_day": day(summary["base_date"]),
         "head": escape(shown["head"]), "below": shown["below"], "below_plain": re.sub("</?b>", "", shown["below"]),
         "size": shown["size"], "date": day(summary["data_date"], True),
@@ -546,14 +551,33 @@ def embed_code():
 def embed(files):
     """The small chart that other websites can show, with the same figures and words as the page."""
     content = data(files)
-    shown = {k: {"head": p["head"], "below": re.sub("</?b>", "", p["below"]), "from": p["from"],
+    shown = {k: {"head": p["head"], "below": re.sub("</?b>", "", p["below"]), "span": f"since {p['from']}", "weekly": k in WEEKLY,
                  "dates": p["line"]["dates"], "ours": p["line"]["ours"]} for k, p in content["periods"].items()}
-    drawn = {"address": ADDRESS, "date": content["date"], "late_after": LATE_AFTER, "default": DEFAULT, "periods": shown}
-    with open(os.path.join(os.path.dirname(__file__), "embed.html"), encoding="utf-8") as file:
-        return render(file.read(), {
-            "name": escape(NAME), "address": ADDRESS, "head": escape(shown[DEFAULT]["head"]), "below": shown[DEFAULT]["below"],
-            "day": day(content["date"]), "licences": REPO + "/blob/main/docs/data-guide.md#reusing-the-data",
-            "data": json.dumps(drawn, separators=(",", ":")).replace("<", "\\u003c")})
+    drawn = {"address": ADDRESS, "date": content["date"], "late_after": LATE_AFTER, "default": DEFAULT, "periods": shown,
+             "files": hashlib.sha256("".join(embed_dates(files).values()).encode()).hexdigest()[:10]}
+    return render(read_beside("embed.html"), {
+        "own_dates": scripts("date-rules.js", "embed-dates.js"), "name": escape(NAME), "address": ADDRESS, "head": escape(shown[DEFAULT]["head"]), "below": shown[DEFAULT]["below"],
+        "day": day(content["date"]), "licences": REPO + "/blob/main/docs/data-guide.md#reusing-the-data",
+        "data": json.dumps(drawn, separators=(",", ":")).replace("<", "\\u003c")})
+
+
+def embed_dates(files):
+    """What the small chart reads when a site chooses its own dates: {name in site/: text}.
+
+    The index and its weights are in one file. The currencies' levels, needed only on the first and last day, are split by year.
+    """
+    table, held = rows(files["data/series.csv"]), {}
+    dates, ours = [r["date"] for r in table], column(table, "dollar")
+    for r in rows(files["data/weights.csv"]):
+        if r["series"] == "dollar" and r["effective"] <= dates[-1]:
+            held.setdefault(r["effective"], {})[r["currency"]] = float(r["weight_percent"])
+    header, *lines = files["data/currencies.csv"].splitlines()
+    years = {}
+    for text in lines:
+        years.setdefault(text[:4], [header]).append(text)
+    base = {"dates": dates, "levels": ours, "weights": sorted(held.items()), "marked": [i for i, _ in big_moments(dates, ours)]}
+    return {"embed/days.json": json.dumps(base, separators=(",", ":")) + "\n",
+            **{f"embed/{year}.csv": "\n".join(part) + "\n" for year, part in years.items()}}
 
 
 def for_crawlers(files):

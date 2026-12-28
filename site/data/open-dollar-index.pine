@@ -1,6 +1,6 @@
 //@version=6
 // Open Dollar Index (beta): the US dollar against its main trading partners' currencies, weighted by US trade.
-// Spec 1.18, weights to the September 2026 review. Built automatically; do not edit by hand.
+// Spec 1.19, weights to the September 2026 review. Built automatically; do not edit by hand.
 //
 // The weights are the Open Dollar Index's own. The exchange rates are TradingView's, read at another time of day,
 // so this line follows the published index closely but does not match it exactly.
