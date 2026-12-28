@@ -619,6 +619,28 @@ The second would catch a rate the wrong way round, a wrong currency or a slow dr
 - The page shows the difference between our change and the Fed's for the same dates.
 - Five people who have not seen the page can each say, within a minute, whether the dollar is up or down, what moved it most, and whether the move was broad **(proposed)**.
 
+### Does the TradingView indicator work out the same index?
+
+**Question:** does our [TradingView indicator](#published-files) do the index's arithmetic correctly, and how far can its line stray from ours? It applies our weights to TradingView's own exchange rates, because TradingView cannot read our files. These rules were fixed on 2026-12-28, before the indicator was written.
+
+**1. The arithmetic,** checked by tests on every build. The weights and starting values in the indicator are read back out of its text, and its steps are repeated on *our* exchange rates.
+
+- Every weight is the published one, to four decimals.
+- From 31 January 2011, every day is within 0.01 of the published index.
+- Started at any later September review instead, the latest value is within 0.01 of the published one.
+
+The indicator's own code is also run once, outside TradingView, on our rates. The same 0.01 applies.
+
+**2. Other rates,** reported and not judged. The index rebuilt on ECB rates alone shows how far a different reading of the same currencies drifts from the published line. TradingView's rates may drift by more or less.
+
+**3. On TradingView itself.** Only a person with an account can check this. On a daily EURUSD chart, before the indicator is published there:
+
+- It runs without an error and names no missing currency.
+- On the latest day we have published, its level is within 1% of ours.
+- On each of the last five days we have published, its daily change is within 0.3 points of ours.
+
+If any of these fails, do not publish it on TradingView until the cause is known. Passing shows that it follows our index, not that it is better than any other.
+
 ### Rules for any future "better than the Fed" claim
 
 1. Fix the target, sample, method and pass mark before looking at results.
