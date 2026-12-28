@@ -1,9 +1,11 @@
 """The page, built from the published files so the two cannot disagree. Design: docs/index-spec.md.
 
-Every figure and sentence is worked out here. The browser only draws them.
+Every figure and sentence for the set periods is worked out here, and the browser only draws them. For a visitor's
+own dates the browser works them out, in dates.js.
 """
 import csv
 import datetime
+import hashlib
 import io
 import json
 import os
@@ -16,7 +18,7 @@ from . import NAME
 from .calc import period_starts
 from .canada import CURRENCIES as BANK_QUOTES
 from .countries import NAMES
-from .economies import PARTS
+from .economies import IN_ADVANCED, PARTS
 from .moments import NOTES, TURN, turns
 
 PERIODS = ("1W", "1M", "1Y", "5Y", "All")
@@ -388,6 +390,14 @@ def sources(summary, fed_to):
     ]
 
 
+OWN_DATES = ("series", "currencies", "weights")  # files in site/data/ that the browser reads for a visitor's own dates
+
+
+def version_of(files):
+    """Changes whenever one of those files does, so a browser never mixes an old copy with a new page."""
+    return hashlib.sha256("".join(files[f"data/{name}.csv"] for name in OWN_DATES).encode()).hexdigest()[:10]
+
+
 def members_gone(steps):
     """Currencies that were in the index and have left: [(name, review it joined at, review it left at)]."""
     reviews = sorted(steps)
@@ -450,8 +460,10 @@ def data(files):
         "currencies": one_by_one(dates, {c: column(each, c) for c in now["dollar"]}, steps, added["dollar"], main,
                                  {k: [periods[k]["line"]["dates"][i] for i in v] for k, v in drawn.items()}, ours),
         "drawn": {"All": drawn["All"]}, "rate_sources": rate_sources(), "gone": members_gone(steps),
+        "left": {c: NAMES[c] for c in sorted({c for s in steps.values() for c in s} - set(now["dollar"]))},
+        "advanced": sorted(IN_ADVANCED), "files": version_of(files),
         "reviews": [int(d[:4]) for d in sorted(steps)], "largest": max(now["dollar"], key=lambda c: steps[max(steps)][c]),
-        "date": dates[-1], "default": DEFAULT, "late_after": LATE_AFTER, "fed_to": day(max(fed)) if fed else None,
+        "date": dates[-1], "default": DEFAULT, "late_after": LATE_AFTER, "fed_to": day(max(fed)) if fed else None, "fed_day": max(fed) if fed else None,
         "since": f"{datetime.date.fromisoformat(dates[0]):%B %Y}", "years": int(dates[-1][:4]) - int(dates[0][:4]),
         "moments": [m for _, m in moments], "turn": f"{TURN:g}", "periods": periods, "review": groups["review"],
         "moved": [{"name": NAMES[m["currency"]], "from": m["from"], "to": m["to"]} for m in groups["moved"]],
@@ -480,6 +492,11 @@ def described(summary, about):
          "version": summary["version"], "isAccessibleForFree": True}]}
 
 
+def read_beside(name):
+    with open(os.path.join(os.path.dirname(__file__), name), encoding="utf-8") as file:
+        return file.read()
+
+
 def build(files):
     """The finished page, from the published files: {name in site/: text}."""
     content, summary = data(files), json.loads(files["data/summary.json"])
@@ -498,24 +515,26 @@ def build(files):
     about = (f"A free index of US dollar strength against {count} currencies, weighted by trade. "
              "Updated every working day, with what moved the dollar.")
     said = notices(summary, content["fed_to"])
-    with open(os.path.join(os.path.dirname(__file__), "page.html"), encoding="utf-8") as file:
-        return render(file.read(), {
-            "head": escape(shown["head"]), "below": shown["below"], "below_plain": re.sub("</?b>", "", shown["below"]),
-            "size": shown["size"], "date": day(summary["data_date"], True),
-            "day": day(summary["data_date"]), "source": escape(summary["source"]), "version": escape(summary["version"]), "name": escape(summary["name"]),
-            "title": escape(f"{summary['name']} (beta): daily trade-weighted US dollar index"), "about": escape(about),
-            "address": ADDRESS, "picture": ADDRESS + PICTURE, "count": str(count),
-            "described": json.dumps(described(summary, about), separators=(",", ":")).replace("<", "\\u003c"),
-            "sources": "".join(f"<tr><td>{escape(what)}</td><td>{where}</td><td>{escape(covers)}</td></tr>"
-                               for what, where, covers in sources(summary, content["fed_to"])),
-            "dxy_example": escape(example), "dxy_rows": compared, "dxy_chart": DXY_CHART, "dxy_rules": LINKS["ice"][1],
-            "files": link("files"), "embed_code": escape(embed_code()), "claim": escape(told[0]), "tests": escape(told[1]),
-            "split_tests": escape(split_tested(files["data/tracking.csv"])),
-            "sooner": escape(early[0]), "sooner_misses": escape(early[1]), "sooner_bars": early[2], "repo": REPO, "shown_at": SHOWN_AT,
-            "revisions": "Revisions" if revisions else "Revisions (none so far)",
-            "stats": "".join(f'<div class="{c}"><dt>{t}</dt><dd>{v}</dd></div>' for c, v, t in boxes),
-            "notices": "".join(f'<p class="warn">{escape(text)}</p>' for text in said),
-            "data": json.dumps(content, separators=(",", ":")).replace("<", "\\u003c")})
+    template, script = (read_beside(name) for name in ("page.html", "dates.js"))
+    return render(template, {
+        "own_dates": re.sub(r"^//.*\n", "", script, flags=re.M), "first_date": summary["base_date"], "last_date": summary["data_date"],
+        "first_day": day(summary["base_date"]),
+        "head": escape(shown["head"]), "below": shown["below"], "below_plain": re.sub("</?b>", "", shown["below"]),
+        "size": shown["size"], "date": day(summary["data_date"], True),
+        "day": day(summary["data_date"]), "source": escape(summary["source"]), "version": escape(summary["version"]), "name": escape(summary["name"]),
+        "title": escape(f"{summary['name']} (beta): daily trade-weighted US dollar index"), "about": escape(about),
+        "address": ADDRESS, "picture": ADDRESS + PICTURE, "count": str(count),
+        "described": json.dumps(described(summary, about), separators=(",", ":")).replace("<", "\\u003c"),
+        "sources": "".join(f"<tr><td>{escape(what)}</td><td>{where}</td><td>{escape(covers)}</td></tr>"
+                           for what, where, covers in sources(summary, content["fed_to"])),
+        "dxy_example": escape(example), "dxy_rows": compared, "dxy_chart": DXY_CHART, "dxy_rules": LINKS["ice"][1],
+        "files": link("files"), "embed_code": escape(embed_code()), "claim": escape(told[0]), "tests": escape(told[1]),
+        "split_tests": escape(split_tested(files["data/tracking.csv"])),
+        "sooner": escape(early[0]), "sooner_misses": escape(early[1]), "sooner_bars": early[2], "repo": REPO, "shown_at": SHOWN_AT,
+        "revisions": "Revisions" if revisions else "Revisions (none so far)",
+        "stats": "".join(f'<div class="{c}"><dt>{t}</dt><dd>{v}</dd></div>' for c, v, t in boxes),
+        "notices": "".join(f'<p class="warn">{escape(text)}</p>' for text in said),
+        "data": json.dumps(content, separators=(",", ":")).replace("<", "\\u003c")})
 
 
 def embed_code():

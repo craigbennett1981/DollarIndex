@@ -1,6 +1,6 @@
 # Open Dollar Index specification
 
-Status: draft v1.17, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
+Status: draft v1.18, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
 
 ## Purpose
 
@@ -630,6 +630,20 @@ Python works out the same figures separately, from the full-precision rates and 
 
 If any check fails, visitors cannot pick dates. The first five run again before each update is published. These checks say nothing about whether the index is a good one.
 
+**All passed, on data to 24 December 2026, with one difference explained below.** Over 306 pairs, the largest gaps were:
+
+| Figure | Largest gap |
+|---|---|
+| Changes in the index, groups and parts | 0.0001 points |
+| What each currency, group and part added | 0.0003 points |
+| The currencies' total beside the index's change | 0.0005 points |
+| The dollar against each currency | 0.001% |
+| Breadth | 0.7 points; every pair within 1 point |
+
+The set periods' dates give the same figures in every section but one. Since 2011, the dong shows +12.9% for a visitor's own dates and +12.8% under "All". Its first rate is from 4 January 2021, and "All", drawn every four weeks, starts its line on 13 January. The visitor's figure is the more exact. Figures shown to fewer decimals can also round differently in the last one.
+
+`python3 -m tests.test_dates` shows the gaps. The tests need Node, which GitHub's runners have, and are skipped on a computer without it.
+
 ### Does it explain?
 
 - Contributions add up exactly to the move shown, for every period.
@@ -830,7 +844,7 @@ The page is a static site on GitHub Pages, built from the public `DollarIndex` r
 Everything in the repository is public once pushed, including this spec. API keys go in GitHub Actions secrets, never in files.
 
 1. A scheduled GitHub Actions workflow fetches new source data.
-2. The calculator produces all series. **The browser does no index calculations;** it only draws published numbers.
+2. The calculator produces all series. **For the set periods the browser does no index calculations;** it only draws published numbers. For [a visitor's own dates](#a-visitors-own-dates) it works the figures out from the published files.
 3. The publishing checks run.
 4. If they pass and something changed, the workflow saves the results to the repository and deploys. If they fail, it does not deploy, so the last good page stays up.
 
@@ -922,7 +936,7 @@ Do not deploy unless:
 
 ## Page design
 
-The page is `site/index.html`, one file of about 225 KB. `python3 -m dollarindex build` makes it from the [published files](#published-files) and the layout in `dollarindex/page.html`. `dollarindex/page.py` works out every figure and sentence, so they can be tested, and the browser only draws them. The test results, missing currencies and weights also come from those files.
+The page is `site/index.html`, one file of about 235 KB. `python3 -m dollarindex build` makes it from the [published files](#published-files) and the layout in `dollarindex/page.html`. `dollarindex/page.py` works out every figure and sentence, so they can be tested, and the browser only draws them. The exception is [a visitor's own dates](#a-visitors-own-dates), worked out by `dollarindex/dates.js`. The test results, missing currencies and weights also come from those files.
 
 One sentence is still typed in by hand: that the safe-haven pattern has been weaker since 2019. Recheck it at each September review with `research/group_record.py`.
 
@@ -935,7 +949,7 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 | Name | What is this? | The index's name, and one line: the US dollar against 24 currencies, weighted by trade |
 | Beta notice | How far can I trust this? | See [Beta label](#beta-label) |
 | Headline | What happened? | A sentence written from the data, how broad and how large the move is, the data date, the index level, and changes over a month, a week and a year. The daily change comes last and smaller |
-| Controls | | Period: 1W, 1M, 1Y, 5Y, All. **1M is the default.** Periods follow the calendar and start from the last rate on or before that date. The controls stay in view and drive every section below |
+| Controls | | Period: 1W, 1M, 1Y, 5Y, All. **1M is the default.** Periods follow the calendar and start from the last rate on or before that date. The controls stay in view and drive every section below. "Pick dates" opens a form for [a visitor's own dates](#a-visitors-own-dates) |
 | Main chart | How did it get here? | The Open Dollar Index and the Fed's index, as change since the start of the period, with the [big moments](#big-moments-on-the-chart) marked |
 | What moved it | Which currencies? | Contributions as bars: the eight largest, the rest combined, and a total that matches the chart |
 | Breadth | Was it widespread? | One large percentage and a two-part bar |
@@ -959,6 +973,23 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 **Links open something to read, never a download.** The data files are linked where GitHub shows them as tables or text, and trade sources by their web page, not the file. The exact files used are in `data/inputs/files.csv`.
 
 The Fed's index is published later than ours. Draw it only as far as it goes, and compare changes only up to its last date.
+
+### A visitor's own dates
+
+Craig asked on 2026-12-28 for visitors to be able to pick their own dates. They choose a first and a last day, and the whole page follows: headline, chart, contributions, breadth, one currency, economies, groups and the comparison with the Fed. The level and the changes over a day, week, month and year at the top stay as they are, with their own date above them.
+
+1. **Any two days** from 31 January 2011 to the latest data. If a day has no rates, such as a weekend, use the last one before it, and say so.
+2. **The change runs from the first day's value to the last day's,** as for the set periods. Weights are those in force on each day, and breadth uses the weights on the last day.
+3. **The same headline rules** apply, with "little changed" at 0.3% for up to a week and 0.5% beyond. If the last day is not the latest one, the wording is in the past tense: "The dollar rose 3.4% from 5 Nov 2024 to 20 Jan 2025".
+4. **No sentence on how unusual the move is.** That needs the history of every move of the same length, and visitors tend to pick dates because something happened, so it would mislead.
+5. **The address holds both dates,** as in `#from=2024-11-05&to=2025-01-20`, with `&currency=MXN` if one was chosen, so a shared link keeps giving the same dates. A button copies it. An address written without `to` opens at the latest day. Older addresses with `period` work as before.
+6. **The Fed's figures** are compared up to its last date within the chosen ones. If it has none yet, the page says so. If it has none for one of the chosen days, such as a US holiday, the comparison uses the last day before it that both have, and the page says that too.
+7. If we have no rate for the chosen currency then, or it was not in the index, say so.
+8. Over two years, the lines are drawn once a week, plus the marked days.
+9. The browser loads `series.csv`, `currencies.csv` and `weights.csv` only when someone picks dates or opens a link with them.
+10. No causes, as everywhere else.
+
+The figures are checked by [these rules](#are-the-figures-for-a-visitors-own-dates-right).
 
 ### Big moments on the chart
 
@@ -1050,7 +1081,7 @@ Fixed rules write the headline for the chosen period, so nobody chooses the tone
 | 1 to 3 in 10 | "The move is smaller than usual: bigger than only about 2 in 10 monthly moves since 2011." |
 | Under 5% | "The move is unusually small: at least 95% of monthly moves since 2011 were bigger." |
 
-Five years and "All" have no such sentence. A note under the main chart says how the comparison is made, or why there is none.
+Five years, "All" and a visitor's own dates have no such sentence. A note under the main chart says how the comparison is made, or why there is none.
 
 The last case of the first table matters. In the old Economic Index, 9% of the one-year periods with a clear move went against most of the basket. The thresholds are **(proposed)**, and for one week "little changed" means under 0.3% **(proposed)**. No causes are given, because the data does not show them. The same goes for the notes on the [big moments](#big-moments-on-the-chart). The kind-of-move section reports figures and never says that nerves caused a move.
 
@@ -1066,12 +1097,12 @@ The key terms in these sentences are in bold: the kind and size of move, and the
 
 ### Behaviour
 
-- The address records the chosen period, so a view can be shared.
+- The address records the chosen period or dates, so a view can be shared.
 - Charts show exact values on hover, touch and arrow keys, and the main chart has a table version.
 - The page works at 360 pixels wide without sideways scrolling, except inside tables.
 - Meet WCAG 2.2 AA for contrast, focus and keyboard use.
 - The headline and latest figures are written into the HTML at build time, so they appear without JavaScript and in link previews.
-- No third-party scripts or fonts. Target under 300 KB for the first load **(proposed)**. The page is about 225 KB, or 70 KB as sent, with all five periods included. About half is the lines for single currencies. "5Y" and "All" are drawn from one point a week, plus the marked days. Everything it draws is in the one file, so no data can fail to load separately.
+- No third-party scripts or fonts. Target under 300 KB for the first load **(proposed)**. The page is about 235 KB, or 75 KB as sent, with all five periods included. About half is the lines for single currencies. "5Y" and "All" are drawn from one point a week, plus the marked days. Everything it draws for them is in the one file, so no data can fail to load separately. Only a visitor who picks dates loads more: three data files, about 470 KB as sent.
 
 ### States
 
@@ -1081,6 +1112,7 @@ All are built and tested.
 |---|---|
 | Normal | The page as above |
 | Data late | After more than five days without data, a notice giving the last data date; figures stay visible |
+| Daily files fail to load for a visitor's own dates | A message in the form, which can be tried again; the page keeps the period it had |
 | Weights overdue | A note that last year's weights are still in use, and why |
 | Values revised | No notice (Craig, 2026-12-28; this replaces a 30-day note). The revision record, with reasons, stays linked under "Data and method" |
 | Fed index missing | Our figures as usual; the Fed line and comparison are left out, with a note |
