@@ -32,7 +32,7 @@ All four are weighted geometric averages. They differ mainly in which currencies
 | Weights change | Every September | Every year | Every year | Fixed |
 | Euro's weight | 22.6% | 21.0% | About 43% | 57.6% |
 | Includes China and Mexico | Yes | Yes | No | No |
-| Updated | Every working day, once live | Daily values, published weekly | Daily values, published weekly | Continuously during trading |
+| Updated | Every working day | Daily values, published weekly | Daily values, published weekly | Continuously during trading |
 
 Change in the dollar to 18 December 2026:
 
@@ -54,7 +54,7 @@ Sources: [ICE methodology](https://www.ice.com/publicdocs/data/ICE_FX_Indexes_Me
 
 ## Status
 
-The page is in `site/`. It is not live yet. To see it, open `site/index.html` in a browser.
+The page is live at <https://craigbennett1981.github.io/DollarIndex/> and updates every working day. It is built in `site/`.
 
 **An [earlier design](docs/archive/index-spec-v0.11.md) had two indices, Economic and Market, and both failed validation.** The Economic Index matched the Federal Reserve's broad dollar index at explaining US import prices and exports, but did not beat it. The Market Index was worse than the Fed's at tracking financial stress, volatility and credit spreads. For all of these uses, prefer the Fed's index. Their code and results are kept in `docs/archive/first-design.tar.gz` and `data/validation/`, not in the current project.
 

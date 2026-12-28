@@ -1,6 +1,6 @@
 # Dollar index specification
 
-Status: draft v1.6, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) is built in `site/` but not yet live, because the daily workflow and launch come next. The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
+Status: draft v1.6, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
 
 ## Purpose
 
@@ -507,7 +507,7 @@ Decided on 2026-12-28:
 
 | # | Decision | Draft position |
 |---|---|---|
-| 1 | Allow a beta launch after the tracking tests pass, instead of after beating the Fed | Yes |
+| 1 | Allow a beta launch after the tracking tests pass, instead of after beating the Fed | Yes; decided at launch, 2026-12-28 |
 | 2 | Review date | First weekday of September |
 | 3 | Joining and leaving thresholds | 0.5% and 0.4% |
 | 4 | Group rule | Ten years of weekly data, *t* of ±2 |
@@ -524,7 +524,7 @@ Decided on 2026-12-28:
 4. The financial comparison on the new members, with Taiwan. **Done.**
 5. Remove the Market Index, gap, blends, caps and 36-version range from the code. Keep the old results in `data/validation/`. **Done;** every published figure stayed the same.
 6. The page: a redrawn mockup, then the real page against the published file formats. **Done.**
-7. The scheduled workflow and publishing checks. **Added; switched off until launch.** Then a beta launch.
+7. The scheduled workflow and publishing checks. **Done; the beta launched on 2026-12-28.**
 
 Each step ends with its tests passing. The first design's simulations are in its [archive](#lessons-from-the-first-design), the groups' record is in `research/group_record.py`, and the checks on capital-flow weights are in `research/flow_choices.py`.
 
