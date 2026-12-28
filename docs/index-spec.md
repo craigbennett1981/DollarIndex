@@ -656,6 +656,36 @@ If any of these fails, do not publish it on TradingView until the cause is known
 
    Each pixel is worth less than 0.06 points, so the measurement is much finer than the 1% mark. The last row comes from a screenshot whose axis labels were cut off; its scale was worked out from the gridlines and the level shown. The one published day TradingView did display, 9 January 2023, read 132.95 against our 132.77. Across the 1,937 days in the longest screenshot, from mid-2019, the line was 0.2% from ours on average.
 
+### Does the small chart work on other people's sites?
+
+**Question:** does the [chart for other websites](#chart-for-other-websites) show the right figures, whole and readable, on pages we don't control? These rules were fixed on 2026-12-28, before the chart was written.
+
+**1. The figures,** checked by tests on every build.
+
+- For each period, the headline, the line and its last value are the ones the main page shows, and the last value rounds to the published change.
+- It always shows the index's name, the word "Beta", the date of the data, its sources and a link to the page.
+- It is under 60 KB, and the main page stays under 300 KB.
+
+**2. On another site.** The code is copied from our page as a visitor would copy it, and pasted into a plain page served from a different address. In every combination of the five periods, light and dark, and widths of 280, 320, 480, 640 and 800 pixels:
+
+- nothing is cut off, overlaps or needs scrolling, and the chart is at least 100 pixels high;
+- the headline is the one for the period chosen.
+
+**3. Good manners,** on the same page:
+
+- it asks for nothing but itself, sets no cookie, stores nothing in the browser and logs no error;
+- links open outside the frame, so the reader keeps the host's page;
+- text has a contrast of at least 4.5 to 1 and the line at least 3 to 1, in light and dark;
+- every link, and the chart's values, can be reached with the keyboard.
+
+**4. When things go wrong:**
+
+- with scripts blocked, the name, beta label, a headline that names its own period, the date, the sources and the link still show;
+- six days after the last data, it says that there is no new data;
+- an unknown option in the address gives the default, not a blank or broken chart.
+
+If any of these fails, fix it and run them all again before publishing. Only Chromium is available for these checks, so passing does not show that the chart looks the same in Safari or Firefox.
+
 ### Rules for any future "better than the Fed" claim
 
 1. Fix the target, sample, method and pass mark before looking at results.
