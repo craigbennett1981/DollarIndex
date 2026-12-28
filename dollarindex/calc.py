@@ -10,6 +10,7 @@ from math import exp, fsum, log
 
 TOLERANCE = 1e-9
 PERIODS = {"1M": 1, "1Y": 12, "5Y": 60}  # calendar months
+SIZED = ("1W", "1M", "1Y")  # compared with earlier moves; the history holds too few separate longer periods
 
 
 class Rates:
@@ -144,11 +145,28 @@ def months_before(date, months):
     return f"{year}-{month + 1:02d}-{min(day, calendar.monthrange(year, month + 1)[1]):02d}"
 
 
+def period_start(dates, end, period):
+    """Index of the last rate on or before the start of the period ending at index `end`; -1 if there is none."""
+    if period == "1W":
+        begin = (datetime.date.fromisoformat(dates[end]) - datetime.timedelta(days=7)).isoformat()
+    else:
+        begin = months_before(dates[end], PERIODS[period])
+    return bisect_right(dates, begin) - 1
+
+
 def period_starts(dates):
     """Index of the last rate on or before the start of each period."""
     last = len(dates) - 1
-    week = (datetime.date.fromisoformat(dates[-1]) - datetime.timedelta(days=7)).isoformat()
-    starts = {"1D": last - 1, "1W": max(0, bisect_right(dates, week) - 1)}
-    for name, months in PERIODS.items():
-        starts[name] = max(0, bisect_right(dates, months_before(dates[-1], months)) - 1)
-    return {**starts, "All": 0}
+    return {"1D": last - 1, **{name: max(0, period_start(dates, last, name)) for name in ("1W", *PERIODS)}, "All": 0}
+
+
+def move_sizes(dates, index, period):
+    """{position: size of the move over the period ending there}, as an absolute log change x 100."""
+    starts = ((end, period_start(dates, end, period)) for end in range(len(dates)))
+    return {end: 100 * abs(log(index[end] / index[start])) for end, start in starts if start >= 0}
+
+
+def smaller_moves(dates, index, period):
+    """(% of earlier moves over the same length of time that were smaller than the latest, how many there were)."""
+    *earlier, latest = move_sizes(dates, index, period).values()
+    return 100 * sum(size < latest for size in earlier) / len(earlier), len(earlier)

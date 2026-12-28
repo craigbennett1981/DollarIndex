@@ -289,6 +289,9 @@ def outputs():
         contributions = calc.daily_contributions(rates, schedule)
         levels[name] = calc.levels(contributions)
         summaries[name], added[name] = summarise(rates, schedule, contributions, levels[name])
+    for period in calc.SIZED:
+        share, count = calc.smaller_moves(rates.dates, levels["dollar"], period)
+        summaries["dollar"]["periods"][period]["smaller_moves"] = {"percent": round(share, 2), "of": count}
     stored, today = groups.by_review(table(path("inputs", "groups.csv"))), rates.dates[-1]
     section, lines = summarise_groups(rates, schedules["dollar"], stored)
     section["imf_report"] = groups.edition_known(table(path("inputs", "regimes.csv")), section["review"])

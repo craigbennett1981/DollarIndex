@@ -1,7 +1,7 @@
 {
   "name": "Open Dollar Index",
   "status": "beta",
-  "version": "1.11",
+  "version": "1.12",
   "note": "Beta: experimental, not for decisions. It follows the Federal Reserve's method closely but is not official. Past values may change.",
   "source": "Sources: Bank of Canada, from May 2017, converted by us to rates against the US dollar; ECB statistics. Dollar rates and indices are our own calculations. Taiwan dollar: Central Bank of the Republic of China (Taiwan). Vietnamese dong: Norges Bank.",
   "data_date": "2026-12-24",
@@ -21,19 +21,31 @@
           "from": "2026-12-17",
           "change": -0.2563,
           "breadth": 32.77,
-          "breadth_leaves_out": []
+          "breadth_leaves_out": [],
+          "smaller_moves": {
+            "percent": 31.29,
+            "of": 4065
+          }
         },
         "1M": {
           "from": "2026-11-24",
           "change": 1.3617,
           "breadth": 87.32,
-          "breadth_leaves_out": []
+          "breadth_leaves_out": [],
+          "smaller_moves": {
+            "percent": 62.9,
+            "of": 4049
+          }
         },
         "1Y": {
           "from": "2025-12-24",
           "change": 5.4162,
           "breadth": 85.27,
-          "breadth_leaves_out": []
+          "breadth_leaves_out": [],
+          "smaller_moves": {
+            "percent": 72.4,
+            "of": 3812
+          }
         },
         "5Y": {
           "from": "2021-12-24",

@@ -1,6 +1,6 @@
 # Open Dollar Index specification
 
-Status: draft v1.11, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
+Status: draft v1.12, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
 
 ## Purpose
 
@@ -510,6 +510,25 @@ The page gives the answer in tenths, so 5 points is half a step. A week is allow
 
 Reported but not judged: the same figures before and after May 2017; how often the two are within 10 points; and how much *U* would change if only separate, non-overlapping periods were counted.
 
+**Result, run on 2026-12-28: all three pass,** on 3,907 days to 18 December 2026. The week and the month pass narrowly.
+
+| | One week | One month | One year |
+|---|---:|---:|---:|
+| Average difference, in points | 8.8 | 4.8 | 2.3 |
+| Pass mark | 10 | 5 | 5 |
+| Before May 2017 | 14.0 | 7.4 | 2.5 |
+| Since May 2017 | 5.4 | 3.2 | 2.1 |
+| Days within 10 points | 70% | 87% | 99% |
+| Average change if only separate periods were counted | 0.7 | 2.1 | 7.7 |
+
+- **Read the tenths as approximate.** By the Fed's index a monthly move could easily fall in the next tenth, and a weekly one more often. The page therefore says "about".
+- **The match is much closer since May 2017,** when our rates begin to cover the hour the Fed reads its own. New moves are of that kind, but they are compared with a history that includes the older ones.
+- **The yearly answer is the least certain, for another reason.** The history holds only about 15 separate years, and which ones are counted changes the answer by almost a step. The page says so.
+
+On 24 December 2026 the shares were 31% for the week, 63% for the month and 72% for the year.
+
+Run `python3 research/move_size.py` to repeat the check.
+
 ### Does it explain?
 
 - Contributions add up exactly to the move shown, for every period.
@@ -671,7 +690,7 @@ If a deployment fails after the data is saved, the retry finds nothing new, so r
 
 | File | Contents |
 |---|---|
-| `summary.json` | Latest values, changes, breadth, group changes, missing currencies, data date, name, status and version |
+| `summary.json` | Latest values, changes, breadth, how many earlier moves were smaller, group changes, missing currencies, data date, name, status and version |
 | `series.csv` | Daily values of the headline, groups, financial comparison, and the Fed's broad index rebased to 100 on the same day |
 | `contributions.json` | Contributions for each period, for the headline and the financial comparison |
 | `weights.csv` | Weights in force, by series, currency and effective date, with each headline currency's group and the US trade behind its weight, in millions of dollars |
@@ -717,7 +736,7 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 |---|---|---|
 | Name | What is this? | The index's name, and one line: the US dollar against 24 currencies, weighted by trade |
 | Beta notice | How far can I trust this? | See [Beta label](#beta-label) |
-| Headline | What happened? | A sentence written from the data, the data date, the index level, and changes over a month, a week and a year. The daily change comes last and smaller |
+| Headline | What happened? | A sentence written from the data, how broad and how large the move is, the data date, the index level, and changes over a month, a week and a year. The daily change comes last and smaller |
 | Controls | | Period: 1W, 1M, 1Y, 5Y, All. **1M is the default.** Periods follow the calendar and start from the last rate on or before that date. The controls stay in view and drive every section below |
 | Main chart | How did it get here? | The Open Dollar Index and the Fed's index, as change since the start of the period |
 | What moved it | Which currencies? | Contributions as bars: the eight largest, the rest combined, and a total that matches the chart |
@@ -771,13 +790,15 @@ Fixed rules write the headline for the chosen period, so nobody chooses the tone
 
 | Smaller earlier moves | Wording for a month |
 |---|---|
-| All of them | "That is the biggest monthly move since 2011." |
-| 95% or more | "That is unusually large: bigger than at least 95% of monthly moves since 2011." |
-| 9 in 10 | "That is unusually large: bigger than about 9 in 10 monthly moves since 2011." |
-| 7 or 8 in 10 | "That is larger than usual: bigger than about 7 in 10 monthly moves since 2011." |
-| 4 to 6 in 10 | "That is an ordinary size: bigger than about 5 in 10 monthly moves since 2011." |
-| 1 to 3 in 10 | "That is smaller than usual: bigger than only about 2 in 10 monthly moves since 2011." |
-| Under 5% | "That is unusually small: at least 95% of monthly moves since 2011 were bigger." |
+| All of them | "It is the biggest monthly move since 2011." |
+| 95% or more | "The move is unusually large: bigger than at least 95% of monthly moves since 2011." |
+| 9 in 10 | "The move is unusually large: bigger than about 9 in 10 monthly moves since 2011." |
+| 7 or 8 in 10 | "The move is larger than usual: bigger than about 7 in 10 monthly moves since 2011." |
+| 4 to 6 in 10 | "The move is ordinary in size: bigger than about 5 in 10 monthly moves since 2011." |
+| 1 to 3 in 10 | "The move is smaller than usual: bigger than only about 2 in 10 monthly moves since 2011." |
+| Under 5% | "The move is unusually small: at least 95% of monthly moves since 2011 were bigger." |
+
+Five years and "All" have no such sentence. A note under the main chart says how the comparison is made, or why there is none.
 
 The last case of the first table matters. In the old Economic Index, 9% of the one-year periods with a clear move went against most of the basket. The thresholds are **(proposed)**, and for one week "little changed" means under 0.3% **(proposed)**. No causes are given, because the data does not show them. The kind-of-move section reports figures and never says that nerves caused a move.
 
@@ -827,6 +848,7 @@ All are built and tested.
 12. Each headline case above is produced by a test, including a move that goes against most of the basket.
 13. The debt-by-currency inputs, plus dollar debt and debt in currencies the tables do not identify, equal Treasury's published total within rounding, except in 2010, when Treasury's file leaves out small issuers worth $0.8 billion.
 14. Our trade shares, rescaled to the Fed's 26 currencies, closely match the Fed's published weights for the same year. Pass marks: average absolute difference at most 0.10 points, largest at most 0.75. **Result, 2007 to 2024:** 0.014 and 0.11. Pass.
+15. The share of earlier moves that were smaller matches a case worked out by hand, counts falls and rises alike, and uses only periods with a full history behind them.
 
 Test 9 treats "neither" as a group.
 

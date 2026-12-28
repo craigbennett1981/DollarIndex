@@ -1,10 +1,10 @@
 """Acceptance tests for the calculator. Numbers refer to docs/index-spec.md."""
 import random
 import unittest
-from math import fsum, log
+from math import exp, fsum, log
 
 from dollarindex.calc import (Rates, Schedule, breadth, daily_contributions, levels, nominal_index,
-                              period_contributions)
+                              period_contributions, smaller_moves)
 
 D = ["2026-01-01", "2026-01-02", "2026-01-05", "2026-01-06", "2026-01-07"]
 
@@ -82,6 +82,20 @@ class Acceptance(unittest.TestCase):
         for now, want in (([2, 2], 100), ([0.5, 0.5], 0), ([1, 1], 50), ([2, 0.5], 70)):
             rates = Rates(D[:2], {"A": [1, now[0]], "B": [1, now[1]]})
             self.assertAlmostEqual(breadth(rates, weights, 0, 1), want)
+
+    def test_15_how_unusual(self):
+        # Weekly moves by hand: 10, 20 and 10 up, then 15 down as a log change. Only one of the three was larger.
+        dates, logs = ["2026-01-01", "2026-01-08", "2026-01-15", "2026-01-22", "2026-01-29"], [0, 10, 30, 40, 25]
+        index = [100 * exp(v / 100) for v in logs]
+        share, count = smaller_moves(dates, index, "1W")
+        self.assertAlmostEqual(share, 100 * 2 / 3)
+        self.assertEqual(count, 3)
+        # With no value a week back, the last one before it is used: 2026-01-30 is measured from the 22nd.
+        dates.append("2026-01-30")
+        self.assertEqual(smaller_moves(dates, index + [index[3] * exp(0.3)], "1W"), (100, 4))
+        # A month needs a full month behind it, so the only earlier one ends on 1 February.
+        months = ["2026-01-01", "2026-01-31", "2026-02-01", "2026-02-28"]
+        self.assertEqual(smaller_moves(months, [100, 150, 101, 160], "1M"), (100, 1))
 
     def test_breadth_leaves_out_a_currency_with_no_rate_yet(self):
         rates = Rates(D[:2], {"A": [1, 2], "B": [1, 0.5], "C": [None, 1]})

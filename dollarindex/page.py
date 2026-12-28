@@ -20,6 +20,7 @@ DEFAULT = "1M"
 WEEKLY = ("5Y", "All")  # long periods are drawn from one point a week
 OVER = {"1W": "over the past week", "1M": "over the past month", "1Y": "over the past year",
         "5Y": "over the past five years"}
+EACH = {"1W": "weekly", "1M": "monthly", "1Y": "yearly"}
 LITTLE, LITTLE_WEEK = 0.5, 0.3
 BROAD, HALF = 67, 50
 REPO = "https://github.com/craigbennett1981/DollarIndex"
@@ -73,6 +74,22 @@ def sentence(change, breadth, period, start=None):
     if share >= HALF:
         return head, f"The move is uneven: it {moved} against {share}% of the basket."
     return head + ", driven by a few currencies", f"It {moved} against only {share}% of the basket."
+
+
+def unusual(share, period, since):
+    """How large the move is, from the share of earlier moves that were smaller, in %. Empty if it is not known."""
+    if share is None:
+        return ""
+    moves, tenths = f"{EACH[period]} moves since {since[:4]}", min(9, max(1, round(share / 10)))
+    if share == 100:
+        return f"It is the biggest {EACH[period]} move since {since[:4]}."
+    if share >= 95:
+        return f"The move is unusually large: bigger than at least 95% of {moves}."
+    if share < 5:
+        return f"The move is unusually small: at least 95% of {moves} were bigger."
+    size = ("unusually large" if tenths == 9 else "larger than usual" if tenths >= 7 else
+            "ordinary in size" if tenths >= 4 else "smaller than usual")
+    return f"The move is {size}: bigger than {'only ' if tenths < 4 else ''}about {tenths} in 10 {moves}."
 
 
 def on_or_before(dates, date):
@@ -231,7 +248,8 @@ def data(files):
         found = main["periods"][period]
         head, below = sentence(found["change"], found["breadth"], period, found["from"])
         periods[period] = {
-            "head": head, "below": below, "from": day(found["from"]), "change": round(found["change"], 2),
+            "head": head, "below": below,
+            "size": unusual(found.get("smaller_moves", {}).get("percent"), period, summary["base_date"]), "from": day(found["from"]), "change": round(found["change"], 2),
             "breadth": round(found["breadth"]), "regrouped": found["from"] < newest["dollar"],
             "unrated": [NAMES[c] for c in found["breadth_leaves_out"]],
             "bars": bars(added["dollar"][period], found["change"]),
@@ -241,6 +259,7 @@ def data(files):
                        for name, g in groups["groups"].items() if g["members"]]}
     return {
         "date": dates[-1], "default": DEFAULT, "late_after": LATE_AFTER, "fed_to": day(max(fed)) if fed else None,
+        "since": f"{datetime.date.fromisoformat(dates[0]):%B %Y}", "years": int(dates[-1][:4]) - int(dates[0][:4]),
         "periods": periods, "review": groups["review"],
         "moved": [{"name": NAMES[m["currency"]], "from": m["from"], "to": m["to"]} for m in groups["moved"]],
         "weights": [[NAMES[c], round(float(r["weight_percent"]), 1),
@@ -284,7 +303,7 @@ def build(files):
     said = notices(summary, content["fed_to"])
     with open(os.path.join(os.path.dirname(__file__), "page.html"), encoding="utf-8") as file:
         return render(file.read(), {
-            "head": escape(shown["head"]), "below": escape(shown["below"]), "date": day(summary["data_date"], True),
+            "head": escape(shown["head"]), "below": escape(shown["below"]), "size": escape(shown["size"]), "date": day(summary["data_date"], True),
             "day": day(summary["data_date"]), "source": escape(summary["source"]), "version": escape(summary["version"]), "name": escape(summary["name"]),
             "title": escape(f"{summary['name']} (beta): daily trade-weighted US dollar index"), "about": escape(about),
             "address": ADDRESS, "picture": ADDRESS + PICTURE, "count": str(count),

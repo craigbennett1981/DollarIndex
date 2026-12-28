@@ -12,7 +12,7 @@ from math import fsum
 from xml.etree import ElementTree
 
 from dollarindex import __main__ as cli
-from dollarindex import NAME, VERSION, ecb, page
+from dollarindex import NAME, VERSION, calc, ecb, page
 
 
 class Headline(unittest.TestCase):
@@ -37,6 +37,24 @@ class Headline(unittest.TestCase):
         self.assertIn("broad: it rose against 67%", page.sentence(2, 66.6, "1M")[1])
         self.assertIn("uneven: it rose against 66%", page.sentence(2, 66.4, "1M")[1])
         self.assertIn("since January 2011", page.sentence(2, 80, "All", "2011-01-31")[0])
+
+
+class Size(unittest.TestCase):
+    def test_each_case(self):
+        for share, words in (
+                (100, "It is the biggest monthly move since 2011."),
+                (99.98, "The move is unusually large: bigger than at least 95% of monthly moves since 2011."),
+                (95, "The move is unusually large: bigger than at least 95% of monthly moves since 2011."),
+                (94.99, "The move is unusually large: bigger than about 9 in 10 monthly moves since 2011."),
+                (72, "The move is larger than usual: bigger than about 7 in 10 monthly moves since 2011."),
+                (62.9, "The move is ordinary in size: bigger than about 6 in 10 monthly moves since 2011."),
+                (36, "The move is ordinary in size: bigger than about 4 in 10 monthly moves since 2011."),
+                (31, "The move is smaller than usual: bigger than only about 3 in 10 monthly moves since 2011."),
+                (5, "The move is smaller than usual: bigger than only about 1 in 10 monthly moves since 2011."),
+                (4.99, "The move is unusually small: at least 95% of monthly moves since 2011 were bigger."),
+                (None, "")):
+            with self.subTest(share=share):
+                self.assertEqual(page.unusual(share, "1M", "2011-01-31"), words)
 
 
 class Pieces(unittest.TestCase):
@@ -93,6 +111,19 @@ class Built(unittest.TestCase):
             self.assertAlmostEqual(fsum(g["points"] for g in shown["groups"]), published, delta=0.001)
         self.assertAlmostEqual(fsum(w[1] for w in content["weights"]), 100, delta=1)
         self.assertAlmostEqual(fsum(w[2] for w in content["weights"]), 100, delta=1)
+
+    def test_the_size_of_the_move_is_shown_only_where_the_history_is_long_enough(self):
+        content, html = page.data(self.files), page.build(self.files)
+        self.assertEqual([k for k, v in content["periods"].items() if v["size"]], ["1W", "1M", "1Y"])
+        self.assertIn(f'<p id="size">{content["periods"]["1M"]["size"]}</p>', html)
+
+    def test_a_little_changed_dollar_is_never_called_a_large_move(self):
+        table = page.rows(self.files["data/series.csv"])
+        dates, index = [r["date"] for r in table], page.column(table, "dollar")
+        for period in calc.SIZED:
+            sizes = list(calc.move_sizes(dates, index, period).values())
+            limit = page.LITTLE_WEEK if period == "1W" else page.LITTLE
+            self.assertLess(sum(s < limit for s in sizes) / len(sizes), 0.65, period)
 
     def test_trade_in_dollars_matches_the_weights_and_the_trade_tables(self):
         content, inputs = page.data(self.files), cli.load_inputs()

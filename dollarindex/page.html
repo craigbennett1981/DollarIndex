@@ -32,7 +32,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next",
 .top .warn{border:1px solid #5673b8;border-radius:10px;padding:12px 16px;margin:0 0 14px;color:#fff}.top .when{margin-top:26px}.warn a{color:#fff}
 .top .warn:has(.x){position:relative;padding-right:56px}.x{position:absolute;top:2px;right:2px;width:44px;height:44px;border:0;background:none;color:#fff;font-size:24px;line-height:1;cursor:pointer}#head:focus{outline:none}
 h1{font-size:clamp(31px,5vw,56px);line-height:1.06;margin:8px 0 12px;letter-spacing:-.02em;max-width:19ch;text-wrap:balance}
-.top #below{font-size:clamp(17px,1.7vw,20px);max-width:52ch}
+.top #below,.top #size{font-size:clamp(17px,1.7vw,20px);max-width:52ch}
 h2{font-size:clamp(21px,2.3vw,28px);line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
 .sub{color:var(--soft);margin:0 0 18px;max-width:68ch}.note{color:var(--soft);font-size:15px;margin:14px 0 0;max-width:72ch}
 .src{color:var(--soft);font-size:14px;margin:18px 0 0;max-width:90ch}.top .src{color:#c9d5f5;margin-top:22px}.top .src a{color:#fff}#sources td{text-align:left;vertical-align:top}#sources th{text-align:left}#sources td:first-child{width:30%}#sources td:last-child{width:22%}
@@ -74,7 +74,7 @@ th,td{padding:7px 5px;font-size:13px}.stats{gap:14px 26px}.stats .level{flex-bas
 <p class="warn" id="late" hidden><b>No new data since {{day}}.</b> The figures below are for that date. The daily update may have stopped.</p>
 {{notices}}
 <p class="when">Data to {{date}}</p>
-<div aria-live="polite"><h1 id="head">{{head}}</h1><p id="below">{{below}}</p></div>
+<div aria-live="polite"><h1 id="head">{{head}}</h1><p id="below">{{below}}</p><p id="size">{{size}}</p></div>
 <dl class="stats">{{stats}}</dl>
 <p class="src">Source: our calculation from the Bank of Canada, the ECB and the central banks of Taiwan and Norway (exchange rates); US Census Bureau and BEA (trade weights). <a href="#sources">Details</a></p>
 </div></header>
@@ -86,6 +86,7 @@ th,td{padding:7px 5px;font-size:13px}.stats{gap:14px 26px}.stats .level{flex-bas
 <div class="key"><span><i></i>{{name}}</span><span id="fk"><i class="f"></i>Fed's broad index</span></div>
 <div class="plot"><svg id="chart" height="360" tabindex="0" role="img"></svg><div class="tip" id="tip" role="status" hidden></div></div>
 <details><summary>Show as a table</summary><div class="scroll"><table id="ctab"></table></div></details>
+<p class="note" id="sn"></p>
 <p class="src">Source: our calculation from the Bank of Canada, the ECB and the central banks of Taiwan and Norway (exchange rates); US Census Bureau and BEA (trade weights). Fed's index: Federal Reserve Board, via FRED. <a href="#sources">Details</a></p>
 </div></section>
 <section class="band alt" data-js hidden><div class="in two">
@@ -152,9 +153,10 @@ const t=$("tip");t.hidden=false;t.innerHTML=`<b>${fd(L.dates[hov])}</b><br>{{nam
 el.innerHTML=h;el.setAttribute("aria-label",`Line chart. {{name}} ${sg(L.ours[n])}% ${fi<0?"":`and Fed ${sg(L.fed[fi])}% `}since ${fd(L.dates[0])}. Use left and right arrow keys to read values.`);
 el.at_=e=>{const r=el.getBoundingClientRect();return Math.round((e.clientX-r.left-m.l)/(W-m.l-m.r)*n)}}
 function draw(){const P=X.periods[p],B=P.bars;hov=null;
-$("head").textContent=P.head;$("below").textContent=P.below;
+$("head").textContent=P.head;$("below").textContent=P.below;$("size").textContent=P.size;
 $("per").innerHTML=names.map(k=>`<button aria-pressed="${k==p}" data-k="${k}">${k}</button>`).join("");
 $("cs").textContent=`Percent change since ${P.from}. Higher means a stronger dollar.`+(p=="5Y"||p=="All"?" Drawn once a week.":"")+(X.fed_to?` The Fed's line stops at ${X.fed_to}, its latest figure.`:"");
+$("sn").textContent=P.size?`How large the move is: we compare its size, up or down, with the change over the same length of time to every earlier working day since ${X.since}.${p=="1Y"?" That history holds only about "+X.years+" separate years, so read this as a rough guide.":""} It describes the past, not the chance of it happening again.`:"We do not say how unusual a change this long is, because the history is too short to compare it with.";
 chart();$("ctab").innerHTML=`<tr><th>Date</th><th>{{name}}</th>${X.fed_to?"<th>Fed's broad index</th>":""}</tr>`+P.line.dates.map((d,i)=>`<tr><td>${fd(d)}</td><td>${sg(P.line.ours[i],2)}%</td>${X.fed_to?`<td>${P.line.fed[i]==null?"\u2013":sg(P.line.fed[i],2)+"%"}</td>`:""}</tr>`).reverse().join("");
 let s=scale(B.rows.map(r=>r[1]));$("bars").innerHTML=B.rows.map(([n,v])=>`<div class="row"><span>${n}</span>${track(v,s)}<output>${sg(v,2)}</output></div>`).join("")+`<div class="row sum"><span>Total</span>${track(0,s)}<output>${sg(B.total,2)}%</output></div>`;
 $("br").textContent=P.breadth+"%";$("meter").innerHTML=`<i style="width:${P.breadth}%"></i><i></i>`;$("bn").textContent=P.unrated.length?`Leaves out the ${P.unrated.join(", ")}: our rate for it starts later.`:"";
