@@ -57,6 +57,10 @@ The page is live at <https://opendollarindex.com/> and updates every working day
 
 **An [earlier design](docs/archive/index-spec-v0.11.md) had two indices, Economic and Market, and both failed validation.** The Economic Index matched the Federal Reserve's broad dollar index at explaining US import prices and exports, but did not beat it. The Market Index was worse than the Fed's at tracking financial stress, volatility and credit spreads. For all of these uses, prefer the Fed's index. Their code and results are kept in `docs/archive/first-design.tar.gz` and `data/validation/`, not in the current project.
 
+## Using the data
+
+The [guide to the data files](docs/data-guide.md) explains every file and column, how to load them, the credit to give, and how to draw the index on a TradingView chart.
+
 ## Use
 
 Needs Python 3.9 or later and nothing else.
@@ -88,6 +92,8 @@ python3 -m unittest            # run the tests, offline
 | `dollarindex/page.py` | The page's wording and figures, from the published files |
 | `dollarindex/page.html` | The page's layout |
 | `site/` | The finished page, and the files it offers for download |
+| `docs/data-guide.md` | For people who want to use the data: every file and column, and the terms |
+| `dollarindex/tradingview.py` | Writes the TradingView indicator, `site/data/open-dollar-index.pine`, with the current weights |
 | `docs/share-picture.html` | The picture shown with shared links. `site/share.png` is a 1200 by 630 screenshot of it |
 | `data/fed/` | The Fed's broad, advanced and emerging indexes, for comparison |
 | `dollarindex/taiwan.py` | Taiwan dollar download and parsing |

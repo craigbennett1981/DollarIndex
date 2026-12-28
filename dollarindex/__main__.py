@@ -8,7 +8,7 @@ import sys
 from bisect import bisect_right
 from math import isclose
 
-from . import NAME, VERSION, calc, canada, ecb, economies, fred, groups, headline, norway, page, sources, taiwan, weights
+from . import NAME, VERSION, calc, canada, ecb, economies, fred, groups, headline, norway, page, sources, taiwan, tradingview, weights
 
 ROOT = os.environ.get("DOLLARINDEX_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BASE_DATE = "2011-02-01"
@@ -368,6 +368,7 @@ def outputs():
         "data/contributions.json": json.dumps(added, indent=2) + "\n",
         "data/tracking.csv": read(path("validation", "tracking.csv")),
         "data/sooner.csv": read(path("validation", "sooner.csv")),
+        tradingview.FILE: tradingview.script(schedules["dollar"], rates.dates, levels["dollar"]),
     }
 
 

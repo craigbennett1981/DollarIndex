@@ -1,6 +1,6 @@
 # Open Dollar Index specification
 
-Status: draft v1.15, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
+Status: draft v1.16, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
 
 ## Purpose
 
@@ -621,7 +621,7 @@ The second would catch a rate the wrong way round, a wrong currency or a slow dr
 
 ### Does the TradingView indicator work out the same index?
 
-**Question:** does our [TradingView indicator](#published-files) do the index's arithmetic correctly, and how far can its line stray from ours? It applies our weights to TradingView's own exchange rates, because TradingView cannot read our files. These rules were fixed on 2026-12-28, before the indicator was written.
+**Question:** does our [TradingView indicator](#tradingview-indicator) do the index's arithmetic correctly, and how far can its line stray from ours? It applies our weights to TradingView's own exchange rates, because TradingView cannot read our files. These rules were fixed on 2026-12-28, before the indicator was written.
 
 **1. The arithmetic,** checked by tests on every build. The weights and starting values in the indicator are read back out of its text, and its steps are repeated on *our* exchange rates.
 
@@ -636,10 +636,17 @@ The indicator's own code is also run once, outside TradingView, on our rates. Th
 **3. On TradingView itself.** Only a person with an account can check this. On a daily EURUSD chart, before the indicator is published there:
 
 - It runs without an error and names no missing currency.
-- On the latest day we have published, its level is within 1% of ours.
-- On each of the last five days we have published, its daily change is within 0.3 points of ours.
+- On the latest day we have published, and on the same day one and five years earlier, its level is within 1% of ours.
 
 If any of these fails, do not publish it on TradingView until the cause is known. Passing shows that it follows our index, not that it is better than any other.
+
+**One rule was changed on 2026-12-28, before anything was run on TradingView.** The third part first asked for each of the last five daily changes to be within 0.3 points. The ECB comparison below showed that to be a bad test: a sound index read at another hour would miss it about 40% of the time. The levels one and five years earlier replaced it. The ECB version is within 1% on 99.9% of days since May 2017.
+
+**Results, 2026-12-28:**
+
+1. **The arithmetic: pass.** The tests reproduce the index from all 17 starting points. The indicator's own code, run in PineTS 0.13.2, a separate program that runs TradingView's language, was never more than 0.0002 from the published index over 4,071 days. PineTS is not TradingView, so this does not show that TradingView accepts the script.
+2. **Other rates.** Since May 2017, when the published index left ECB rates, the index on ECB rates alone is 0.11% from it on average, 1.3% at most (11 November 2022), and 0.13% on 24 December 2026. A single day's change differs by 0.15 points on average and 1.3 at most.
+3. **On TradingView: not yet done.**
 
 ### Rules for any future "better than the Fed" claim
 
@@ -755,7 +762,7 @@ These use 300 simulated runs for each monthly or quarterly test, and 80 for each
 - **Goods data** holds ten years per workbook. Earlier years come from Internet Archive copies.
 - **Treasury's data file for the end of 2025** was missing on 2026-12-28. It is first needed for the September 2027 review.
 
-**Terms of use.** The ECB allows free reuse if it is cited and the statistics are not modified [26]. Its policy does not mention derived data; we decided to credit the source and go ahead. The Bank of Canada allows free use and distribution if it is credited and any changes are stated [39]. We state that we convert its rates to US dollars. Taiwan's file is listed under its Open Government Data License, version 1.0 [33]; read the licence text before launch. Norges Bank's rates are listed under the Norwegian Licence for Open Government Data 2.0, which allows reuse with credit [37]. Fed material is generally in the public domain [17].
+**Terms of use.** The ECB allows free reuse if it is cited and the statistics are not modified [26]. Its policy does not mention derived data; we decided to credit the source and go ahead. The Bank of Canada allows free use and distribution if it is credited and any changes are stated [39]. We state that we convert its rates to US dollars. Taiwan's file is listed under its Open Government Data License, version 1.0 [33]; its licence, read on 2026-12-28, requires the provider and the licence to be named. Norges Bank's rates are listed under the Norwegian Licence for Open Government Data 2.0, which allows reuse with credit [37]. Fed material is generally in the public domain [17]. The [guide](data-guide.md#reusing-the-data) passes these conditions on to people who reuse our files, and gives the terms for our own work.
 
 ## Publishing
 
@@ -801,13 +808,27 @@ If a deployment fails after the data is saved, the retry finds nothing new, so r
 | `contributions.json` | Contributions for each period, for the headline and the financial comparison |
 | `weights.csv` | Weights in force, by series, currency and effective date, with each headline currency's group and the US trade behind its weight, in millions of dollars |
 | `currencies.csv` | The dollar's daily level against each currency that has ever been in the index, 100 on 31 January 2011, or on the first day we have a rate (4 January 2021 for the dong) |
+| `open-dollar-index.pine` | The [TradingView indicator](#tradingview-indicator) |
 | `tracking.csv` | Results of the Fed tracking tests, for the headline and its advanced and emerging parts |
 | `sooner.csv` | Results of the [test of getting there sooner](#does-it-get-there-sooner) on past data |
 | `revisions.csv` | For each series or currency revised: the date found, the days affected, the largest change with its old and new values, and the reason |
 
+The [guide to the data files](data-guide.md) explains each one to people who want to use them. A test checks that it names every file and column, so update it with them.
+
 These files are also the public downloads, so the page and the downloads cannot disagree. Keep column names stable; add columns, never rename them. `status` is "beta" and `version` is the version of this spec.
 
 **Revisions.** One corrected rate can move every later day, so `revisions.csv` has one line per series, not one per day; the full history is in git. If published values would change, `build` stops unless the ECB or the central bank of Canada, Taiwan or Norway revised a rate, or published one late, that day, or a person gives the reason: `python3 -m dollarindex build "the reason"`. Changes of 0.0001 are rounding and do not count. Nor do the Fed's own revisions to its index.
+
+### TradingView indicator
+
+TradingView cannot read our files. Its own route for outside data, Pine Seeds, has stopped taking new repositories [43]. So `build` writes a script in TradingView's language, Pine, that holds our weights and applies them to TradingView's exchange rates.
+
+- **Rates:** the `FX_IDC` feed, supplied by ICE, for all 25 currencies that have been in the index. That is 25 requests; the limit is 40 on most plans [44].
+- **Start:** the first day on the chart that is 31 January 2011 or the last day before a September review, at our published value for that day. After that it runs on TradingView's rates alone and is not pulled back to ours, so any drift shows.
+- **Daily charts only.** It stops with a message on any other. On charts other than currencies it warns that values can run a day late, because stock markets close before the currency day ends.
+- **Nothing is hidden.** A currency without a rate counts as unchanged and is named on the chart. So is a script whose weights are out of date, from October of the next year.
+- **On TradingView, a public script may not link to or mention another website** [45], so the script holds no address. A public script can be edited or deleted for only 15 minutes, so publish it privately first [46]. Update it after each September review.
+- It is checked by [these rules](#does-the-tradingview-indicator-work-out-the-same-index).
 
 ### Publishing checks
 
@@ -858,7 +879,7 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 | Folded: beside the DXY | Why doesn't this match the DXY? | What the DXY holds against ours, in words and a table, with our own changes over a year against advanced and emerging economies as the example. It shows no DXY values, official or recreated, and links to a chart elsewhere (Craig, 2026-12-28). It says neither index is wrong |
 | Folded: before the Fed | Do we get there sooner? | How close our figure came to the Fed's for the same day, against assuming no change; the worst miss; that this is past data and the check since launch is still running; that the index tested used ECB rates and did not include Vietnam; and that the check since launch uses the new rates. The scaled DXY is only in the linked results. Update this section when the check since launch ends, whatever its result |
 | Folded: where value is made | Would counting trade differently change the answer? | A one-off note on the [study](#what-if-trade-were-counted-where-value-is-made): the largest changes in weight, and the dollar's change both ways. Its figures are dated and fixed, so they are not updated each day |
-| Data and method | How is it made? | Links to the method, test results, code, data files and revisions |
+| Data and method | How is it made? | Links to the method, test results, code, data files, their guide and revisions |
 | Folded: sources | Where do the figures come from? | One table: what each source is used for, a link to it, and the dates it covers |
 
 **The daily figures come first, and studies and method notes are folded (Craig, 2026-12-28).** Each folded part shows its question and a one-line answer, and opens on the same page. They are folded rather than moved to a second page so that links already shared, such as `#dxy`, `#value` and `#sooner`, keep working: a link to a folded part opens it. Folded text needs no JavaScript to open. New studies go here, not among the daily figures. The one-line answers follow the same rules on claims as the rest of the page.
@@ -1022,6 +1043,7 @@ Decided on 2026-12-28:
 
 - One trade-weighted headline index. The Market Index and the gap are dropped, and capital flows become a comparison.
 - Judge it on tracking the Fed, freshness and explanation.
+- Explain the data files in a guide, and offer a TradingView indicator that applies our weights to TradingView's rates.
 - Publish on a public GitHub Pages site, updated daily by a GitHub Action, labelled beta.
 - Add Vietnam from the September 2021 review, using Norges Bank's rate.
 - Switch to the Bank of Canada's rates from May 2017, after a [study](#would-new-york-rates-match-daily-moves-better).
@@ -1092,3 +1114,7 @@ Read on 2026-12-28 unless noted. Numbers match v0.11, so some are skipped.
 - **[40]** OECD, *Trade in Value Added*, 2026 edition, principal indicators (levels), dataflow `DSD_TIVA_MAINLV@DF_MAINLV` version 1.2: <https://www.oecd.org/en/tiva.html>. Reuse is free, commercial use included, with credit in the OECD's format, and anyone reusing work made from it must be asked to do the same: <https://www.oecd.org/en/about/terms-conditions.html>, read on 2026-12-28
 - **[41]** IMF, *World Economic Outlook* database appendix, October 2026, "Classification of Economies": <https://data.imf.org/-/media/iData/External-Storage/Documents/C4182C5C54794FC48892DE8F6C74FF82/en/October-2026-WEO-Database-Appendix.pdf>. Read as extracted text on 2026-12-28
 - **[42]** ICE Data Indices, *ICE FX Indexes Methodology*, version 3.1, valid from 2 April 2021: <https://www.ice.com/publicdocs/data/ICE_FX_Indexes_Methodology.pdf>. The DXY's weights are in section 5.1 and the limits on copying in section 7. Read through a summary with short quotes, from a stored copy; a newer version may exist
+- **[43]** TradingView, Pine Seeds, "The creation of new repositories has been suspended": <https://github.com/tradingview-pine-seeds/docs>, read on 2026-12-28 from a copy of 2026-12-20
+- **[44]** TradingView, Pine Script limits: <https://www.tradingview.com/pine-script-docs/writing/limitations/>
+- **[45]** TradingView, script publishing rules: <https://www.tradingview.com/support/solutions/43000590599-script-publishing-rules/>
+- **[46]** TradingView, publishing scripts: <https://www.tradingview.com/pine-script-docs/writing/publishing/>
