@@ -1,8 +1,8 @@
-# Dollar index (beta)
+# Open Dollar Index (beta)
 
 > **Beta: experimental, not for decisions.** This is not an official index, and nothing here has been shown to beat the Federal Reserve's broad dollar index. Methods, weights and past values may change without notice. Not investment advice, and not affiliated with the Federal Reserve or any data source.
 
-A daily measure of US dollar strength that shows what moved the dollar and how broad the move was.
+The Open Dollar Index measures the strength of the US dollar every working day. It shows what moved the dollar and how broad the move was.
 
 ## How it works
 
@@ -25,7 +25,7 @@ The same sums show how much each currency added to the move, and what share of t
 
 All four are weighted geometric averages. They differ mainly in which currencies they hold and how they weight them.
 
-| | This index | Fed broad | Fed advanced economies | DXY |
+| | Open Dollar Index | Fed broad | Fed advanced economies | DXY |
 |---|---|---|---|---|
 | Currencies | 24 | 26 | 7 | 6 |
 | Weights | US trade in goods and services | US trade in goods and services | The broad index's weights, for these 7 only | Based on 1973 trading partners |
@@ -36,7 +36,7 @@ All four are weighted geometric averages. They differ mainly in which currencies
 
 Change in the dollar to 18 December 2026:
 
-| | This index | Fed broad | Fed advanced economies | DXY (recreated) |
+| | Open Dollar Index | Fed broad | Fed advanced economies | DXY (recreated) |
 |---|---:|---:|---:|---:|
 | 1 month | +2.3% | +2.2% | +2.0% | +2.4% |
 | 1 year | +5.3% | +4.9% | +7.1% | +8.0% |
@@ -84,7 +84,7 @@ python3 -m unittest            # run the tests, offline
 | Path | Contents |
 |---|---|
 | `dollarindex/calc.py` | Index, contributions and breadth |
-| `dollarindex/headline.py` | The dollar index: September reviews, trade weights, the capital-flow comparison and Fed tracking tests |
+| `dollarindex/headline.py` | The headline index: September reviews, trade weights, the capital-flow comparison and Fed tracking tests |
 | `dollarindex/groups.py` | Risk-sensitive, safe-haven and managed currencies |
 | `dollarindex/page.py` | The page's wording and figures, from the published files |
 | `dollarindex/page.html` | The page's layout |

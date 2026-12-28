@@ -8,7 +8,7 @@ import sys
 from bisect import bisect_right
 from math import isclose
 
-from . import VERSION, calc, canada, ecb, fred, groups, headline, norway, page, sources, taiwan, weights
+from . import NAME, VERSION, calc, canada, ecb, fred, groups, headline, norway, page, sources, taiwan, weights
 
 ROOT = os.environ.get("DOLLARINDEX_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BASE_DATE = "2011-02-01"
@@ -299,6 +299,7 @@ def outputs():
     flows, review = schedules["dollar_capital_flows"], headline.last_flow_review(held)
     trade = {d: headline.trade_amounts(held, int(d[:4]) - 1, int(d[:4])) for d in schedules["dollar"].starts}
     summary = {
+        "name": NAME,
         "status": "beta",
         "version": VERSION,
         "note": NOTE,

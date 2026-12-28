@@ -1,12 +1,12 @@
-# Dollar index specification
+# Open Dollar Index specification
 
-Status: draft v1.9, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
+Status: draft v1.10, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
 
 ## Purpose
 
 Show how strong the US dollar is, what moved it, and whether the move was broad, on a free public page updated every working day.
 
-There is one headline index, weighted by US trade like the Federal Reserve's broad dollar index. **We do not claim it measures the dollar better than the Fed's.** The claim is narrower:
+There is one headline index, the **Open Dollar Index**, weighted by US trade like the Federal Reserve's broad dollar index. **We do not claim it measures the dollar better than the Fed's.** The claim is narrower:
 
 - it closely tracks the Fed's index over a month or more;
 - it is updated every working day, while the Fed publishes its rates weekly [13];
@@ -34,7 +34,7 @@ Out of scope: intraday values, a tradable product and forecasts.
 
 | Series | Frequency | Definition |
 |---|---|---|
-| **Dollar index** (headline) | Daily | Trade weights, all eligible currencies |
+| **Open Dollar Index** (headline) | Daily | Trade weights, all eligible currencies |
 | Risk-sensitive, safe-haven and managed groups | Daily | The dollar against each group; see [Currency groups](#currency-groups) |
 | Financial comparison | Daily | Same currencies as the headline, weighted by capital flows |
 | Contributions | Daily | How much each currency added to or took from the headline's move |
@@ -250,7 +250,7 @@ Compare the headline with the Fed's published broad index (`DTWEXBGS`) on days b
 
 **Result, 31 January 2011 to 18 December 2026: all five pass.** This is the index with the Bank of Canada's rates from May 2017. Both earlier versions also passed all five: on ECB rates throughout, 0.937, 0.985, 0.4%, 0.27 and 1.72; and before Vietnam was added, 0.937, 0.985, 0.4%, 0.28 and 1.80.
 
-| Measure | Dollar index | Pass mark | Fed's weights on the same rates |
+| Measure | Open Dollar Index | Pass mark | Fed's weights on the same rates |
 |---|---:|---:|---:|
 | Correlation of 5-day changes | 0.968 | 0.90 | 0.969 |
 | Correlation of 21-day changes | 0.992 | 0.98 | 0.992 |
@@ -640,7 +640,7 @@ If a deployment fails after the data is saved, the retry finds nothing new, so r
 
 | File | Contents |
 |---|---|
-| `summary.json` | Latest values, changes, breadth, group changes, missing currencies, data date, status and version |
+| `summary.json` | Latest values, changes, breadth, group changes, missing currencies, data date, name, status and version |
 | `series.csv` | Daily values of the headline, groups, financial comparison, and the Fed's broad index rebased to 100 on the same day |
 | `contributions.json` | Contributions for each period, for the headline and the financial comparison |
 | `weights.csv` | Weights in force, by series, currency and effective date, with each headline currency's group and the US trade behind its weight, in millions of dollars |
@@ -684,10 +684,11 @@ A visitor should learn three things in ten seconds: whether the dollar is up or 
 
 | Section | Question it answers | Content |
 |---|---|---|
+| Name | What is this? | The index's name, as plain text in the first line |
 | Beta notice | How far can I trust this? | See [Beta label](#beta-label) |
 | Headline | What happened? | A sentence written from the data, the data date, the index level, and changes over a month, a week and a year. The daily change comes last and smaller |
 | Controls | | Period: 1W, 1M, 1Y, 5Y, All. **1M is the default.** Periods follow the calendar and start from the last rate on or before that date. The controls stay in view and drive every section below |
-| Main chart | How did it get here? | The dollar index and the Fed's index, as change since the start of the period |
+| Main chart | How did it get here? | The Open Dollar Index and the Fed's index, as change since the start of the period |
 | What moved it | Which currencies? | Contributions as bars: the eight largest, the rest combined, and a total that matches the chart |
 | Breadth | Was it widespread? | One large percentage and a two-part bar |
 | Kind of move | Is this nerves, or everything? | The dollar's change against each group, with the currencies named. If the period began before the last September review, the lists are marked "Now", because the figures use each group as it was at the time |
@@ -708,7 +709,7 @@ The Fed's index is published later than ours. Draw it only as far as it goes, an
 
 While the page is in beta:
 
-- The title says "(beta)", and a notice sits above the headline, before any figure. It says the index is experimental, follows the Fed's method closely but is not official, should not be used for decisions, and may have past values changed. It links to the test results.
+- The title is the index's name with "(beta)" after it, and a notice sits above the headline, before any figure. It says the index is experimental, follows the Fed's method closely but is not official, should not be used for decisions, and may have past values changed. It links to the test results.
 - A "Beta" tag stays in the controls bar and links back to the notice.
 - The notice is in the HTML, so it shows without JavaScript.
 - A visitor can dismiss it, and any other notice at the top of the page (Craig, 2026-12-28; this replaces the rule that it could not be dismissed). The browser remembers each dismissed notice by its own words, so a new or changed one still appears. The "Beta" tag stays, and brings the beta notice back.
@@ -730,7 +731,7 @@ The last case matters. In the old Economic Index, 9% of the one-year periods wit
 ### Visual rules
 
 - Blue is always our index. The Fed's index is grey and dotted on the chart, and both it and the financial comparison have grey bars, so they read as references.
-- Green and orange mean only "added to" and "took from" the dollar index. Neither implies good or bad.
+- Green and orange mean only "added to" and "took from" the index. Neither implies good or bad.
 - Colour never carries meaning alone: lines have labels or a key, and bars have signs and figures.
 - One vertical axis per chart, never two.
 - Light and dark themes follow the visitor's device.
@@ -785,6 +786,7 @@ Decided on 2026-12-28:
 - Publish on a public GitHub Pages site, updated daily by a GitHub Action, labelled beta.
 - Add Vietnam from the September 2021 review, using Norges Bank's rate.
 - Switch to the Bank of Canada's rates from May 2017, after a [study](#would-new-york-rates-match-daily-moves-better).
+- Name it the Open Dollar Index. The name changes only what people read: the repository, web address, Python package, data files and series names (`dollar`) keep theirs, so links and the daily update still work. Records from before 2026-12-28 call it the "dollar index".
 - Credit each data source. Do not seek the ECB's confirmation before launch.
 
 | # | Decision | Draft position |
@@ -796,7 +798,7 @@ Decided on 2026-12-28:
 | 5 | Keep a safe-haven group that is usually only the yen | Yes, and name the currency |
 | 6 | Headline thresholds | 0.5% (0.3% for a week); 67% and 50% |
 | 7 | When the beta label comes off | Six months after launch, if the freshness test passes |
-| 8 | Public name and address | Undecided; the default address shows the account name |
+| 8 | Public web address | Undecided; the default address shows the account name |
 
 ## Build order
 

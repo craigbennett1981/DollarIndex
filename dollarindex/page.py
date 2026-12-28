@@ -273,7 +273,7 @@ def build(files):
     with open(os.path.join(os.path.dirname(__file__), "page.html"), encoding="utf-8") as file:
         return render(file.read(), {
             "head": escape(shown["head"]), "below": escape(shown["below"]), "date": day(summary["data_date"], True),
-            "day": day(summary["data_date"]), "source": escape(summary["source"]), "version": escape(summary["version"]),
+            "day": day(summary["data_date"]), "source": escape(summary["source"]), "version": escape(summary["version"]), "name": escape(summary["name"]),
             "sources": "".join(f"<tr><td>{escape(what)}</td><td>{where}</td><td>{escape(covers)}</td></tr>"
                                for what, where, covers in sources(summary, content["fed_to"])),
             "files": link("files"), "claim": escape(told[0]), "tests": escape(told[1]),

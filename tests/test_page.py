@@ -11,7 +11,7 @@ import unittest
 from math import fsum
 
 from dollarindex import __main__ as cli
-from dollarindex import VERSION, ecb, page
+from dollarindex import NAME, VERSION, ecb, page
 
 
 class Headline(unittest.TestCase):
@@ -203,6 +203,15 @@ class Built(unittest.TestCase):
 
     def test_the_version_is_the_spec_s(self):
         self.assertIn(f"Status: draft v{VERSION},", cli.read(os.path.join(cli.ROOT, "docs", "index-spec.md")))
+
+    def test_the_name_is_the_same_everywhere(self):
+        html = page.build(self.files)
+        for text in (f"<title>{NAME} (beta)</title>", f'og:title" content="{NAME} (beta)"', f'<p class="name">{NAME}</p>'):
+            self.assertIn(text, html)
+        self.assertNotIn("Dollar index", html)  # the name used before
+        self.assertEqual(json.loads(self.files["data/summary.json"])["name"], NAME)
+        for name, title in (("README.md", f"# {NAME} (beta)"), ("docs/index-spec.md", f"# {NAME} specification")):
+            self.assertEqual(cli.read(os.path.join(cli.ROOT, *name.split("/"))).splitlines()[0], title)
 
     def test_mismatched_files_are_refused(self):
         with self.assertRaisesRegex(ValueError, "different dates"):
