@@ -236,6 +236,10 @@ class Built(unittest.TestCase):
                 self.assertIn(content["moments"][k]["date"], period["line"]["dates"])
         self.assertEqual(len(content["periods"]["All"]["moments"]), len(content["moments"]))
 
+    def test_the_big_moments_list_starts_folded(self):
+        html = page.build(self.files)
+        self.assertIn('`<details${opened?" open":""}><summary>Notes on the big moments', html)  # open only if the visitor opened it
+
     def test_every_big_moment_has_a_note_and_sources_from_the_time(self):
         for moment in page.data(self.files)["moments"]:
             self.assertIn(moment["date"], moments.NOTES)
