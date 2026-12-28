@@ -57,6 +57,23 @@ class Size(unittest.TestCase):
                 self.assertEqual(page.unusual(share, "1M", "2011-01-31"), words)
 
 
+class Bold(unittest.TestCase):
+    def test_key_terms_in_each_wording(self):
+        for text, words in (
+                (page.sentence(-1.6, 33, "1W")[1], "The move is <b>broad</b>: it fell against <b>67% of the basket</b>."),
+                (page.sentence(1.6, 58, "1M")[1], "The move is <b>uneven</b>: it rose against <b>58% of the basket</b>."),
+                (page.sentence(1.6, 41, "5Y")[1], "It rose against only <b>41% of the basket</b>."),
+                (page.sentence(0.4, 60, "1M")[1], "It is <b>up 0.4%</b>, and rose against <b>60% of the basket</b>."),
+                (page.sentence(-0.02, 60, "1M")[1], "It has moved <b>less than 0.1%</b>, and fell against <b>40% of the basket</b>."),
+                (page.unusual(100, "1M", "2011"), "It is the <b>biggest monthly move</b> since 2011."),
+                (page.unusual(95, "1Y", "2011"), "The move is <b>unusually large</b>: bigger than at least <b>95% of yearly moves</b> since 2011."),
+                (page.unusual(31, "1W", "2011"), "The move is <b>smaller than usual</b>: bigger than only about <b>3 in 10 weekly moves</b> since 2011."),
+                (page.unusual(4, "1M", "2011"), "The move is <b>unusually small</b>: at least <b>95% of monthly moves</b> since 2011 were bigger."),
+                ("", "")):
+            with self.subTest(text=text):
+                self.assertEqual(page.bold(text), words)
+
+
 class Pieces(unittest.TestCase):
     def test_bars_combine_the_rest(self):
         names = ["EUR", "MXN", "CAD", "CNY", "GBP", "JPY", "TWD", "CHF", "INR", "KRW"]

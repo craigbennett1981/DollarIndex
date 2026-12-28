@@ -60,6 +60,15 @@ def day(date, weekday=False):
     return f"{d:%A}, {d.day} {d:%B %Y}" if weekday else f"{d.day} {d:%b %Y}"
 
 
+KEY_TERMS = re.compile(r"(?<=The move is )[^:]+|\d+% of the basket|\d in 10 \w+ moves|\d+% of \w+ moves|biggest \w+ move"
+                       r"|(?<=It is )(?:up|down) [\d.]+%|less than 0\.1%")
+
+
+def bold(text):
+    """The sentence as HTML, with its key terms in bold."""
+    return KEY_TERMS.sub(r"<b>\g<0></b>", escape(text))
+
+
 def sentence(change, breadth, period, start=None):
     """(headline, line below it). Judged on the figures as shown, so the words never contradict them.
 
@@ -279,8 +288,9 @@ def data(files):
         found = main["periods"][period]
         head, below = sentence(found["change"], found["breadth"], period, found["from"])
         periods[period] = {
-            "head": head, "below": below,
-            "size": unusual(found.get("smaller_moves", {}).get("percent"), period, summary["base_date"]), "from": day(found["from"]), "change": round(found["change"], 2),
+            "head": head, "below": bold(below),
+            "size": bold(unusual(found.get("smaller_moves", {}).get("percent"), period, summary["base_date"])),
+            "from": day(found["from"]), "change": round(found["change"], 2),
             "breadth": round(found["breadth"]), "regrouped": found["from"] < newest["dollar"],
             "unrated": [NAMES[c] for c in found["breadth_leaves_out"]],
             "bars": bars(added["dollar"][period], found["change"]),
@@ -337,7 +347,8 @@ def build(files):
     said = notices(summary, content["fed_to"])
     with open(os.path.join(os.path.dirname(__file__), "page.html"), encoding="utf-8") as file:
         return render(file.read(), {
-            "head": escape(shown["head"]), "below": escape(shown["below"]), "size": escape(shown["size"]), "date": day(summary["data_date"], True),
+            "head": escape(shown["head"]), "below": shown["below"], "below_plain": re.sub("</?b>", "", shown["below"]),
+            "size": shown["size"], "date": day(summary["data_date"], True),
             "day": day(summary["data_date"]), "source": escape(summary["source"]), "version": escape(summary["version"]), "name": escape(summary["name"]),
             "title": escape(f"{summary['name']} (beta): daily trade-weighted US dollar index"), "about": escape(about),
             "address": ADDRESS, "picture": ADDRESS + PICTURE, "count": str(count),

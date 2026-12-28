@@ -873,6 +873,8 @@ Five years and "All" have no such sentence. A note under the main chart says how
 
 The last case of the first table matters. In the old Economic Index, 9% of the one-year periods with a clear move went against most of the basket. The thresholds are **(proposed)**, and for one week "little changed" means under 0.3% **(proposed)**. No causes are given, because the data does not show them. The kind-of-move section reports figures and never says that nerves caused a move.
 
+The key terms in these sentences are in bold: the kind and size of move, and the figures. Link previews carry the same words without it.
+
 ### Visual rules
 
 - Blue is always our index. The Fed's index is grey and dotted on the chart, and both it and the financial comparison have grey bars, so they read as references.
