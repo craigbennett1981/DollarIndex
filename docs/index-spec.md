@@ -173,6 +173,21 @@ For a period that begins before a member's first rate, leave that member out and
 
 Above 50 means the dollar rose against more than half the basket by weight. In the worked example breadth is 60, although the index fell: the dollar rose against half the basket and was flat against a fifth, but fell further against the rest.
 
+### How unusual a move is
+
+This says whether a change is large by the index's own past. For a period of a week, a month or a year ending on day *t*:
+
+```
+m(t) = | ln[ I(t) / I(s) ] |     s = last day on or before the same date one period earlier
+U(t) = 100 × share of earlier days u, with a full period behind them, for which m(u) < m(t)
+```
+
+- Only size counts, not direction. Logs make a rise and the fall that reverses it the same size.
+- The comparison uses every earlier day since 31 January 2011, not one per week, month or year, so the answer does not depend on where the count starts.
+- **A period is compared only if the history before it holds at least ten that do not overlap.** So there is no figure for five years or for the whole period. There is none for a day either, because daily changes before May 2017 rest on rates read at a different hour.
+
+This describes the index's past. It is not the chance of such a move happening again, and it says nothing about cause.
+
 ### Currency groups
 
 Each September review puts every member in one group, using only information available by 31 July.
@@ -479,6 +494,22 @@ The other lines change more: the safe-haven group by up to 2.6%, the financial c
 
 **What this does to other tests.** The [freshness test](#is-it-fresher) and the ["sooner" confirmation](#does-it-get-there-sooner) cover days from launch on. The switch was made on launch day, before any such day was published, so both use the new rates throughout. Their reports must say that the "sooner" history test used the ECB's. The page says the same.
 
+### Is the size comparison sound?
+
+The page is to say how large a move is [by the index's own past](#how-unusual-a-move-is). **These rules were fixed on 2026-12-28, before any of these shares had been worked out.**
+
+**The risk.** Our history joins two sets of rates in May 2017, and it is our reconstruction. Either could make a move look more or less unusual than it was. The Fed's index has neither problem. So work out *U* for each day twice, once from our index and once from the Fed's, over the same days and against the same days, and compare. For this check each day is compared with all other days, not only earlier ones, so that early days have enough to compare with.
+
+| Average absolute difference in *U* | Pass mark |
+|---|---:|
+| One week | At most 10 points |
+| One month | At most 5 points |
+| One year | At most 5 points |
+
+The page gives the answer in tenths, so 5 points is half a step. A week is allowed a full step, because weekly changes match the Fed's less well. **A period that misses its mark is not shown.** Two unrelated indices would differ by about 33 points, so the test can fail.
+
+Reported but not judged: the same figures before and after May 2017; how often the two are within 10 points; and how much *U* would change if only separate, non-overlapping periods were counted.
+
 ### Does it explain?
 
 - Contributions add up exactly to the move shown, for every period.
@@ -736,7 +767,19 @@ Fixed rules write the headline for the chosen period, so nobody chooses the tone
 | Share 50% to 67% | "The dollar is up 1.6% over the past month. The move is uneven: it rose against 58% of the basket" |
 | Share under 50% | "The dollar is up 1.6% over the past month, driven by a few currencies: it rose against only 41% of the basket" |
 
-The last case matters. In the old Economic Index, 9% of the one-year periods with a clear move went against most of the basket. The thresholds are **(proposed)**, and for one week "little changed" means under 0.3% **(proposed)**. No causes are given, because the data does not show them. The kind-of-move section reports figures and never says that nerves caused a move.
+**Then one sentence says how large the move is,** from [the share of earlier moves that were smaller](#how-unusual-a-move-is), rounded to the nearest tenth. The words are **(proposed)**:
+
+| Smaller earlier moves | Wording for a month |
+|---|---|
+| All of them | "That is the biggest monthly move since 2011." |
+| 95% or more | "That is unusually large: bigger than at least 95% of monthly moves since 2011." |
+| 9 in 10 | "That is unusually large: bigger than about 9 in 10 monthly moves since 2011." |
+| 7 or 8 in 10 | "That is larger than usual: bigger than about 7 in 10 monthly moves since 2011." |
+| 4 to 6 in 10 | "That is an ordinary size: bigger than about 5 in 10 monthly moves since 2011." |
+| 1 to 3 in 10 | "That is smaller than usual: bigger than only about 2 in 10 monthly moves since 2011." |
+| Under 5% | "That is unusually small: at least 95% of monthly moves since 2011 were bigger." |
+
+The last case of the first table matters. In the old Economic Index, 9% of the one-year periods with a clear move went against most of the basket. The thresholds are **(proposed)**, and for one week "little changed" means under 0.3% **(proposed)**. No causes are given, because the data does not show them. The kind-of-move section reports figures and never says that nerves caused a move.
 
 ### Visual rules
 
