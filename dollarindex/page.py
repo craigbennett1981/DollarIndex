@@ -221,28 +221,53 @@ def moved_by(change):
     return ("rose " if change > 0 else "fell ") + size + "%" if float(size) else "hardly moved"
 
 
-def against(currency, change, period, start, late, contributions, whole, joined):
-    """(headline, line below it) for the dollar against one currency.
+def beside_index(currency, change, index, late, others):
+    """Why the index moved by a different amount from the dollar against one currency, over the same dates.
 
-    `late` says our rate for it began after the period did; `joined` is the month it entered the index, if that was later.
+    `others` is the dollar's change against each other currency in the index, None where we had no rate at the start.
+    dates.js has the same rules, for a visitor's own dates.
+    """
+    mine, whole = float(f"{change:.1f}"), float(f"{index:.1f}")
+    if mine * whole > 0 and mine != whole:
+        moved = f"{'rose' if whole > 0 else 'fell'} {'more' if abs(whole) > abs(mine) else 'less'}, {abs(whole):.1f}%"
+    else:
+        moved = moved_by(index)
+    said = f"{'Over the same dates, the' if late else 'The'} index {moved}"
+    if mine == whole:
+        said += " too." if whole else " either."
+    else:
+        said += ", because it averages the dollar's moves against all its currencies."
+    rated = [v for v in others if v is not None]
+    better, worse = sum(v > change for v in rated), sum(v < change for v in rated)
+    count = "all" if max(better, worse) == len(rated) else max(better, worse)
+    among = f"the other {len(rated)}" if len(rated) == len(others) else f"the {len(rated)} others we have rates for"
+    return (f"{said} T{the(currency)[1:]} did {'better' if better >= worse else 'worse'} than "
+            f"{count} {'' if count == 'all' else 'of '}{among}.")
+
+
+def against(currency, change, period, start, late, contributions, index, others, weight, joined):
+    """(headline, lines below it) for the dollar against one currency.
+
+    `late` says our rate for it began after the period did, `index` is the index's change over the same dates, `weight`
+    is in %, and `joined` is the month it entered the index, if that was later.
     """
     over = OVER.get(period) if not late else None
     over = over or f"since {datetime.date.fromisoformat(start):%B %Y}" + (", when our rate for it begins" if late else "")
     size = f"{abs(change):,.1f}"
-    head = (f"The dollar is {'up' if change > 0 else 'down'} {size}% against {the(currency)} {over}" if float(size.replace(",", ""))
+    moved = float(size.replace(",", ""))
+    head = (f"The dollar is {'up' if change > 0 else 'down'} {size}% against {the(currency)} {over}" if moved
             else f"The dollar has hardly moved against {the(currency)} {over}")
     points = contributions.get(currency, 0)
-    index = f"the index, which {moved_by(whole)}" + (f" {OVER.get(period, SINCE)}" if late else "")
+    below = f"{beside_index(currency, change, index, late, others)} It is {weight:.1f}% of the index now, and its move "
     if round(abs(points), 2):
         rank = 1 + sum(abs(v) > abs(points) for v in contributions.values())
-        way = "added {} percentage points to" if points > 0 else "took {} percentage points from"
-        below = f"This {way.format(f'{abs(points):.2f}')} {index}."
+        below += f"{'added' if points > 0 else 'took'} {abs(points):.2f} percentage points{'' if points > 0 else ' away'}."
         if rank <= len(PLACES):
             below += f" That was the {PLACES[rank - 1]}largest effect of any currency."
-        if not joined and float(size.replace(",", "")) and change * points < 0:
-            below += " The two differ in direction because its weight changed along the way."
+        if not joined and moved and change * points < 0:
+            below += " Its effect went the other way from the dollar's move because its weight changed along the way."
     else:
-        below = f"This made almost no difference to {index}."
+        below += "made almost no difference to it."
     return head, below + (f" T{the(currency)[1:]} joined the index in {joined}, so only moves since then count here." if joined else "")
 
 
@@ -271,11 +296,14 @@ def one_by_one(dates, levels, held, added, main, lines, ours):
             grid = [at[d] for d in lines[period]]
             points = [i for i in grid if levels[c][i] is not None]
             start, digits = points[0], 1 if period in WEEKLY else 2
-            head, below = against(c, percent(levels[c], start, points[-1]), period, dates[start], start != grid[0], added[period],
-                                  main["periods"][period]["change"], month(entered) if entered > dates[grid[0]] else None)
+            late, change = start != grid[0], lambda values: percent(values, start, points[-1])
+            others = [None if levels[o][start] is None else change(levels[o]) for o in now if o != c]
+            head, below = against(c, change(levels[c]), period, dates[start], late, added[period],
+                                  change(ours) if late else main["periods"][period]["change"], others, now[c],
+                                  month(entered) if entered > dates[grid[0]] else None)
             periods[period] = {"head": head, "below": below, "from": day(dates[start]),
                                "line": [round(percent(levels[c], start, i), digits) + 0.0 for i in points]}
-            if start != grid[0]:  # it begins later, so the index beside it must too
+            if late:  # it begins later, so the index beside it must too
                 periods[period]["skip"] = grid.index(start)
                 periods[period]["index"] = [round(percent(ours, start, i), 2) + 0.0 for i in points]
         out[c] = {"name": NAMES[c], "the": the(c), "rate": rate_from(c), "weight": weight, "periods": periods,

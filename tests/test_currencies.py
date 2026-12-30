@@ -2,6 +2,7 @@
 import csv
 import json
 import os
+import re
 import unittest
 from math import exp, fsum, log
 
@@ -40,6 +41,50 @@ def beside_the_fed(files):
     return out
 
 
+SAID = re.compile(
+    r"(?P<late>Over the same dates, the|The) index (?P<moved>rose|fell|hardly moved)(?: (?P<than>more|less),)?(?: (?P<size>[\d,.]+)%)?"
+    r"(?P<why>, because it averages the dollar's moves against all its currencies| too| either)\. "
+    r"(?:(?P<name>The [^.]+) did (?P<side>better|worse) than (?P<count>all|\d+)(?: of)? the (?:other (?P<whole>\d+)|(?P<rated>\d+) others we have rates for)\. "
+    r"It (?:is (?P<now>[\d.]+)% of the index now|was (?P<then>[\d.]+)% of the index then), and its move "
+    r"(?:(?P<way>added|took) (?P<points>[\d.]+) percentage points(?: away)?|made almost no difference to it)\.(?P<rest>.*)|The [^.]+ was not in the index then\..*)")
+
+
+def wrong(head, below, currency, moves, index, held):
+    """What is untrue in the sentences about one currency, as a list. Reads the words back, without using the code that wrote them.
+
+    `moves` is {currency: the dollar's change in %, or None}, `index` the index's change over the same dates, and `held`
+    {currency: weight in %} on the last day.
+    """
+    said, bad = SAID.fullmatch(below), []
+    if not said:
+        return [f"unexpected words: {below}"]
+    number = lambda text: float(text.replace(",", ""))
+    near = lambda a, b: abs(a - b) <= 0.0501  # one decimal place shown, from figures that are themselves rounded
+    found = re.search(r"(up|down|rose|fell) ([\d,.]+)% against", head)
+    mine = number(found[2]) * (1 if found[1] in ("up", "rose") else -1) if found else 0.0
+    whole = 0.0 if said["moved"] == "hardly moved" else number(said["size"]) * (1 if said["moved"] == "rose" else -1)
+    if not near(mine, moves[currency]) or not near(whole, index):
+        bad.append("a change")
+    same_way = mine * whole > 0 and mine != whole
+    if said["than"] != ((("more" if abs(whole) > abs(mine) else "less")) if same_way else None):
+        bad.append("more or less")
+    if said["why"] != (", because it averages the dollar's moves against all its currencies" if mine != whole else " too" if whole else " either"):
+        bad.append("why")
+    if (currency in held) != bool(said["name"]):
+        bad.append("whether it was in the index")
+    if said["name"] and currency in held:
+        others = [moves[c] for c in held if c != currency]
+        rated = [m for m in others if m is not None]
+        beaten = sum(m > moves[currency] if said["side"] == "better" else m < moves[currency] for m in rated)
+        if beaten != (len(rated) if said["count"] == "all" else int(said["count"])) or 2 * beaten < len(rated):
+            bad.append("the count")
+        if int(said["whole"] or said["rated"]) != len(rated) or bool(said["whole"]) != (len(rated) == len(others)):
+            bad.append("how many others")
+        if not near(float(said["now"] or said["then"]), held[currency]):
+            bad.append("the weight")
+    return bad
+
+
 class Currencies(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -55,26 +100,49 @@ class Currencies(unittest.TestCase):
 
     def test_words_for_each_case(self):
         added = {"EUR": 0.531, "MXN": 0.386, "JPY": -0.2, "HKD": 0.004}
+        why = ", because it averages the dollar's moves against all its currencies."
         for given, head, below in (
-                (("EUR", 2.46, "1M", "2026-11-24", False, added, 1.36, None),
+                (("EUR", 2.46, "1M", "2026-11-24", False, added, 1.36, [1, 2, 3], 21.84, None),
                  "The dollar is up 2.5% against the euro over the past month",
-                 "This added 0.53 percentage points to the index, which rose 1.4%. That was the largest effect of any currency."),
-                (("JPY", -4, "1Y", "2025-12-24", False, added, -0.01, None),
+                 f"The index rose less, 1.4%{why} The euro did worse than 2 of the other 3. "
+                 "It is 21.8% of the index now, and its move added 0.53 percentage points. That was the largest effect of any currency."),
+                (("JPY", -4, "1Y", "2025-12-24", False, added, -0.01, [1, 2, 3], 5, None),
                  "The dollar is down 4.0% against the Japanese yen over the past year",
-                 "This took 0.20 percentage points from the index, which hardly moved. That was the third-largest effect of any currency."),
-                (("HKD", 0.04, "1W", "2026-12-17", False, added, -0.3, None),
+                 f"The index hardly moved{why} The Japanese yen did better than all the other 3. "
+                 "It is 5.0% of the index now, and its move took 0.20 percentage points away. That was the third-largest effect of any currency."),
+                (("HKD", 0.04, "1W", "2026-12-17", False, added, -0.3, [1, -2, -3], 1, None),
                  "The dollar has hardly moved against the Hong Kong dollar over the past week",
-                 "This made almost no difference to the index, which fell 0.3%."),
-                (("MXN", -1, "5Y", "2021-12-24", False, added, 9, None),
+                 f"The index fell 0.3%{why} The Hong Kong dollar did worse than 2 of the other 3. "
+                 "It is 1.0% of the index now, and its move made almost no difference to it."),
+                (("MXN", -1, "5Y", "2021-12-24", False, added, 9, [1, 2, 3], 14.7, None),
                  "The dollar is down 1.0% against the Mexican peso over the past five years",
-                 "This added 0.39 percentage points to the index, which rose 9.0%. That was the second-largest effect of any currency. "
-                 "The two differ in direction because its weight changed along the way."),
-                (("MXN", 3114.2, "All", "2021-01-04", True, added, 39.1, "September 2021"),
+                 f"The index rose 9.0%{why} The Mexican peso did better than all the other 3. "
+                 "It is 14.7% of the index now, and its move added 0.39 percentage points. That was the second-largest effect of any currency. "
+                 "Its effect went the other way from the dollar's move because its weight changed along the way."),
+                (("MXN", 3114.2, "All", "2021-01-04", True, added, 39.1, [1, None, 3], 14.7, "September 2021"),
                  "The dollar is up 3,114.2% against the Mexican peso since January 2021, when our rate for it begins",
-                 "This added 0.39 percentage points to the index, which rose 39.1% since it began. That was the second-largest effect of any currency. "
+                 f"Over the same dates, the index rose less, 39.1%{why} The Mexican peso did worse than all the 2 others we have rates for. "
+                 "It is 14.7% of the index now, and its move added 0.39 percentage points. That was the second-largest effect of any currency. "
                  "The Mexican peso joined the index in September 2021, so only moves since then count here.")):
             with self.subTest(given=given):
                 self.assertEqual(page.against(*given), (head, below))
+        for mine, index, words in ((-1, -3, f"The index fell more, 3.0%{why}"), (-3, -1, f"The index fell less, 1.0%{why}"), (-1.21, -1.19, "The index fell 1.2% too."),
+                                   (0.01, -0.02, "The index hardly moved either."), (1, -0.5, f"The index fell 0.5%{why}")):
+            self.assertTrue(page.beside_index("EUR", mine, index, False, [1]).startswith(words + " The euro did "), words)
+
+    def test_every_sentence_is_true(self):
+        content, each = page.data(self.files), {r["date"]: r for r in page.rows(self.files["data/currencies.csv"])}
+        series = {r["date"]: float(r["dollar"]) for r in page.rows(self.files["data/series.csv"])}
+        weights = [r for r in page.rows(self.files["data/weights.csv"]) if r["series"] == "dollar"]
+        held = {r["currency"]: float(r["weight_percent"]) for r in weights if r["effective"] == max(w["effective"] for w in weights)}
+        place, end = {page.day(d): d for d in each}, content["date"]
+        change = lambda a, b: 100 * (float(b) / float(a) - 1) if a else None
+        for code, shown in content["currencies"].items():
+            for period, part in shown["periods"].items():
+                start = place[part["from"]]
+                moves = {c: change(each[start][c], each[end][c]) for c in held}
+                with self.subTest(currency=code, period=period):
+                    self.assertEqual(wrong(part["head"], part["below"], code, moves, change(series[start], series[end]), held), [])
 
     def test_the_section_agrees_with_the_published_files(self):
         content, added = page.data(self.files), json.loads(self.files["data/contributions.json"])["dollar"]

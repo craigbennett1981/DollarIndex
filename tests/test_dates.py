@@ -14,6 +14,7 @@ from math import exp, fsum
 
 from dollarindex import __main__ as cli
 from dollarindex import calc, economies, groups, page
+from tests.test_currencies import wrong
 
 NODE = shutil.which("node")
 PAIRS, SEED = 300, 20261228
@@ -132,11 +133,11 @@ class OwnDates(unittest.TestCase):
                     continue
                 # A currency's line is rounded to 0.1 on long periods.
                 self.assertAlmostEqual(got["each"][code]["line"][-1], part["line"][-1], delta=0.0551 if period in page.WEEKLY else 0.0101)
-                words = [re.fullmatch(r"This (?:(added|took) ([\d.]+) percentage points (?:to|from)|made almost no difference to) (the index, which [^%.]+).*", t)
+                words = [re.fullmatch(r"(.*), and its move (?:(added|took) ([\d.]+) percentage points|made almost no difference to it).*", t)
                          for t in (got["each"][code]["below"], part["below"])]
-                size = [float(w[2] or 0) * (-1 if w[1] == "took" else 1) for w in words]
+                size = [float(w[3] or 0) * (-1 if w[2] == "took" else 1) for w in words]
                 self.assertAlmostEqual(*size, delta=0.0101, msg=f"{period} {code}")  # a figure near 0.005 can round either way
-                self.assertEqual(words[0][3], words[1][3])
+                self.assertEqual(words[0][1], words[1][1])
 
     def test_the_comparisons_with_the_fed_give_what_a_set_period_shows(self):
         place = {page.day(d): i for i, d in enumerate(self.dates)}
@@ -176,7 +177,7 @@ class OwnDates(unittest.TestCase):
         self.assertRegex(rise["below"], r"^The move was <b>broad</b>: it rose against <b>\d+% of the basket</b>\.$")
         self.assertRegex(since["head"], r"^The dollar is up [\d.]+% since 1 Jun 2021$")
         self.assertRegex(rise["each"]["EUR"]["head"], r"^The dollar rose [\d.]+% against the euro from 1 Jun 2021 to 27 Sep 2022$")
-        self.assertRegex(rise["each"]["EUR"]["below"], r"^This added [\d.]+ percentage points to the index, which rose [\d.]+%\. That was the largest")
+        self.assertRegex(rise["each"]["EUR"]["below"], r"^The index rose less, [\d.]+%, because .* It was [\d.]+% of the index then, and its move added [\d.]+ percentage points\. That was the largest")
         self.assertTrue(rise["weekly"] is False and since["weekly"] is True)
         self.assertEqual([self.content["moments"][k]["date"] for k in rise["moments"]], ["2022-09-27"])
 
@@ -185,12 +186,29 @@ class OwnDates(unittest.TestCase):
             self.days("2019-01-31", "2020-01-31"), self.days("2021-02-01", "2021-06-01"), self.days("2020-06-01", "2022-06-01"), self.days("2021-06-01", "2022-06-01")))
         self.assertEqual((none["none"], none["head"]), (True, "We have no rate for the Vietnamese dong for these dates"))
         self.assertEqual(none["below"], "Our rate for it begins on 4 Jan 2021.")
-        self.assertEqual(rated["below"], "The Vietnamese dong was not in the index then. It joined in September 2021.")
+        self.assertEqual(rated["below"].split("currencies. ")[-1], "The Vietnamese dong was not in the index then. It joined in September 2021.")
         self.assertIn("from 4 Jan 2021, when our rate for it begins, to 1 Jun 2022", late["head"])
-        self.assertIn("over all the dates you picked.", late["below"])
+        self.assertTrue(late["below"].startswith("Over the same dates, the index rose "), late["below"])
         self.assertIn("joined the index in September 2021, so only moves since then count here.", joined["below"])
         zloty = self.ask(self.days("2013-01-31", "2014-01-31"))[0]
         self.assertIn("ZAR", zloty["by"])  # a currency that has since left still counts
+
+    def test_the_sentences_about_each_currency_are_true(self):
+        draw, last = random.Random(SEED), len(self.dates) - 1
+        pairs = [sorted(draw.sample(range(last + 1), 2)) for _ in range(40)]
+        each, series = page.rows(self.files["data/currencies.csv"]), page.rows(self.files["data/series.csv"])
+        weights = [r for r in page.rows(self.files["data/weights.csv"]) if r["series"] == "dollar"]
+        place, change = {page.day(d): i for i, d in enumerate(self.dates)}, lambda x, y: 100 * (float(y) / float(x) - 1) if x else None
+        for (a, b), got in zip(pairs, self.ask(*({"days": p} for p in pairs))):
+            newest = max(r["effective"] for r in weights if r["effective"] <= self.dates[b])
+            held = {r["currency"]: float(r["weight_percent"]) for r in weights if r["effective"] == newest}
+            for code, one in got["each"].items():
+                if one.get("none"):
+                    continue
+                start = place[page.day(one["dates"][0])]
+                moves = {c: change(each[start][c], each[b][c]) for c in {*held, code}}
+                with self.subTest(currency=code, dates=(self.dates[a], self.dates[b])):
+                    self.assertEqual(wrong(one["head"], one["below"], code, moves, change(series[start]["dollar"], series[b]["dollar"]), held), [])
 
     def test_a_page_and_files_that_do_not_match_are_refused(self):
         with self.assertRaisesRegex(AssertionError, "do not match the page"):

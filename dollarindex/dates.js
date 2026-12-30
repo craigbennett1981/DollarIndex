@@ -34,10 +34,15 @@ function currency(c,P){const{a,b}=P,v=level(c),the=X.currencies[c].the,joined=st
 if(start<0||start>=b)return{none:true,head:`We have no rate for ${the} for these dates`,below:start<0?"":`Our rate for it begins on ${day(dates[start])}.`,span:P.span,line:[],dates:[],index:[]};
 const late=start>a,change=pct(v,start,b),now=b==last,over=late?(now?`since ${day(dates[start])}, when our rate for it begins`:`from ${day(dates[start])}, when our rate for it begins, to ${day(dates[b])}`):P.span,n=+abs(change).toFixed(1),added=P.by[c]||0;
 let head=n?`The dollar ${now?`is ${change>0?"up":"down"}`:change>0?"rose":"fell"} ${size(change)}% against ${the} ${over}`:`The dollar ${now?"has ":""}hardly moved against ${the} ${over}`,below;
-const whole=`the index, which ${moved(P.change)}${late?` over all the dates you picked`:""}`,It="T"+the.slice(1);
-if(joined>dates[b])below=`${It} was not in the index then. It joined in ${month(joined)}.`;
-else{if(+abs(added).toFixed(2)){const rank=Object.values(P.by).filter(x=>abs(x)>abs(added)).length;below=`This ${added>0?"added":"took"} ${abs(added).toFixed(2)} percentage points ${added>0?"to":"from"} ${whole}.`+(rank<10?` That was the ${["","second-","third-","fourth-","fifth-","sixth-","seventh-","eighth-","ninth-","tenth-"][rank]}largest effect of any currency.`:"");
-if(joined<=dates[a]&&n&&change*added<0)below+=" The two differ in direction because its weight changed along the way."}else below=`This made almost no difference to ${whole}.`;
+const It="T"+the.slice(1),held=steps.findLast(s=>s.from<=dates[b]).w,index=pct(ours,start,b);
+// Why the index moved by a different amount. The same rules as beside_index in page.py.
+const mine=n*Math.sign(change),all=+abs(index).toFixed(1)*Math.sign(index);
+let why=`${late?"Over the same dates, the":"The"} index ${mine*all>0&&mine!=all?`${all>0?"rose":"fell"} ${abs(all)>n?"more":"less"}, ${size(index)}%`:moved(index)}${mine==all?all?" too.":" either.":", because it averages the dollar's moves against all its currencies."}`;
+if(joined>dates[b])below=`${why} ${It} was not in the index then. It joined in ${month(joined)}.`;
+else{const others=Object.keys(held).filter(o=>o!=c),rated=others.filter(o=>level(o)[start]!=null).map(o=>pct(level(o),start,b)),better=rated.filter(x=>x>change).length,worse=rated.filter(x=>x<change).length,most=max(better,worse);
+why+=` ${It} did ${better>=worse?"better":"worse"} than ${most==rated.length?"all ":most+" of "}${rated.length==others.length?`the other ${rated.length}`:`the ${rated.length} others we have rates for`}. It ${now?"is":"was"} ${held[c].toFixed(1)}% of the index ${now?"now":"then"}, and its move `;
+if(+abs(added).toFixed(2)){const rank=Object.values(P.by).filter(x=>abs(x)>abs(added)).length;below=`${why}${added>0?"added":"took"} ${abs(added).toFixed(2)} percentage points${added>0?"":" away"}.`+(rank<10?` That was the ${["","second-","third-","fourth-","fifth-","sixth-","seventh-","eighth-","ninth-","tenth-"][rank]}largest effect of any currency.`:"");
+if(joined<=dates[a]&&n&&change*added<0)below+=" Its effect went the other way from the dollar's move because its weight changed along the way."}else below=why+"made almost no difference to it.";
 if(joined>dates[a])below+=` ${It} joined the index in ${month(joined)}, so only moves since then count here.`}
 const at=P.at.filter(i=>i>start);at.unshift(start);return{head,below,span:late?span(start,b):P.span,change,dates:at.map(i=>dates[i]),line:at.map(i=>r2(pct(v,start,i))),index:at.map(i=>r2(pct(ours,start,i)))}}
 return{dates,find,period,currency}}

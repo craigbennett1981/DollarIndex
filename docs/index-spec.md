@@ -1,6 +1,6 @@
 # Open Dollar Index specification
 
-Status: draft v1.20, 2026-12-28. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
+Status: draft v1.21, 2026-12-30. This replaces the two-index design in [v0.11](archive/index-spec-v0.11.md), which failed its tests. **The headline index is built and passes its [Fed tracking tests](#does-it-track-the-fed).** The [currency groups](#currency-groups) and [financial comparison](#financial-comparison) are built too. The [page](#page-design) went live as a beta on 2026-12-28 and is updated by the [daily workflow](#daily-update). The old indices have been removed from the code and kept in an [archive](#lessons-from-the-first-design). Values marked **(proposed)** await a decision; the main ones are in [Open decisions](#open-decisions).
 
 ## Purpose
 
@@ -1055,7 +1055,8 @@ A day with no note yet is marked with its date and size only, and `build` prints
 Craig asked on 2026-12-28 for visitors to be able to explore one currency. A list, or a click on a currency's name under "What moved it" or "What is in it", picks it. The section shows, for the chosen period:
 
 - **The dollar's change against it,** as a sentence and a line beside our index over the same dates. Changes are shown, not exchange rates. Up means a stronger dollar, as everywhere on the page.
-- **What it added to the index,** the same figure as under "What moved it", and its place if it is among the ten largest.
+- **Why the index moved by a different amount.** Craig asked on 2026-12-30, after seeing the dollar up 1.2% against the Singapore dollar while the index was up 5.6%. One sentence gives the index's change over the same dates and says it averages the dollar's moves against all its currencies. The next says how many of the others the currency did better, or worse, than.
+- **What it added to the index,** the same figure as under "What moved it", beside its weight, and its place if it is among the ten largest.
 - **Its weight at each September review,** as bars.
 
 Rules:
@@ -1065,7 +1066,12 @@ Rules:
 3. If a currency joined during the period, say so, because only moves after it joined count towards the index. If our rate for it starts after the period does, both lines start with that rate, and the sentence says so. Today that is only the dong, since 2011.
 4. If the dollar rose against a currency that took from the index, or the reverse, say that its weight changed along the way.
 5. "All" is drawn once every four weeks, not weekly, to keep the page small.
-6. No causes, as everywhere else.
+6. No causes, as everywhere else. That the index is an average is how it is built, not a cause.
+7. "More", "less" and "too" compare the two changes as shown, to one decimal place. If both round to zero, or to the same figure, there is nothing to explain, so the sentence only gives the index's change.
+8. "Better" means the dollar rose less, or fell more, against this currency than against another. The count covers the other currencies in the index on the last day that had a rate on the first, and says so if that leaves any out. It gives whichever of better and worse is the larger number, never just "most". A currency that was not in the index then gets no count.
+9. The weight shown is the one in force on the last day. It does not always explain the points by itself, because it may have changed along the way, so the sentence says "and", not "so".
+
+The tests read these sentences back and check every number and every "more", "less", "better" and "worse" against the published files, for each currency over each set period and over 40 random pairs of dates. All must be right, and on data to 29 December 2026 they are.
 
 ### Search engines and link previews
 
@@ -1132,7 +1138,7 @@ The key terms in these sentences are in bold: the kind and size of move, and the
 - The page works at 360 pixels wide without sideways scrolling, except inside tables.
 - Meet WCAG 2.2 AA for contrast, focus and keyboard use.
 - The headline and latest figures are written into the HTML at build time, so they appear without JavaScript and in link previews.
-- No third-party scripts or fonts. Target under 300 KB for the first load **(proposed)**. The page is about 240 KB, or 75 KB as sent, with all five periods included. About half is the lines for single currencies. "5Y" and "All" are drawn from one point a week, plus the marked days. Everything it draws for them is in the one file, so no data can fail to load separately. Only a visitor who picks dates loads more: three data files, about 470 KB as sent.
+- No third-party scripts or fonts. Target under 300 KB for the first load **(proposed)**. The page is about 260 KB, or 76 KB as sent, with all five periods included. About half is the lines for single currencies. "5Y" and "All" are drawn from one point a week, plus the marked days. Everything it draws for them is in the one file, so no data can fail to load separately. Only a visitor who picks dates loads more: three data files, about 470 KB as sent.
 
 ### States
 
