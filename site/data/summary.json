@@ -4,58 +4,58 @@
   "version": "1.21",
   "note": "Beta: experimental, not for decisions. It follows the Federal Reserve's method closely but is not official. Past values may change.",
   "source": "Sources: Bank of Canada, from May 2017, converted by us to rates against the US dollar; ECB statistics. Dollar rates and indices are our own calculations. Taiwan dollar: Central Bank of the Republic of China (Taiwan). Vietnamese dong: Norges Bank.",
-  "data_date": "2026-12-29",
+  "data_date": "2026-12-30",
   "base_date": "2011-01-31",
   "weights_overdue": false,
   "series": {
     "dollar": {
-      "level": 139.4878,
+      "level": 139.8489,
       "periods": {
         "1D": {
-          "from": "2026-12-28",
-          "change": 0.1327,
-          "breadth": 59.79,
+          "from": "2026-12-29",
+          "change": 0.2589,
+          "breadth": 87.22,
           "breadth_leaves_out": []
         },
         "1W": {
-          "from": "2026-12-22",
-          "change": 0.0979,
-          "breadth": 58.26,
+          "from": "2026-12-23",
+          "change": 0.281,
+          "breadth": 77.52,
           "breadth_leaves_out": [],
           "smaller_moves": {
-            "percent": 12.66,
-            "of": 4067
+            "percent": 34.02,
+            "of": 4068
           }
         },
         "1M": {
-          "from": "2026-11-27",
-          "change": 1.5225,
-          "breadth": 96.54,
+          "from": "2026-11-30",
+          "change": 1.5759,
+          "breadth": 100.0,
           "breadth_leaves_out": [],
           "smaller_moves": {
-            "percent": 68.8,
-            "of": 4051
+            "percent": 70.88,
+            "of": 4052
           }
         },
         "1Y": {
-          "from": "2025-12-29",
-          "change": 5.5775,
+          "from": "2025-12-30",
+          "change": 5.8588,
           "breadth": 85.27,
           "breadth_leaves_out": [],
           "smaller_moves": {
-            "percent": 73.28,
-            "of": 3814
+            "percent": 74.71,
+            "of": 3815
           }
         },
         "5Y": {
-          "from": "2021-12-29",
-          "change": 9.6642,
-          "breadth": 75.87,
+          "from": "2021-12-30",
+          "change": 9.9868,
+          "breadth": 77.78,
           "breadth_leaves_out": []
         },
         "All": {
           "from": "2011-01-31",
-          "change": 39.4878,
+          "change": 39.8489,
           "breadth": 95.24,
           "breadth_leaves_out": [
             "VND"
@@ -64,41 +64,41 @@
       }
     },
     "dollar_capital_flows": {
-      "level": 136.6459,
+      "level": 136.9757,
       "periods": {
         "1D": {
-          "from": "2026-12-28",
-          "change": 0.2217,
-          "breadth": 82.57,
+          "from": "2026-12-29",
+          "change": 0.2414,
+          "breadth": 83.11,
           "breadth_leaves_out": []
         },
         "1W": {
-          "from": "2026-12-22",
-          "change": 0.2813,
-          "breadth": 79.91,
+          "from": "2026-12-23",
+          "change": 0.3386,
+          "breadth": 88.04,
           "breadth_leaves_out": []
         },
         "1M": {
-          "from": "2026-11-27",
-          "change": 1.9777,
-          "breadth": 97.64,
+          "from": "2026-11-30",
+          "change": 1.9155,
+          "breadth": 100.0,
           "breadth_leaves_out": []
         },
         "1Y": {
-          "from": "2025-12-29",
-          "change": 5.9421,
+          "from": "2025-12-30",
+          "change": 6.1459,
           "breadth": 91.96,
           "breadth_leaves_out": []
         },
         "5Y": {
-          "from": "2021-12-29",
-          "change": 11.459,
-          "breadth": 89.84,
+          "from": "2021-12-30",
+          "change": 11.7326,
+          "breadth": 91.13,
           "breadth_leaves_out": []
         },
         "All": {
           "from": "2011-01-31",
-          "change": 36.6459,
+          "change": 36.9757,
           "breadth": 94.65,
           "breadth_leaves_out": [
             "VND"
@@ -131,28 +131,28 @@
         "weight": 70.93,
         "periods": {
           "1D": {
-            "change": 0.1851,
-            "contribution": 0.1313
+            "change": 0.3519,
+            "contribution": 0.2495
           },
           "1W": {
-            "change": 0.1806,
-            "contribution": 0.1281
+            "change": 0.4338,
+            "contribution": 0.3075
           },
           "1M": {
-            "change": 1.7007,
-            "contribution": 1.2054
+            "change": 1.7929,
+            "contribution": 1.2704
           },
           "1Y": {
-            "change": 6.4018,
-            "contribution": 4.8556
+            "change": 6.7986,
+            "contribution": 5.1292
           },
           "5Y": {
-            "change": 9.1868,
-            "contribution": 6.2026
+            "change": 9.7632,
+            "contribution": 6.5595
           },
           "All": {
-            "change": 47.7707,
-            "contribution": 31.2613
+            "change": 48.2907,
+            "contribution": 31.6
           }
         }
       },
@@ -163,28 +163,28 @@
         "weight": 4.95,
         "periods": {
           "1D": {
-            "change": 0.001,
-            "contribution": 0.0
+            "change": -0.1163,
+            "contribution": -0.0058
           },
           "1W": {
-            "change": 0.6677,
-            "contribution": 0.033
+            "change": 0.3408,
+            "contribution": 0.0169
           },
           "1M": {
-            "change": 1.9451,
-            "contribution": 0.0961
+            "change": 1.7406,
+            "contribution": 0.0861
           },
           "1Y": {
-            "change": 4.2072,
-            "contribution": 0.2867
+            "change": 3.9225,
+            "contribution": 0.2679
           },
           "5Y": {
-            "change": 37.7096,
-            "contribution": 2.0969
+            "change": 37.3559,
+            "contribution": 2.0851
           },
           "All": {
-            "change": 91.2767,
-            "contribution": 5.3201
+            "change": 91.0543,
+            "contribution": 5.3205
           }
         }
       },
@@ -195,28 +195,28 @@
         "weight": 3.79,
         "periods": {
           "1D": {
-            "change": 0.4476,
-            "contribution": 0.0169
+            "change": 0.1017,
+            "contribution": 0.0039
           },
           "1W": {
-            "change": 0.3276,
-            "contribution": 0.0124
+            "change": 0.2201,
+            "contribution": 0.0083
           },
           "1M": {
-            "change": 3.7346,
-            "contribution": 0.14
+            "change": 3.1559,
+            "contribution": 0.1186
           },
           "1Y": {
-            "change": 8.7425,
-            "contribution": 0.5626
+            "change": 8.7636,
+            "contribution": 0.5495
           },
           "5Y": {
-            "change": 3.9403,
-            "contribution": -0.0218
+            "change": 3.9112,
+            "contribution": -0.0495
           },
           "All": {
             "change": null,
-            "contribution": 0.9183
+            "contribution": 0.9242
           }
         }
       },
@@ -233,28 +233,28 @@
         "weight": 20.32,
         "periods": {
           "1D": {
-            "change": -0.0766,
-            "contribution": -0.0156
+            "change": 0.0558,
+            "contribution": 0.0113
           },
           "1W": {
-            "change": -0.3706,
-            "contribution": -0.0755
+            "change": -0.2539,
+            "contribution": -0.0517
           },
           "1M": {
-            "change": 0.3966,
-            "contribution": 0.0811
+            "change": 0.4925,
+            "contribution": 0.1006
           },
           "1Y": {
-            "change": -0.5335,
-            "contribution": -0.1273
+            "change": -0.3499,
+            "contribution": -0.0878
           },
           "5Y": {
-            "change": 5.5327,
-            "contribution": 1.3864
+            "change": 5.5547,
+            "contribution": 1.3917
           },
           "All": {
-            "change": 5.6959,
-            "contribution": 1.9881
+            "change": 5.7549,
+            "contribution": 2.0043
           }
         }
       }
@@ -288,28 +288,28 @@
       "weight": 50.42,
       "periods": {
         "1D": {
-          "change": 0.3495,
-          "contribution": 0.1761
+          "change": 0.2866,
+          "contribution": 0.1445
         },
         "1W": {
-          "change": 0.4213,
-          "contribution": 0.2121
+          "change": 0.4603,
+          "contribution": 0.2319
         },
         "1M": {
-          "change": 2.321,
-          "contribution": 1.1658
+          "change": 2.1864,
+          "contribution": 1.0991
         },
         "1Y": {
-          "change": 7.869,
-          "contribution": 3.921
+          "change": 8.0814,
+          "contribution": 4.0287
         },
         "5Y": {
-          "change": 11.1955,
-          "contribution": 5.6167
+          "change": 11.5165,
+          "contribution": 5.7776
         },
         "All": {
-          "change": 38.6581,
-          "contribution": 19.9104
+          "change": 39.0555,
+          "contribution": 20.1091
         }
       }
     },
@@ -335,28 +335,28 @@
       "weight": 49.58,
       "periods": {
         "1D": {
-          "change": -0.0874,
-          "contribution": -0.0434
+          "change": 0.2308,
+          "contribution": 0.1144
         },
         "1W": {
-          "change": -0.2299,
-          "contribution": -0.1142
+          "change": 0.0989,
+          "contribution": 0.0491
         },
         "1M": {
-          "change": 0.7168,
-          "contribution": 0.3568
+          "change": 0.9587,
+          "contribution": 0.4767
         },
         "1Y": {
-          "change": 3.3231,
-          "contribution": 1.6566
+          "change": 3.67,
+          "contribution": 1.8302
         },
         "5Y": {
-          "change": 8.0951,
-          "contribution": 4.0474
+          "change": 8.4188,
+          "contribution": 4.2092
         },
         "All": {
-          "change": 40.2088,
-          "contribution": 19.5774
+          "change": 40.5324,
+          "contribution": 19.7399
         }
       }
     }
